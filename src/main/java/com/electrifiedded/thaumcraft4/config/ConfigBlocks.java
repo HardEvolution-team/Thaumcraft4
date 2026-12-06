@@ -45,6 +45,7 @@ public class ConfigBlocks {
     public static Block blockTaintFibres;
     public static Block blockTable;
     public static Block blockMetalDevice;
+    public static Block blockStoneDevice;
 
     public static void init() {
         blockCustomOre = new BlockCustomOre().setTranslationKey("blockCustomOre");
@@ -137,6 +138,19 @@ public class ConfigBlocks {
         }
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new ResourceLocation(Reference.MOD_ID, "TileCrucible"));
         com.electrifiedded.thaumcraft4.network.MsgPlayerCompleteToServer.createNote = com.electrifiedded.thaumcraft4.research.ResearchNotes::createNoteHook;
+
+        blockStoneDevice = new BlockStoneDevice().setTranslationKey("blockStoneDevice");
+        LegacyGameRegistry.registerBlock(blockStoneDevice, ItemBlockMeta.class, "blockStoneDevice");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TilePedestal.class, new ResourceLocation(Reference.MOD_ID, "TilePedestal"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionPillar"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionMatrix"));
+        com.electrifiedded.thaumcraft4.items.wands.WandTriggers.isPedestal = t -> t instanceof com.electrifiedded.thaumcraft4.tiles.TilePedestal;
+        com.electrifiedded.thaumcraft4.items.wands.WandTriggers.infusionPillar = (t, o) -> {
+            if (t instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar p) p.orientation = (byte) (int) o;
+        };
+        com.electrifiedded.thaumcraft4.items.wands.WandTriggers.infusionMatrix = t -> {
+            if (t instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix m) m.active = true;
+        };
 
         initFluids();
         initTaint();

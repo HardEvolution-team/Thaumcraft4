@@ -59,4 +59,29 @@ final class ClientHandlers {
             }
         });
     }
+
+    static void infusionSource(MsgInfusionSource m) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            if (mc.world != null && mc.world.getTileEntity(new net.minecraft.util.math.BlockPos(m.x, m.y, m.z))
+                    instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix t)
+                t.addSourceFX(new net.minecraft.util.math.BlockPos(m.x - m.dx, m.y - m.dy, m.z - m.dz), m.entity);
+        });
+    }
+
+    /** TC4 nodeBolt: a jagged line of violet sparks (the real bolt renderer is 14.3) */
+    static void blockZap(MsgBlockZap m) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            if (mc.world == null) return;
+            java.util.Random r = mc.world.rand;
+            int n = 14;
+            for (int a = 0; a <= n; a++) {
+                float f = a / (float) n;
+                mc.world.spawnParticle(net.minecraft.util.EnumParticleTypes.REDSTONE,
+                        m.x + (m.tx - m.x) * f + (r.nextFloat() - 0.5F) * 0.3F, m.y + (m.ty - m.y) * f + (r.nextFloat() - 0.5F) * 0.3F,
+                        m.z + (m.tz - m.z) * f + (r.nextFloat() - 0.5F) * 0.3F, 0.6F, 0.4F, 1.0F);
+            }
+        });
+    }
 }

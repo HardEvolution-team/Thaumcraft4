@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.33
+- 7.3 Infusion Altar: stone device (pedestal, infusion matrix, altar pillars), EssentiaHandler, instability events, FX
+
 ## 0.0.32
 - Vis network: vis relays (shards or a wand click set the attunement colour), energized nodes as sources, drainVis for machines; relays link to the closest node in range with line of sight and show a beam to their parent.
 - Wand Recharge Pedestal: a relay on top of an arcane workbench charges the wand lying in it.

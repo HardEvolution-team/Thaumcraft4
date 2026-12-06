@@ -72,6 +72,44 @@ final class ArcaneTest {
         return "visnet built at " + base + ": node=" + w.getTileEntity(base) + " relay=" + w.getTileEntity(base.add(3, 0, 0)) + " charger=" + w.getTileEntity(base.add(9, 1, 0));
     }
 
+
+    /** 7.3: builds an infusion altar (central pedestal, matrix, 4 pillars, 4 outer pedestals), registers a test recipe stick + 2 cobblestone -> diamond and runs the cycles */
+    static String infusion(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, 12);
+        net.minecraft.block.Block sd = ConfigBlocks.blockStoneDevice;
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+            w.setBlockState(base.add(x, -1, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            for (int y = 0; y <= 4; y++) w.setBlockToAir(base.add(x, y, z));
+        }
+        w.setBlockState(base, LegacyMetaBlock.state(sd, 1), 3);
+        w.setBlockState(base.up(2), LegacyMetaBlock.state(sd, 2), 3);
+        int o = 2;
+        for (int[] c : new int[][]{{1, 1}, {1, -1}, {-1, -1}, {-1, 1}}) {
+            w.setBlockState(base.add(c[0], 0, c[1]), LegacyMetaBlock.state(sd, 3), 3);
+            w.setBlockState(base.add(c[0], 1, c[1]), LegacyMetaBlock.state(sd, 4), 3);
+            if (w.getTileEntity(base.add(c[0], 0, c[1])) instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar t) t.orientation = (byte) o++;
+        }
+        BlockPos[] outer = {base.add(3, 0, 0), base.add(-3, 0, 0), base.add(0, 0, 3), base.add(0, 0, -3)};
+        for (BlockPos q : outer) w.setBlockState(q, LegacyMetaBlock.state(sd, 1), 3);
+        com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe r = ThaumcraftApi.addInfusionCraftingRecipe("", new ItemStack(net.minecraft.init.Items.DIAMOND),
+                0, new com.electrifiedded.thaumcraft4.api.aspects.AspectList(), new ItemStack(net.minecraft.init.Items.STICK),
+                new ItemStack[]{new ItemStack(net.minecraft.init.Blocks.COBBLESTONE), new ItemStack(net.minecraft.init.Blocks.COBBLESTONE)});
+        ((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(base)).setInventorySlotContents(0, new ItemStack(net.minecraft.init.Items.STICK));
+        ((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(outer[0])).setInventorySlotContents(0, new ItemStack(net.minecraft.init.Blocks.COBBLESTONE));
+        ((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(outer[1])).setInventorySlotContents(0, new ItemStack(net.minecraft.init.Blocks.COBBLESTONE));
+        if (!(w.getTileEntity(base.up(2)) instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix m)) return "no matrix tile";
+        boolean valid = m.validLocation();
+        m.active = true;
+        m.craftingStart(p);
+        int cycles = 0;
+        while (m.crafting && cycles < 300) { m.craftCycle(); cycles++; }
+        String res = String.valueOf(((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(base)).getStackInSlot(0));
+        String o0 = String.valueOf(((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(outer[0])).getStackInSlot(0));
+        ThaumcraftApi.getCraftingRecipes().remove(r);
+        return "infusion at " + base + ": valid=" + valid + " symmetry=" + m.symmetry + " instability=" + m.instability + " cycles=" + cycles + " crafting=" + m.crafting + " centre=" + res + " outer0=" + o0;
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -85,6 +123,7 @@ final class ArcaneTest {
         }
         if (a[2].equals("crucible")) return crucible(p, a);
         if (a[2].equals("visnet")) return visnet(p, a);
+        if (a[2].equals("infusion")) return infusion(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())

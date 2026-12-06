@@ -55,6 +55,14 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileMagicWorkbenchCharger.class, new com.electrifiedded.thaumcraft4.client.tile.TileMagicWorkbenchChargerRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockMetalDevice), new com.electrifiedded.thaumcraft4.client.tile.BlockMetalDeviceItemRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TilePedestal.class, new com.electrifiedded.thaumcraft4.client.tile.TilePedestalRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar.class, new com.electrifiedded.thaumcraft4.client.tile.TileInfusionPillarRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new com.electrifiedded.thaumcraft4.client.tile.TileInfusionMatrixRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockStoneDevice), new com.electrifiedded.thaumcraft4.client.tile.BlockStoneDeviceItemRenderer());
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.hasScribeStuff = com.electrifiedded.thaumcraft4.research.ResearchNotes::hasScribeStuff;
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.researchSlot = com.electrifiedded.thaumcraft4.research.ResearchNotes::getResearchSlot;
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(

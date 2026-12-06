@@ -1,0 +1,214 @@
+package com.electrifiedded.thaumcraft4.blocks;
+
+import com.electrifiedded.archaiclib.legacy.block.LegacyBlock;
+import com.electrifiedded.archaiclib.v1710.api.block.ArchaicRenderPart;
+import com.electrifiedded.archaiclib.v1710.api.client.IIcon;
+import com.electrifiedded.archaiclib.v1710.api.client.IIconRegister;
+import com.electrifiedded.thaumcraft4.TC4Tab;
+import com.electrifiedded.thaumcraft4.config.ConfigBlocks;
+import com.electrifiedded.thaumcraft4.network.MsgBlockSparkle;
+import com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix;
+import com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar;
+import com.electrifiedded.thaumcraft4.tiles.TilePedestal;
+import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockFaceShape;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumBlockRenderType;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * TC4 blockStoneDevice. Ported so far: 1 pedestal, 2 infusion matrix (7.3), 3/4 altar pillar (lower half with the tile / upper half).
+ * Later: 0 alchemical furnace (8.3), 5/8 wand pedestal (9.x), 9-11 node stabilizer/transducer/converter (9.x), 12 spa, 13 focal
+ * manipulator (9.4), 14 flux scrubber (8.5).
+ */
+public class BlockStoneDevice extends LegacyBlock {
+    @SideOnly(Side.CLIENT) public IIcon[] iconPedestal;
+
+    public BlockStoneDevice() {
+        super(Material.ROCK);
+        setHardness(3.0F);
+        setResistance(25.0F);
+        setStepSound(SoundType.STONE);
+        setCreativeTab(TC4Tab.TAB);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void registerBlockIcons(IIconRegister ir) {
+        iconPedestal = new IIcon[]{ir.registerIcon("thaumcraft4:pedestal_side"), ir.registerIcon("thaumcraft4:pedestal_top")};
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon(int side, int meta) { return side <= 1 ? iconPedestal[1] : iconPedestal[0]; }
+
+    /** TC4 renderWorldBlock meta 1: base slab, post, cap */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public List<ArchaicRenderPart> getArchaicRenderParts(int key) {
+        List<ArchaicRenderPart> parts = new ArrayList<>();
+        IIcon[] f = {iconPedestal[1], iconPedestal[1], iconPedestal[0], iconPedestal[0], iconPedestal[0], iconPedestal[0]};
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 0.25, 1), f));
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0.25, 0.25, 0.25, 0.75, 0.75, 0.75), f));
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0.125, 0.75, 0.125, 0.875, 1, 0.875), f));
+        return parts;
+    }
+
+    @Override
+    public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 1));
+        list.add(new ItemStack(item, 1, 2));
+    }
+
+    @Override
+    public EnumBlockRenderType getRenderType(IBlockState state) {
+        int m = meta(state);
+        return m == 2 || m == 3 || m == 4 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+    }
+
+    private static AxisAlignedBB boundsFor(int m) {
+        return switch (m) {
+            case 1 -> new AxisAlignedBB(0.25, 0, 0.25, 0.75, 0.99, 0.75);
+            case 3 -> new AxisAlignedBB(0, 0, 0, 1, 0.5, 1);
+            case 4 -> new AxisAlignedBB(0, -1, 0, 1, -0.5, 1);
+            default -> FULL_BLOCK_AABB;
+        };
+    }
+
+    @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return boundsFor(meta(state)); }
+    @Override public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) { return boundsFor(meta(state)).offset(pos); }
+
+    @Override public boolean isOpaqueCube() { return false; }
+    @Override public boolean renderAsNormalBlock() { return false; }
+
+    @Override
+    public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) { return BlockFaceShape.UNDEFINED; }
+
+    @Override
+    public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
+        return meta(state) == 2 ? 10 : super.getLightValue(state, world, pos);
+    }
+
+    /** the pillar halves drop the arcane stone blocks they were made of (cosmetic solid 7 / 6) */
+    @Override
+    public int damageDropped(int meta) { return meta == 3 ? 7 : meta == 4 ? 6 : meta; }
+
+    @Override
+    public Item getItemDropped(int meta, Random rand, int fortune) {
+        return (meta == 3 || meta == 4) && ConfigBlocks.blockCosmeticSolid != null ? Item.getItemFromBlock(ConfigBlocks.blockCosmeticSolid) : super.getItemDropped(meta, rand, fortune);
+    }
+
+    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m >= 1 && m <= 3; }
+
+    @Override
+    public TileEntity createTileEntity(World world, IBlockState state) {
+        return switch (meta(state)) {
+            case 1 -> new TilePedestal();
+            case 2 -> new TileInfusionMatrix();
+            case 3 -> new TileInfusionPillar();
+            default -> null;
+        };
+    }
+
+    @Override public boolean hasComparatorInputOverride(IBlockState state) { return true; }
+
+    @Override
+    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
+        return world.getTileEntity(pos) instanceof TilePedestal p ? net.minecraft.inventory.Container.calcRedstoneFromInventory(p) : 0;
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        BlockPos pos = new BlockPos(x, y, z);
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof TilePedestal p) p.dropContents();
+        if (te instanceof TileInfusionMatrix m && m.crafting) world.createExplosion(null, x + 0.5, y + 0.5, z + 0.5, 2.0F, true);
+    }
+
+    @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        if (world.isRemote) return;
+        BlockPos pos = new BlockPos(x, y, z);
+        int m = meta(world, pos);
+        if (m == 1) {
+            if (!world.isAirBlock(pos.up()) && world.getTileEntity(pos) instanceof TilePedestal p) p.dropContents();
+        } else if (m == 3) {
+            if (!isDevice(world, pos.up(), 4)) { dropBlockAsItem(world, pos, world.getBlockState(pos), 0); world.setBlockToAir(pos); }
+        } else if (m == 4) {
+            if (!isDevice(world, pos.down(), 3)) { dropBlockAsItem(world, pos, world.getBlockState(pos), 0); world.setBlockToAir(pos); }
+        }
+    }
+
+    private boolean isDevice(World w, BlockPos p, int md) { return w.getBlockState(p).getBlock() == this && meta(w, p) == md; }
+
+    /** TC4: right click a pedestal puts the held item on it (one) / takes it back */
+    @Override
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx, float hy, float hz) {
+        if (world.isRemote) return true;
+        BlockPos pos = new BlockPos(x, y, z);
+        if (meta(world, pos) == 1 && world.getTileEntity(pos) instanceof TilePedestal ped) {
+            if (!ped.getStackInSlot(0).isEmpty()) {
+                ItemStack back = ped.getStackInSlot(0);
+                ped.setInventorySlotContents(0, ItemStack.EMPTY);
+                if (!player.inventory.addItemStackToInventory(back)) InventoryHelper.spawnItemStack(world, player.posX, player.posY + 0.5, player.posZ, back);
+                player.inventoryContainer.detectAndSendChanges();
+                world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.2F, ((world.rand.nextFloat() - world.rand.nextFloat()) * 0.7F + 1.0F) * 1.5F);
+                return true;
+            }
+            ItemStack held = player.getHeldItem(EnumHand.MAIN_HAND);
+            if (!held.isEmpty()) {
+                ItemStack one = held.copy();
+                one.setCount(1);
+                ped.setInventorySlotContents(0, one);
+                held.shrink(1);
+                player.inventory.markDirty();
+                world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.2F, ((world.rand.nextFloat() - world.rand.nextFloat()) * 0.7F + 1.0F) * 1.6F);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** TC4 block event 1: the altar was built (sparkles + stone break), 11/12 are forwarded to the pedestal tile */
+    @Override
+    public boolean onBlockEventReceived(World world, int x, int y, int z, int id, int param) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (id == 1) {
+            if (world.isRemote) {
+                MsgBlockSparkle.clientSparkle(world, pos, 11960575);
+                world.playEvent(2001, pos, Block.getStateId(net.minecraft.init.Blocks.STONEBRICK.getDefaultState()));
+            }
+            return true;
+        }
+        TileEntity te = world.getTileEntity(pos);
+        return te != null && te.receiveClientEvent(id, param);
+    }
+
+    @Override
+    public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        int m = meta(state);
+        return m == 2 || m == 4 ? side == EnumFacing.DOWN : false;
+    }
+}
