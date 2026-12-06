@@ -156,7 +156,7 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 13 — Warp и Eldritch
 
-- [ ] 13.1 Warp-события (`WarpEvents`): шепоты, тени, слепота, Unnatural hunger, Death gaze, Mind spiders, порталы культистов, eldritch-ресёрчи.
+- [x] 13.1 (2026-12-06, 0.0.53; api/IWarpingGear, events/WarpEvents (2000-tick roll, 20 effects, mist+guardians, mind spiders, Death Gaze), MsgMiscEvent + client WarpClient (mist fog; vignette timer drawn in 13.2/14.4), warp counter set in Knowledge.addWarp; hooks WarpEvents.maskDampens (fortress helm), zombieBrain; server test /tc4research fake warpevent 40 OK; client untested) Warp-события (`WarpEvents`): шепоты, тени, слепота, Unnatural hunger, Death gaze, Mind spiders, порталы культистов, eldritch-ресёрчи.
 - [ ] 13.2 Пост-шейдеры (blurtc/desaturatetc/hunger/sunscorned + bloom2/bloomColor/color_convolve2) — 1.12 `ShaderGroup`; vignette/HUD-эффекты.
 - [ ] 13.3 (+ из 4.5: WorldGenEldritchRing через хук ThaumcraftWorldGenerator.eldritchRing, шанс 1/66 после кургана) Eldritch Obelisk / Altar / Eye / Eldritch Lock / Eldritch Portal.
 - [ ] 13.4 Измерение **Outer Lands**: `WorldProviderOuter`, `ChunkProviderOuter`, лабиринт (`MazeGenerator`/`MazeThread`/`MazeHandler`/`MapBossData`), комнаты (2x2, Boss, Key, Library, Nest, Passage, Portal), телепорт, сейв карты лабиринта.

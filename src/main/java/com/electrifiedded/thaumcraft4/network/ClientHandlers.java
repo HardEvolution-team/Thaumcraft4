@@ -20,6 +20,10 @@ final class ClientHandlers {
         });
     }
 
+    static void miscEvent(short type) {
+        Minecraft.getMinecraft().addScheduledTask(() -> com.electrifiedded.thaumcraft4.client.lib.WarpClient.event(type));
+    }
+
     static void sync(MsgSyncKnowledge m) {
         Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(() -> { if (mc.player != null && m.data != null) KnowledgeCap.get(mc.player).readNBT(m.data); });

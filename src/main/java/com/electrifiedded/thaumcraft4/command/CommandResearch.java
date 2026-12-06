@@ -73,6 +73,24 @@ public class CommandResearch extends CommandBase {
                 r = "warp total " + KnowledgeCap.get(p).getWarpTotal();
                 break;
             }
+            case "warpevent": { // test aid: pump the counter and roll n warp events (scheduled on the server thread)
+                int n = args.length > 2 ? parseInt(args[2]) : 1;
+                if (!(p instanceof net.minecraft.entity.player.EntityPlayerMP)) throw new CommandException("not a server player");
+                net.minecraft.entity.player.EntityPlayerMP mp = (net.minecraft.entity.player.EntityPlayerMP) p;
+                if (mp.connection == null) new net.minecraft.network.NetHandlerPlayServer(server,
+                        new net.minecraft.network.NetworkManager(net.minecraft.network.EnumPacketDirection.SERVERBOUND), mp) {
+                    @Override public void sendPacket(net.minecraft.network.Packet<?> pk) {}
+                };
+                server.addScheduledTask(() -> {
+                    for (int i = 0; i < n; i++) {
+                        KnowledgeCap.get(mp).warpCounter = 10000;
+                        com.electrifiedded.thaumcraft4.events.WarpEvents.checkWarpEvent(mp);
+                    }
+                    com.electrifiedded.thaumcraft4.Thaumcraft4.LOG.info("[tc4warp] done " + n + " effects=" + mp.getActivePotionEffects() + " warp=" + KnowledgeCap.get(mp).getWarpTotal());
+                });
+                r = "warp events queued: " + n;
+                break;
+            }
             case "scan": { // test aid: mark an item as scanned (the Thaumometer comes in stage 3.8)
                 if (args.length < 3) throw new CommandException(getUsage(sender));
                 net.minecraft.item.Item it = getItemByText(sender, args[2]);

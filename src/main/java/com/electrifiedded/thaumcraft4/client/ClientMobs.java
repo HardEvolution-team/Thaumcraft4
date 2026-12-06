@@ -42,8 +42,8 @@ public final class ClientMobs {
         RenderingRegistry.registerEntityRenderingHandler(EntityGolemOrb.class, RenderProjectiles.ElectricOrb::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityShockOrb.class, RenderProjectiles.ElectricOrb::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityAlumentum.class, RenderNothing::new);
-        // TC4: RenderSnowball(itemBottleTaint) -> swap when the item exists (stage 7+); meanwhile invisible, taint FX are particles
-        RenderingRegistry.registerEntityRenderingHandler(EntityBottleTaint.class, RenderNothing::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityBottleTaint.class, rm -> new net.minecraft.client.renderer.entity.RenderSnowball<>(rm,
+                com.electrifiedded.thaumcraft4.config.ConfigItems.itemBottleTaint, net.minecraft.client.Minecraft.getMinecraft().getRenderItem()));
         RenderingRegistry.registerEntityRenderingHandler(EntityExplosiveOrb.class, RenderProjectiles.ExplosiveOrb::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEmber.class, RenderProjectiles.Ember::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityFrostShard.class, RenderProjectiles.FrostShard::new);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.53
+- 13.1: warp events (WarpEvents: 2000-tick roll, 20 effects, mist + guardians, mind spiders, Death Gaze), IWarpingGear, MsgMiscEvent + client mist fog, warp counter, /tc4research <p> warpevent [n]
+
+## 0.0.52
+- Bottled Taint item (throwable) added; the thrown bottle is now rendered as the item instead of being invisible.
+
 ## 0.0.51
 - 12.5: projectiles (alumentum, bottle taint, shock/explosive/primal orbs, ember, frost shard, primal arrow, dart, aspect orb) + hooks; 12.6: projectile renders
 

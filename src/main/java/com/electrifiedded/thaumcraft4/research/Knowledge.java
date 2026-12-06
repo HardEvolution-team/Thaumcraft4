@@ -46,14 +46,21 @@ public final class Knowledge {
     }
 
     /** type 0 perm, 1 sticky, 2 temp; also the TC4 warp chat message */
-    public static void addWarp(EntityPlayer p, int type, int amount) {
+    public static void addWarp(EntityPlayer p, int type, int amount) { addWarp(p, type, amount, false); }
+
+    /** @param silent no chat message and the warp counter is left alone (TC4 warp-event decay of temp warp) */
+    public static void addWarp(EntityPlayer p, int type, int amount, boolean silent) {
         PlayerKnowledge k = KnowledgeCap.get(p);
+        if (amount < 0 && type == 1 && k.warpSticky <= 0) return;
+        if (amount < 0 && type == 2 && k.warpTemp <= 0 && !silent) return;
         int v;
         if (type == 0) { k.addWarpPerm(amount); v = k.warpPerm; }
         else if (type == 1) { k.addWarpSticky(amount); v = k.warpSticky; }
         else { k.addWarpTemp(amount); v = k.warpTemp; }
         send(p, MsgKnowledgeUpdate.warpSet(type, v));
+        if (silent) return;
         send(p, MsgKnowledgeUpdate.warpMessage(type, amount));
+        k.warpCounter = k.getWarpTotal();
     }
 
     /** @param kind MsgKnowledgeUpdate.SCAN_OBJECT / SCAN_ENTITY / SCAN_PHENOMENA */

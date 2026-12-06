@@ -23,5 +23,6 @@ public final class TC4Network {
         CHANNEL.registerMessage(MsgBlockSparkle.Handler.class, MsgBlockSparkle.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgInfusionSource.Handler.class, MsgInfusionSource.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgBlockZap.Handler.class, MsgBlockZap.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(MsgMiscEvent.Handler.class, MsgMiscEvent.class, id++, Side.CLIENT);
     }
 }
