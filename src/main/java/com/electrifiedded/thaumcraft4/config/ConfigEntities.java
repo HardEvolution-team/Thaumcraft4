@@ -78,6 +78,7 @@ public final class ConfigEntities {
         reg(EntityPrimalArrow.class, "PrimalArrow", 64, 20, true);
         reg(EntityDart.class, "Dart", 64, 20, true);
         reg(com.electrifiedded.thaumcraft4.entities.EntityAspectOrb.class, "AspectOrb", 64, 20, true);
+        reg(com.electrifiedded.thaumcraft4.entities.EntityPermanentItem.class, "PermanentItem", 64, 20, true);
         EntityInhabitedZombie.cultistClass = EntityCultist.class;
         hooks();
     }

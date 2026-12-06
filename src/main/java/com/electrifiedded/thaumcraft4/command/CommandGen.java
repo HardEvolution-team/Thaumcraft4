@@ -83,6 +83,26 @@ public class CommandGen extends CommandBase {
             reply(sender, "loot r" + rarity + " x" + n + ": " + m);
             return;
         }
+        if (args.length >= 3 && args[0].equals("maze")) {
+            int mx = Integer.parseInt(args[1]), mz = Integer.parseInt(args[2]);
+            int w = args.length > 3 ? Integer.parseInt(args[3]) : 15, h = args.length > 4 ? Integer.parseInt(args[4]) : 15;
+            long seed = args.length > 5 ? Long.parseLong(args[5]) : 1234L;
+            new com.electrifiedded.thaumcraft4.world.dim.MazeThread(mx, mz, w, h, seed).run();
+            int n = 0;
+            for (java.util.Map.Entry<com.electrifiedded.thaumcraft4.world.dim.CellLoc, Short> en : com.electrifiedded.thaumcraft4.world.dim.MazeHandler.labyrinth.entrySet()) if (en.getValue() > 0) n++;
+            reply(sender, "[tc4gen] maze cells: " + n);
+            return;
+        }
+        if (args.length >= 5 && args[0].equals("outer")) {
+            net.minecraft.entity.player.EntityPlayerMP pl = getPlayer(server, sender, args[1]);
+            double ox = Double.parseDouble(args[2]), oy = Double.parseDouble(args[3]), oz = Double.parseDouble(args[4]);
+            server.addScheduledTask(() -> {
+                int dim = pl.dimension == com.electrifiedded.thaumcraft4.config.TC4Config.dimensionOuterId ? 0 : com.electrifiedded.thaumcraft4.config.TC4Config.dimensionOuterId;
+                pl.changeDimension(dim, new com.electrifiedded.thaumcraft4.world.dim.TeleporterThaumcraft(server.getWorld(dim)));
+                pl.setPositionAndUpdate(ox, oy, oz);
+            });
+            return;
+        }
         if (args.length >= 4 && args[0].equals("structstats")) {
             int cx = (int) parseLong(args[1]), cz = (int) parseLong(args[2]), rr = (int) parseLong(args[3]);
             server.addScheduledTask(() -> structstats(sender, cx, cz, rr));

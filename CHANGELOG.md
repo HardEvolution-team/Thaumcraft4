@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.56
+- 13.4: Outer Lands dimension (WorldProviderOuter, empty ChunkProviderOuter, id -42), labyrinth (MazeGenerator/MazeThread/MazeHandler saved to labyrinth.dat), rooms (portal, boss, key, nest, library, passages) generated via the world generator, boss room builders, TeleporterThaumcraft, /tc4gen maze|outer
+
 ## 0.0.55
 - 13.3: eldritch blocks/tiles (altar, obelisk, cap, lock, crab spawner, trap, portal, void), ItemEldritchObject, eldritch ring worldgen; Outer Lands/boss hooks in world.dim.MazeHooks
 

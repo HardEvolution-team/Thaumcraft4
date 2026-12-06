@@ -206,6 +206,10 @@ public final class ThaumcraftWorldGenerator implements IWorldGenerator {
 
     public void worldGeneration(Random random, int chunkX, int chunkZ, World world, boolean newGen) {
         int dim = world.provider.getDimension();
+        if (dim == TC4Config.dimensionOuterId) {
+            if (newGen) com.electrifiedded.thaumcraft4.world.dim.MazeHandler.generateEldritch(world, random, chunkX, chunkZ);
+            return;
+        }
         if (dim == 1) return;
         if (dim == -1) {
             // TC4 called generateTotem here too, but its dimension check (0 or 1) never let a totem into the nether

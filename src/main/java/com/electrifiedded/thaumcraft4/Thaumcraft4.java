@@ -52,6 +52,7 @@ public class Thaumcraft4 {
     @EventHandler
     public void init(FMLInitializationEvent e) {
         com.electrifiedded.thaumcraft4.world.biomes.BiomeHandler.registerDefaults();
+        com.electrifiedded.thaumcraft4.world.dim.OuterLands.init();
         net.minecraftforge.fml.common.registry.GameRegistry.registerWorldGenerator(com.electrifiedded.thaumcraft4.world.ThaumcraftWorldGenerator.INSTANCE, 0);
         com.electrifiedded.thaumcraft4.config.ConfigItems.registerOres();
     }
