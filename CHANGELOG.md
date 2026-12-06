@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.30
+- Arcane Workbench: wand on a table (or the Arcane Worktable) opens the TC4 GUI with vis cost per primal, wand slot, result dimmed when the wand lacks vis; the wand lies on the table.
+- All TC4 recipes (normal, arcane, crucible, infusion, infusion enchantment, smelting, wand and sceptre crafting) are converted from the original; recipes whose items are not added yet appear automatically as those items arrive.
+- Smelting bonus registry (API), `/tc4research <p> arcane list|craft <item>` test command.
+
 ## 0.0.29
 - Fixed the Research Table made with scribing tools: the table no longer turns invisible on the client and works right away (opening the GUI, keeping the scribing tools) without relogging.
 

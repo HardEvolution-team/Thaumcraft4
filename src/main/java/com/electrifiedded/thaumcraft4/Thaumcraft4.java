@@ -65,6 +65,7 @@ public class Thaumcraft4 {
         com.electrifiedded.thaumcraft4.events.EnchantmentEvents.consumeVisFromInventory =
                 com.electrifiedded.thaumcraft4.items.wands.WandManager::consumeVisFromInventory;
         com.electrifiedded.thaumcraft4.config.ConfigAspects.init();
+        com.electrifiedded.thaumcraft4.config.ConfigRecipes.init();
         com.electrifiedded.thaumcraft4.config.ConfigResearch.init();
         com.electrifiedded.thaumcraft4.items.wands.WandTriggers.register();
         com.electrifiedded.thaumcraft4.research.ResearchClues.install();

@@ -123,6 +123,16 @@ public class CommandResearch extends CommandBase {
                 });
                 return;
             }
+            case "arcane": { // 7.1 arcane workbench test aid
+                final EntityPlayerMP fp = p;
+                server.addScheduledTask(() -> {
+                    String res;
+                    try { res = ArcaneTest.run(fp, args); } catch (Exception ex) { res = "error: " + ex; }
+                    com.electrifiedded.thaumcraft4.Thaumcraft4.LOG.info("[tc4arcane] {}", res);
+                    sender.sendMessage(new TextComponentString(res));
+                });
+                return;
+            }
             case "clue": { // 5.6: ResearchManager.createClue with an item / 1.7 entity string / aspect
                 if (args.length < 4) throw new CommandException("clue item <id> [meta] | entity <name> | aspect <tag>");
                 Object clue = null; com.electrifiedded.thaumcraft4.api.aspects.AspectList al = null;

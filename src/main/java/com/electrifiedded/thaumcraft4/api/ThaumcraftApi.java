@@ -158,13 +158,35 @@ public final class ThaumcraftApi {
 
     public static List<Object> getCraftingRecipes() { return craftingRecipes; }
 
+    /** True when an output or ingredient is a (not yet ported) AIR object - such recipes are skipped, TC4 had no such case. */
+    public static boolean missing(Object o) {
+        if (o == null) return false;
+        if (o instanceof ItemStack) return ((ItemStack) o).isEmpty();
+        if (o instanceof net.minecraft.item.Item) return o == net.minecraft.init.Items.AIR;
+        if (o instanceof net.minecraft.block.Block) return o == net.minecraft.init.Blocks.AIR;
+        if (o instanceof Object[]) { for (Object x : (Object[]) o) if (missing(x)) return true; }
+        return false;
+    }
+
+    private static final java.util.LinkedHashMap<Object, ItemStack> smeltingBonus = new java.util.LinkedHashMap<>();
+
+    /** TC4 addSmeltingBonus: key = ore dictionary name or ItemStack (smelted input); value = bonus stack (count 0 = chance table entry). */
+    public static void addSmeltingBonus(Object in, ItemStack out) {
+        if (missing(out) || (in instanceof ItemStack && missing(in))) return;
+        smeltingBonus.put(in instanceof ItemStack ? ((ItemStack) in).copy() : in, out.copy());
+    }
+
+    public static java.util.Map<Object, ItemStack> getSmeltingBonuses() { return smeltingBonus; }
+
     public static com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe addArcaneCraftingRecipe(String research, ItemStack result, AspectList aspects, Object... recipe) {
+        if (missing(result) || missing(recipe)) return null;
         com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe(research, result, aspects, recipe);
         craftingRecipes.add(r);
         return r;
     }
 
     public static com.electrifiedded.thaumcraft4.api.crafting.ShapelessArcaneRecipe addShapelessArcaneCraftingRecipe(String research, ItemStack result, AspectList aspects, Object... recipe) {
+        if (missing(result) || missing(recipe)) return null;
         com.electrifiedded.thaumcraft4.api.crafting.ShapelessArcaneRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.ShapelessArcaneRecipe(research, result, aspects, recipe);
         craftingRecipes.add(r);
         return r;
@@ -172,12 +194,14 @@ public final class ThaumcraftApi {
 
     public static com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe addInfusionCraftingRecipe(String research, Object result, int instability, AspectList aspects, ItemStack input, ItemStack[] recipe) {
         if (!(result instanceof ItemStack) && !(result instanceof Object[])) return null;
+        if (missing(result) || missing(input) || missing(recipe)) return null;
         com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe(research, result, instability, aspects, input, recipe);
         craftingRecipes.add(r);
         return r;
     }
 
     public static com.electrifiedded.thaumcraft4.api.crafting.InfusionEnchantmentRecipe addInfusionEnchantmentRecipe(String research, net.minecraft.enchantment.Enchantment enchantment, int instability, AspectList aspects, ItemStack[] recipe) {
+        if (missing(recipe)) return null;
         com.electrifiedded.thaumcraft4.api.crafting.InfusionEnchantmentRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.InfusionEnchantmentRecipe(research, enchantment, instability, aspects, recipe);
         craftingRecipes.add(r);
         return r;
@@ -193,6 +217,7 @@ public final class ThaumcraftApi {
     }
 
     public static com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe addCrucibleRecipe(String key, ItemStack result, Object catalyst, AspectList tags) {
+        if (missing(result) || missing(catalyst)) return null;
         com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe rc = new com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe(key, result, catalyst, tags);
         craftingRecipes.add(rc);
         return rc;

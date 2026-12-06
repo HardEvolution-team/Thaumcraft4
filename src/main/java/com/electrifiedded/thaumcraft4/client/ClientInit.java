@@ -43,6 +43,10 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileResearchTable.class, new com.electrifiedded.thaumcraft4.client.tile.TileResearchTableRenderer());
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockTable.GUI_RESEARCH_TABLE, (p, w, te) ->
                 te instanceof com.electrifiedded.thaumcraft4.tiles.TileResearchTable t ? new com.electrifiedded.thaumcraft4.client.gui.GuiResearchTable(p, t) : null);
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench.class, new com.electrifiedded.thaumcraft4.client.tile.TileArcaneWorkbenchRenderer());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockTable.GUI_ARCANE_WORKBENCH, (p, w, te) ->
+                te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench t ? new com.electrifiedded.thaumcraft4.client.gui.GuiArcaneWorkbench(p.inventory, t) : null);
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.hasScribeStuff = com.electrifiedded.thaumcraft4.research.ResearchNotes::hasScribeStuff;
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.researchSlot = com.electrifiedded.thaumcraft4.research.ResearchNotes::getResearchSlot;
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(

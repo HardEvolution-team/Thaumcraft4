@@ -106,10 +106,10 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 7 — крафт-системы
 
-- [ ] 7.1 Arcane Workbench (`RecipeGrid`/ghost + стоимость виса, контейнер, GUI) + JEI.
+- [x] 7.1 (2026-12-06, 0.0.30; container/GUI/TESR/TileArcaneWorkbench как TC4 (слоты 0 результат, 1 палочка, сетка, цена виса, затемнённый результат); ArcaneWandRecipes (палочки/скипетры); тест `arcane craft <item>` на сервере: выдаёт результат, тратит вис и по 1 ингредиенту; клиент не смотрел) Arcane Workbench (`RecipeGrid`/ghost + стоимость виса, контейнер, GUI) + JEI.
 - [ ] 7.2 Crucible: кипение, растворение предметов в аспекты, рецепты алхимии, flux при переполнении, рендер жидкости.
 - [ ] 7.3 Infusion Altar: пьедесталы, стабильность, нестабильность-события, анимация предметов/эссенции (FX), Infusion Enchantment.
-- [ ] 7.4 Перенос всех рецептов (`ConfigRecipes`): normal/arcane/crucible/infusion/infusion-enchant — привязка к research-ключам.
+- [~] 7.4 (2026-12-06, 0.0.30; tools/conv_recipes.py → config/ConfigRecipes (84 arcane, 63 infusion, 49 crucible, 24 enchant, smelting, normal); рецепты с ещё не портированными предметами пропускаются (ThaumcraftApi.missing/TC4Recipes) и появятся сами; ПОВТОР после новых стадий: сверить, что все рецепты вошли; runic augment (7.3) и robe dyes (10.2) не перенесены) Перенос всех рецептов (`ConfigRecipes`): normal/arcane/crucible/infusion/infusion-enchant — привязка к research-ключам.
 - [ ] 7.5 JEI категории: Arcane, Crucible, Infusion, Aspects-of-item (через `ArchaicJei`) + transfer.
 
 ## Этап 8 — алхимия и трубы эссенции

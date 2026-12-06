@@ -121,6 +121,10 @@ public class ConfigBlocks {
         LegacyGameRegistry.registerBlock(blockTable, BlockTableItem.class, "blockTable");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileTable.class, new ResourceLocation(Reference.MOD_ID, "TileTable"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileResearchTable.class, new ResourceLocation(Reference.MOD_ID, "TileResearchTable"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneWorkbench"));
+        BlockTable.extraTiles = md -> md == 15 ? new com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench() : null;
+        BlockTable.extraGuis = md -> md == 15 ? BlockTable.GUI_ARCANE_WORKBENCH : -1;
+        BlockTable.arcaneWorkbenchTile = com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench::new;
         com.electrifiedded.thaumcraft4.network.MsgPlayerCompleteToServer.createNote = com.electrifiedded.thaumcraft4.research.ResearchNotes::createNoteHook;
 
         initFluids();
