@@ -55,6 +55,7 @@ import java.util.Random;
 public class BlockMetalDevice extends LegacyBlock {
     private static final float W = 0.123F;
     @SideOnly(Side.CLIENT) public IIcon[] icon;
+    public static final int GUI_THAUMATORIUM = 3;
     private int delay = 0;
 
     public BlockMetalDevice() {
@@ -68,20 +69,25 @@ public class BlockMetalDevice extends LegacyBlock {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister ir) {
-        icon = new IIcon[7];
+        icon = new IIcon[8];
+        icon[7] = ir.registerIcon("thaumcraft4:alchemyblock");
         icon[0] = ir.registerIcon("thaumcraft4:metalbase");
         for (int a = 1; a <= 6; a++) icon[a] = ir.registerIcon("thaumcraft4:crucible" + a);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public IIcon getIcon(int side, int meta) { return side == 1 ? icon[1] : side == 0 ? icon[2] : icon[3]; }
+    public IIcon getIcon(int side, int meta) { return meta >= 9 && meta <= 11 ? icon[7] : side == 1 ? icon[1] : side == 0 ? icon[2] : icon[3]; }
 
     /** TC4 renderWorldBlock meta 0 / drawFaces: 4 walls with outer side icon 3 and inner icon 5, floor of icon 6 */
     @Override
     @SideOnly(Side.CLIENT)
     public List<ArchaicRenderPart> getArchaicRenderParts(int key) {
         List<ArchaicRenderPart> parts = new ArrayList<>();
+        if ((key & 15) == 9) {
+            parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 1, 1), icon[7]));
+            return parts;
+        }
         IIcon top = icon[1], bottom = icon[2], side = icon[3], inner = icon[5], floor = icon[6];
         // floor slab 0..0.25: top = inner floor icon
         parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 0.25, 1), new IIcon[]{bottom, floor, side, side, side, side}));
@@ -98,6 +104,7 @@ public class BlockMetalDevice extends LegacyBlock {
         list.add(new ItemStack(item, 1, 0));
         list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 2));
+        list.add(new ItemStack(item, 1, 9));
         list.add(new ItemStack(item, 1, 14));
     }
 
@@ -105,7 +112,8 @@ public class BlockMetalDevice extends LegacyBlock {
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
         int m = meta(state);
-        return m == 1 || m == 2 || m == 14 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+                if (m == 11) return EnumBlockRenderType.INVISIBLE;
+        return m == 1 || m == 2 || m == 10 || m == 14 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
     }
 
     private static final float W2 = 2 / 16F, W4 = 4 / 16F, W5 = 5 / 16F, W11 = 11 / 16F, W12 = 12 / 16F, W14 = 14 / 16F;
@@ -114,6 +122,8 @@ public class BlockMetalDevice extends LegacyBlock {
     private AxisAlignedBB boundsFor(IBlockState state, IBlockAccess world, BlockPos pos) {
         int m = meta(state);
         if (m == 2) return new AxisAlignedBB(W5, 0.5F, W5, W11, 1.0F, W11);
+        if (m == 10) return new AxisAlignedBB(0, 0, 0, 1, 2, 1);
+        if (m == 11) return new AxisAlignedBB(0, -1, 0, 1, 1, 1);
         if (m == 14 && world.getTileEntity(pos) instanceof TileVisRelay r) {
             return switch (EnumFacing.byIndex(r.orientation).getOpposite()) {
                 case UP -> new AxisAlignedBB(W5, 0.5F, W5, W11, 1.0F, W11);
@@ -158,6 +168,8 @@ public class BlockMetalDevice extends LegacyBlock {
             case 0 -> new TileCrucible();
             case 1 -> new com.electrifiedded.thaumcraft4.tiles.TileAlembic();
             case 2 -> new TileMagicWorkbenchCharger();
+            case 10 -> new com.electrifiedded.thaumcraft4.tiles.TileThaumatorium();
+            case 11 -> new com.electrifiedded.thaumcraft4.tiles.TileThaumatoriumTop();
             case 14 -> new TileVisRelay();
             default -> null;
         };
@@ -203,6 +215,12 @@ public class BlockMetalDevice extends LegacyBlock {
 
     @Override
     public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
+        TileEntity te0 = world.getTileEntity(pos);
+        if (te0 instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatorium t) return net.minecraft.inventory.Container.calcRedstoneFromInventory(t);
+        if (te0 instanceof com.electrifiedded.thaumcraft4.tiles.TileAlembic a) {
+            float r = (float) a.amount / a.maxAmount;
+            return MathHelper.floor(r * 14.0F) + (a.amount > 0 ? 1 : 0);
+        }
         if (world.getTileEntity(pos) instanceof TileCrucible c) {
             float r = c.aspects.visSize() / 100.0F;
             return MathHelper.floor(r * 14.0F) + (c.aspects.visSize() > 0 ? 1 : 0);
@@ -216,6 +234,18 @@ public class BlockMetalDevice extends LegacyBlock {
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof TileCrucible c) c.getBellows();
         if (world.isRemote) return;
+        int md0 = meta(world, pos);
+        if (md0 == 10) {
+            if (!isThis(world, pos.up(), 11) || !isThis(world, pos.down(), 0)) {
+                if (te instanceof net.minecraft.inventory.IInventory inv) InventoryHelper.dropInventoryItems(world, pos, inv);
+                world.setBlockState(pos, com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.state(this, 9), 3);
+                return;
+            }
+            if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatorium t) t.getUpgrades();
+        } else if (md0 == 11) {
+            if (!isThis(world, pos.down(), 10)) { world.setBlockState(pos, com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.state(this, 9), 3); return; }
+            if (world.getTileEntity(pos.down()) instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatorium t) t.getUpgrades();
+        }
         // a relay needs the block it is attached to; the pedestal needs an arcane workbench below
         if (te instanceof TileMagicWorkbenchCharger && meta(world, pos) == 2) {
             if (!(world.getTileEntity(pos.down()) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench)) {
@@ -230,11 +260,13 @@ public class BlockMetalDevice extends LegacyBlock {
         }
     }
 
+    private boolean isThis(World w, BlockPos p, int md) { return w.getBlockState(p).getBlock() == this && meta(w, p) == md; }
+
     @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
         BlockPos pos = new BlockPos(x, y, z);
         TileEntity te = world.getTileEntity(pos);
-        if (te instanceof IInventory inv) InventoryHelper.dropInventoryItems(world, pos, inv);
+        if (te instanceof IInventory inv && !(te instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatoriumTop)) InventoryHelper.dropInventoryItems(world, pos, inv);
         if (te instanceof TileCrucible c) c.spillRemnants();
         else if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileAlembic a && a.aspectFilter != null && !world.isRemote)
             world.spawnEntity(new net.minecraft.entity.item.EntityItem(world, x + 0.5F, y + 0.5F, z + 0.5F, new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemResource, 1, 13)));
@@ -245,6 +277,12 @@ public class BlockMetalDevice extends LegacyBlock {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx, float hy, float hz) {
         BlockPos pos = new BlockPos(x, y, z);
         int md = meta(world, pos);
+        if ((md == 10 || md == 11) && !player.isSneaking()) {
+            BlockPos base = md == 10 ? pos : pos.down();
+            if (!world.isRemote && world.getTileEntity(base) instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatorium)
+                player.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, GUI_THAUMATORIUM, world, base.getX(), base.getY(), base.getZ());
+            return true;
+        }
         if ((md == 14 || md == 2) && world.getTileEntity(pos) instanceof TileVisRelay relay) {
             ItemStack hs = player.getHeldItem(EnumHand.MAIN_HAND);
             if (!world.isRemote && !player.isSneaking() && hs.getItem() instanceof com.electrifiedded.thaumcraft4.items.ItemShard) {

@@ -202,6 +202,38 @@ final class ArcaneTest {
         return "reservoir: " + r.essentia.visSize() + " alembic=" + ((com.electrifiedded.thaumcraft4.tiles.TileAlembic) w.getTileEntity(base.west())).amount;
     }
 
+
+    /** 8.3e: crucible + thaumatorium (lava two below) fed by an alembic; picks the first single-aspect crucible recipe; `thaumatorium check` */
+    static String thaumatorium(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 1, -28);
+        boolean check = a.length > 3 && a[3].equals("check");
+        if (!check) {
+            for (int y = -3; y <= 4; y++) for (int x = -2; x <= 2; x++) w.setBlockToAir(base.add(x, y, 0));
+            w.setBlockState(base.down(3), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            w.setBlockState(base.down(1), net.minecraft.init.Blocks.LAVA.getDefaultState(), 3);
+            w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 0), 3);
+            w.setBlockState(base.up(), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 10), 3);
+            w.setBlockState(base.up(2), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 11), 3);
+            w.setBlockState(base.up().west(), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 1), 3);
+            com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe pick = null;
+            for (Object o : com.electrifiedded.thaumcraft4.api.ThaumcraftApi.getCraftingRecipes())
+                if (o instanceof com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe r && r.aspects.size() == 1 && r.catalyst instanceof ItemStack cs && !cs.isEmpty()) { pick = r; break; }
+            if (pick == null) return "no single-aspect crucible recipe";
+            com.electrifiedded.thaumcraft4.tiles.TileThaumatorium t = (com.electrifiedded.thaumcraft4.tiles.TileThaumatorium) w.getTileEntity(base.up());
+            t.recipeHash.add(pick.hash);
+            t.recipeEssentia.add(pick.aspects.copy());
+            t.recipePlayer.add(p.getName());
+            t.setInventorySlotContents(0, ((ItemStack) pick.catalyst).copy());
+            Aspect asp = pick.aspects.getAspects()[0];
+            ((com.electrifiedded.thaumcraft4.tiles.TileAlembic) w.getTileEntity(base.up().west())).addToContainer(asp, Math.min(32, pick.aspects.getAmount(asp)));
+            return "thaumatorium built at " + base + " recipe " + pick.getRecipeOutput() + " needs " + pick.aspects.getAmount(asp) + " " + asp + " (alembic holds " + Math.min(32, pick.aspects.getAmount(asp)) + ")";
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileThaumatorium t = (com.electrifiedded.thaumcraft4.tiles.TileThaumatorium) w.getTileEntity(base.up());
+        long items = w.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new net.minecraft.util.math.AxisAlignedBB(base.add(-3, -1, -3), base.add(4, 4, 4))).size();
+        return "thaumatorium: ess=" + t.essentia.visSize() + " input=" + t.inputStack + " items near=" + items + " top=" + (w.getTileEntity(base.up(2)) != null);
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -218,6 +250,7 @@ final class ArcaneTest {
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
         if (a[2].equals("furnace")) return furnace(p, a);
+        if (a[2].equals("thaumatorium")) return thaumatorium(p, a);
         if (a[2].equals("reservoir")) return reservoir(p, a);
         if (a[2].equals("centrifuge")) return centrifuge(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
