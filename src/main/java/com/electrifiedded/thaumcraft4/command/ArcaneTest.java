@@ -162,6 +162,27 @@ final class ArcaneTest {
                 + " alembic=" + al.aspect + "x" + al.amount;
     }
 
+
+    /** 8.3c: jar (10 METAL) below a centrifuge (tube meta 2) below a tube-less jar: `centrifuge check` reports the in/out aspects */
+    static String centrifuge(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, -20);
+        boolean check = a.length > 3 && a[3].equals("check");
+        if (!check) {
+            for (int y = -1; y <= 4; y++) w.setBlockToAir(base.add(0, y, 0));
+            w.setBlockState(base.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockJar, 0), 3);
+            w.setBlockState(base.up(), LegacyMetaBlock.state(ConfigBlocks.blockTube, 2), 3);
+            w.setBlockState(base.up(2), LegacyMetaBlock.state(ConfigBlocks.blockJar, 0), 3);
+            ((com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(base)).addToContainer(Aspect.METAL, 10);
+            return "centrifuge built at " + base;
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileCentrifuge c = (com.electrifiedded.thaumcraft4.tiles.TileCentrifuge) w.getTileEntity(base.up());
+        com.electrifiedded.thaumcraft4.tiles.TileJarFillable in = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(base);
+        com.electrifiedded.thaumcraft4.tiles.TileJarFillable out = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(base.up(2));
+        return "centrifuge: in=" + c.aspectIn + " out=" + c.aspectOut + " jarBelow=" + in.amount + " jarAbove=" + out.amount + "/" + out.aspect;
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -178,6 +199,7 @@ final class ArcaneTest {
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
         if (a[2].equals("furnace")) return furnace(p, a);
+        if (a[2].equals("centrifuge")) return centrifuge(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.39
+- 8.3c Essentia centrifuge (tube meta 2): splits a compound aspect into one of its components
+
 ## 0.0.38
 - 8.3b Alchemical furnace (stone device 0): burns items to essentia, feeds alembics above, GUI + container
 

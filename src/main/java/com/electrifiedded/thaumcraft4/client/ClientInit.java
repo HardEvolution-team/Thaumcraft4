@@ -75,6 +75,8 @@ public final class ClientInit {
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockStoneDevice.GUI_ALCHEMY_FURNACE, (p, w, te) ->
                 te instanceof com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace t ? new com.electrifiedded.thaumcraft4.client.gui.GuiAlchemyFurnace(p.inventory, t) : null);
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileCentrifuge.class, new com.electrifiedded.thaumcraft4.client.tile.TileCentrifugeRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileAlembic.class, new com.electrifiedded.thaumcraft4.client.tile.TileAlembicRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileTubeValve.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Valve());
