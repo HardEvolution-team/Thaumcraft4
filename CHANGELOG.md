@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.54
+- 13.2: post-shaders (death gaze desaturation, blurred vision, unnatural hunger, sun scorned) via vanilla programs + warp vignette
+
 ## 0.0.53
 - 13.1: warp events (WarpEvents: 2000-tick roll, 20 effects, mist + guardians, mind spiders, Death Gaze), IWarpingGear, MsgMiscEvent + client mist fog, warp counter, /tc4research <p> warpevent [n]
 
