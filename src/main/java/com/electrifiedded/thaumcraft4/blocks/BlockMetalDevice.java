@@ -96,6 +96,7 @@ public class BlockMetalDevice extends LegacyBlock {
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
         list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 2));
         list.add(new ItemStack(item, 1, 14));
     }
@@ -104,7 +105,7 @@ public class BlockMetalDevice extends LegacyBlock {
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
         int m = meta(state);
-        return m == 2 || m == 14 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+        return m == 1 || m == 2 || m == 14 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
     }
 
     private static final float W2 = 2 / 16F, W4 = 4 / 16F, W5 = 5 / 16F, W11 = 11 / 16F, W12 = 12 / 16F, W14 = 14 / 16F;
@@ -155,6 +156,7 @@ public class BlockMetalDevice extends LegacyBlock {
     public TileEntity createTileEntity(World world, IBlockState state) {
         return switch (meta(state)) {
             case 0 -> new TileCrucible();
+            case 1 -> new com.electrifiedded.thaumcraft4.tiles.TileAlembic();
             case 2 -> new TileMagicWorkbenchCharger();
             case 14 -> new TileVisRelay();
             default -> null;
@@ -234,6 +236,8 @@ public class BlockMetalDevice extends LegacyBlock {
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof IInventory inv) InventoryHelper.dropInventoryItems(world, pos, inv);
         if (te instanceof TileCrucible c) c.spillRemnants();
+        else if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileAlembic a && a.aspectFilter != null && !world.isRemote)
+            world.spawnEntity(new net.minecraft.entity.item.EntityItem(world, x + 0.5F, y + 0.5F, z + 0.5F, new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemResource, 1, 13)));
     }
 
     /** TC4: a held water container empties into the crucible (container item comes back) */
@@ -249,6 +253,7 @@ public class BlockMetalDevice extends LegacyBlock {
             }
             return false;
         }
+        if (md == 1 && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileAlembic al) return alembicUse(world, pos, al, player, side);
         if (md != 0 || !(world.getTileEntity(pos) instanceof TileCrucible tile)) return false;
         ItemStack held = player.getHeldItem(EnumHand.MAIN_HAND);
         net.minecraftforge.fluids.FluidStack fs = held.isEmpty() ? null : FluidUtil.getFluidContained(held);
@@ -263,6 +268,97 @@ public class BlockMetalDevice extends LegacyBlock {
             world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_SWIM, SoundCategory.BLOCKS, 0.33F, 1.0F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.3F);
         }
         return true;
+    }
+
+
+    /** TC4 BlockMetalDevice.onBlockActivated meta 1: status chat, label (filter) on/off, sneak-empty, bottling into (void) jars */
+    private boolean alembicUse(World world, BlockPos pos, com.electrifiedded.thaumcraft4.tiles.TileAlembic t, EntityPlayer player, int side) {
+        ItemStack held = player.getHeldItem(EnumHand.MAIN_HAND);
+        com.electrifiedded.thaumcraft4.config.ConfigItems ci = null;
+        net.minecraft.item.Item resource = com.electrifiedded.thaumcraft4.config.ConfigItems.itemResource;
+        net.minecraft.item.Item jarFilled = com.electrifiedded.thaumcraft4.config.ConfigItems.itemJarFilled;
+        Item jarItem = Item.getItemFromBlock(com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockJar);
+        if (!player.isSneaking() && held.isEmpty()) {
+            if (!world.isRemote) {
+                String msg;
+                if (t.aspect != null && t.amount != 0) {
+                    msg = t.amount < t.maxAmount * 0.4 ? "tile.alembic.msg.2" : t.amount < t.maxAmount * 0.8 ? "tile.alembic.msg.3"
+                            : t.amount < t.maxAmount ? "tile.alembic.msg.4" : "tile.alembic.msg.5";
+                } else msg = "tile.alembic.msg.1";
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentTranslation(msg), true);
+            }
+            return true;
+        }
+        if (player.isSneaking() && t.aspectFilter != null) {
+            t.aspectFilter = null;
+            if (!world.isRemote) {
+                t.sync();
+                EnumFacing fd = EnumFacing.byIndex(side);
+                world.spawnEntity(new net.minecraft.entity.item.EntityItem(world, pos.getX() + 0.5F + fd.getXOffset() / 3.0F, pos.getY() + 0.5F, pos.getZ() + 0.5F + fd.getZOffset() / 3.0F, new ItemStack(resource, 1, 13)));
+                com.electrifiedded.thaumcraft4.util.TC4Sounds.atEntityPos(world, pos, "page", 1.0F, 1.1F);
+            }
+            return true;
+        }
+        if (player.isSneaking() && held.isEmpty()) {
+            t.amount = 0;
+            t.aspect = null;
+            if (!world.isRemote) {
+                t.sync();
+                com.electrifiedded.thaumcraft4.util.TC4Sounds.atEntityPos(world, pos, "alembicknock", 0.2F, 1.0F);
+            }
+            return true;
+        }
+        if (held.isEmpty()) return false;
+        if (t.aspectFilter == null && held.getItem() == resource && held.getMetadata() == 13) {
+            com.electrifiedded.thaumcraft4.api.aspects.AspectList al = ((com.electrifiedded.thaumcraft4.api.aspects.IEssentiaContainerItem) resource).getAspects(held);
+            if (t.amount == 0 && al == null) return true;
+            if (t.amount == 0 && al != null) t.aspect = al.getAspects()[0];
+            held.shrink(1);
+            t.aspectFilter = t.aspect;
+            if (!world.isRemote) {
+                t.sync();
+                com.electrifiedded.thaumcraft4.util.TC4Sounds.atEntityPos(world, pos, "page", 1.0F, 0.9F);
+            }
+            return true;
+        }
+        boolean emptyJar = held.getItem() == jarItem && (held.getMetadata() == 0 || held.getMetadata() == 3);
+        if (t.amount > 0 && (held.getItem() == jarFilled || emptyJar)) {
+            boolean did = false;
+            if (!emptyJar) {
+                com.electrifiedded.thaumcraft4.items.ItemJarFilled ji = (com.electrifiedded.thaumcraft4.items.ItemJarFilled) held.getItem();
+                com.electrifiedded.thaumcraft4.api.aspects.AspectList as = ji.getAspects(held);
+                if ((as == null || as.visSize() == 0 || as.getAmount(t.aspect) > 0) && (ji.getFilter(held) == null || ji.getFilter(held) == t.aspect)) {
+                    int amount = Math.min(as == null ? 64 : 64 - as.visSize(), t.amount);
+                    if (held.getMetadata() == 3) amount = t.amount;
+                    if (amount > 0) {
+                        t.amount -= amount;
+                        if (as == null) as = new com.electrifiedded.thaumcraft4.api.aspects.AspectList();
+                        as.add(t.aspect, amount);
+                        if (as.getAmount(t.aspect) > 64) as.reduce(t.aspect, as.getAmount(t.aspect) - 64);
+                        ji.setAspects(held, as);
+                        if (t.amount <= 0) t.aspect = null;
+                        did = true;
+                    }
+                }
+            } else {
+                ItemStack drop = new ItemStack(jarFilled, 1, held.getMetadata());
+                ((com.electrifiedded.thaumcraft4.items.ItemJarFilled) jarFilled).setAspects(drop, new com.electrifiedded.thaumcraft4.api.aspects.AspectList().add(t.aspect, t.amount));
+                t.amount = 0;
+                t.aspect = null;
+                held.shrink(1);
+                if (!player.inventory.addItemStackToInventory(drop) && !world.isRemote)
+                    world.spawnEntity(new net.minecraft.entity.item.EntityItem(world, player.posX, player.posY, player.posZ, drop));
+                did = true;
+            }
+            if (did) {
+                if (!world.isRemote) {
+                    t.sync();
+                    world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_SWIM, SoundCategory.BLOCKS, 0.5F, 1.0F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.3F);
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
     @Override

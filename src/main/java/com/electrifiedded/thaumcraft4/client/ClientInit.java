@@ -73,6 +73,8 @@ public final class ClientInit {
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockJar), new com.electrifiedded.thaumcraft4.client.tile.ItemJarFilledRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileAlembic.class, new com.electrifiedded.thaumcraft4.client.tile.TileAlembicRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileTubeValve.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Valve());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileTubeBuffer.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Buffer());

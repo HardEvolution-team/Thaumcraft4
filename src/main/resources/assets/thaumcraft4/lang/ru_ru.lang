@@ -1,3 +1,9 @@
 jei.thaumcraft4.arcane=Тайное создание
 jei.thaumcraft4.crucible=Тигель
 jei.thaumcraft4.infusion=Алтарь настоя
+
+tile.alembic.msg.1=Алембик пуст.
+tile.alembic.msg.2=Алембик заполнен меньше чем наполовину.
+tile.alembic.msg.3=Алембик заполнен в основном.
+tile.alembic.msg.4=Алембик почти полон.
+tile.alembic.msg.5=Алембик полон.

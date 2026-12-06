@@ -1,3 +1,9 @@
 jei.thaumcraft4.arcane=Arcane Crafting
 jei.thaumcraft4.crucible=Crucible
 jei.thaumcraft4.infusion=Infusion Altar
+
+tile.alembic.msg.1=The alembic is empty.
+tile.alembic.msg.2=The alembic is less than half full.
+tile.alembic.msg.3=The alembic is mostly full.
+tile.alembic.msg.4=The alembic is almost full.
+tile.alembic.msg.5=The alembic is full.
