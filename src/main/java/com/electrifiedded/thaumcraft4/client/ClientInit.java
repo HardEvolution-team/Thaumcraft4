@@ -40,6 +40,15 @@ public final class ClientInit {
             ArchaicItem.registerMetaTextureLayers(ConfigItems.itemResearchNotes, m,
                     Reference.MOD_ID + ":" + base, Reference.MOD_ID + ":" + base + "overlay");
         }
+        for (Object[] r : new Object[][]{
+                {com.electrifiedded.thaumcraft4.tiles.TileEldritchAltar.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchCapRenderer("textures/models/obelisk_cap_altar.png")},
+                {com.electrifiedded.thaumcraft4.tiles.TileEldritchCap.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchCapRenderer("textures/models/obelisk_cap.png")},
+                {com.electrifiedded.thaumcraft4.tiles.TileEldritchObelisk.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchObeliskRenderer()},
+                {com.electrifiedded.thaumcraft4.tiles.TileEldritchLock.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchLockRenderer()},
+                {com.electrifiedded.thaumcraft4.tiles.TileEldritchNothing.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchNothingRenderer()},
+                {com.electrifiedded.thaumcraft4.tiles.TileEldritchPortal.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchPortalRenderer()},
+                {com.electrifiedded.thaumcraft4.tiles.TileEldritchCrabSpawner.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchCrabSpawnerRenderer()}})
+            bindEldritch((Class) r[0], (net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer) r[1]);
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileTable.class, new com.electrifiedded.thaumcraft4.client.tile.TileTableRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
@@ -149,5 +158,10 @@ public final class ClientInit {
     private static void model(net.minecraft.item.Item item, int meta, net.minecraft.util.ResourceLocation rl, String variant) {
         net.minecraftforge.client.model.ModelLoader.setCustomModelResourceLocation(item, meta,
                 new net.minecraft.client.renderer.block.model.ModelResourceLocation(rl, variant));
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void bindEldritch(Class c, net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer r) {
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(c, r);
     }
 }

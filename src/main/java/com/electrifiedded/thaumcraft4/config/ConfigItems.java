@@ -43,6 +43,7 @@ public class ConfigItems {
     public static Item itemWispEssence;
     public static Item itemZombieBrain;
     public static Item itemBottleTaint;
+    public static Item itemEldritchObject;
 
     public static WandCap WAND_CAP_IRON, WAND_CAP_COPPER, WAND_CAP_GOLD, WAND_CAP_SILVER, WAND_CAP_THAUMIUM, WAND_CAP_VOID;
     public static WandRod WAND_ROD_WOOD, WAND_ROD_GREATWOOD, WAND_ROD_OBSIDIAN, WAND_ROD_BLAZE, WAND_ROD_ICE, WAND_ROD_QUARTZ,
@@ -51,6 +52,7 @@ public class ConfigItems {
             STAFF_ROD_REED, STAFF_ROD_SILVERWOOD, STAFF_ROD_PRIMAL;
 
     public static void init() {
+        itemEldritchObject = reg(new com.electrifiedded.thaumcraft4.items.ItemEldritchObject().setTranslationKey("ItemEldritchObject"), "ItemEldritchObject");
         itemResource = reg(new ItemResource().setTranslationKey("ItemResource"), "ItemResource");
         itemCrystalEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemCrystalEssence().setTranslationKey("ItemCrystalEssence"), "ItemCrystalEssence");
         itemShard = reg(new ItemShard().setTranslationKey("ItemShard"), "ItemShard");

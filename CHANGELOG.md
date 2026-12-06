@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.55
+- 13.3: eldritch blocks/tiles (altar, obelisk, cap, lock, crab spawner, trap, portal, void), ItemEldritchObject, eldritch ring worldgen; Outer Lands/boss hooks in world.dim.MazeHooks
+
 ## 0.0.54
 - 13.2: post-shaders (death gaze desaturation, blurred vision, unnatural hunger, sun scorned) via vanilla programs + warp vignette
 

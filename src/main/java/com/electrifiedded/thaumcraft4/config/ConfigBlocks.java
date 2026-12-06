@@ -36,6 +36,7 @@ public class ConfigBlocks {
     public static Block blockCandle;
     public static Block blockAiry;
     public static Block blockCrystal;
+    public static Block blockEldritch, blockEldritchPortal, blockEldritchNothing;
     public static Block blockLootUrn;
     public static Block blockLootCrate;
     public static net.minecraftforge.fluids.Fluid FLUXGOO, FLUXGAS, FLUIDPURE, FLUIDDEATH;
@@ -119,6 +120,20 @@ public class ConfigBlocks {
         LegacyGameRegistry.registerBlock(blockCrystal, BlockCrystalItem.class, "blockCrystal");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileCrystal.class, new ResourceLocation(Reference.MOD_ID, "TileCrystal"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileEldritchCrystal.class, new ResourceLocation(Reference.MOD_ID, "TileEldritchCrystal"));
+
+        blockEldritch = new com.electrifiedded.thaumcraft4.blocks.BlockEldritch().setTranslationKey("blockEldritch");
+        LegacyGameRegistry.registerBlock(blockEldritch, ItemBlockMeta.class, "blockEldritch");
+        blockEldritchPortal = new com.electrifiedded.thaumcraft4.blocks.BlockEldritchPortal().setTranslationKey("blockEldritchPortal");
+        LegacyGameRegistry.registerBlock(blockEldritchPortal, (net.minecraft.item.Item) null, "blockEldritchPortal");
+        blockEldritchNothing = new com.electrifiedded.thaumcraft4.blocks.BlockEldritchNothing().setTranslationKey("blockEldritchNothing");
+        LegacyGameRegistry.registerBlock(blockEldritchNothing, (net.minecraft.item.Item) null, "blockEldritchNothing");
+        for (Class<? extends net.minecraft.tileentity.TileEntity> c : java.util.List.<Class<? extends net.minecraft.tileentity.TileEntity>>of(
+                com.electrifiedded.thaumcraft4.tiles.TileEldritchAltar.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchObelisk.class,
+                com.electrifiedded.thaumcraft4.tiles.TileEldritchCap.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchLock.class,
+                com.electrifiedded.thaumcraft4.tiles.TileEldritchCrabSpawner.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchTrap.class,
+                com.electrifiedded.thaumcraft4.tiles.TileEldritchPortal.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchNothing.class))
+            GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
+        com.electrifiedded.thaumcraft4.world.ThaumcraftWorldGenerator.eldritchRing = new com.electrifiedded.thaumcraft4.world.WorldGenEldritchRing();
 
         blockLootUrn = new BlockLoot(Material.CLAY, "urn", 1).setTranslationKey("blockLootUrn");
         LegacyGameRegistry.registerBlock(blockLootUrn, BlockLootItem.class, "blockLootUrn");
