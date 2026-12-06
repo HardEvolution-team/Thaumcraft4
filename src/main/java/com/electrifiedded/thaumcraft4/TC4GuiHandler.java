@@ -18,7 +18,14 @@ public class TC4GuiHandler implements IGuiHandler {
 
     public static final Map<Integer, Factory> SERVER = new HashMap<>(), CLIENT = new HashMap<>();
 
+    /** GUIs bound to an entity (TC4 passed the entity id as x): pech trade (1), golems/trunk later. */
+    public interface EntityFactory { Object make(EntityPlayer player, World world, net.minecraft.entity.Entity e); }
+
+    public static final Map<Integer, EntityFactory> ENTITY_SERVER = new HashMap<>(), ENTITY_CLIENT = new HashMap<>();
+
     static {
+        ENTITY_SERVER.put(com.electrifiedded.thaumcraft4.entities.monster.EntityPech.GUI_PECH, (p, w, e) ->
+                e instanceof com.electrifiedded.thaumcraft4.entities.monster.EntityPech pech ? new com.electrifiedded.thaumcraft4.container.ContainerPech(p.inventory, w, pech) : null);
         SERVER.put(BlockTable.GUI_RESEARCH_TABLE, (p, w, te) -> te instanceof TileResearchTable t ? new ContainerResearchTable(p.inventory, t) : null);
         SERVER.put(BlockTable.GUI_ARCANE_WORKBENCH, (p, w, te) -> te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench t ? new com.electrifiedded.thaumcraft4.container.ContainerArcaneWorkbench(p.inventory, t) : null);
         SERVER.put(BlockTable.GUI_DECONSTRUCTION_TABLE, (p, w, te) -> te instanceof com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable t ? new com.electrifiedded.thaumcraft4.container.ContainerDeconstructionTable(p.inventory, t) : null);
@@ -28,12 +35,16 @@ public class TC4GuiHandler implements IGuiHandler {
 
     @Override
     public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+        EntityFactory ef = ENTITY_SERVER.get(id);
+        if (ef != null) return ef.make(player, world, world.getEntityByID(x));
         Factory f = SERVER.get(id);
         return f == null ? null : f.make(player, world, world.getTileEntity(new BlockPos(x, y, z)));
     }
 
     @Override
     public Object getClientGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
+        EntityFactory ef = ENTITY_CLIENT.get(id);
+        if (ef != null) return ef.make(player, world, world.getEntityByID(x));
         Factory f = CLIENT.get(id);
         return f == null ? null : f.make(player, world, world.getTileEntity(new BlockPos(x, y, z)));
     }

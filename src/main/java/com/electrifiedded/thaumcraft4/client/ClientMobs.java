@@ -1,0 +1,38 @@
+package com.electrifiedded.thaumcraft4.client;
+
+import com.electrifiedded.thaumcraft4.TC4GuiHandler;
+import com.electrifiedded.thaumcraft4.client.entity.*;
+import com.electrifiedded.thaumcraft4.client.gui.GuiPech;
+import com.electrifiedded.thaumcraft4.entities.monster.*;
+import com.electrifiedded.thaumcraft4.entities.projectile.*;
+import net.minecraftforge.fml.client.registry.RenderingRegistry;
+
+/** Stage 12 client registrations: mob/projectile renderers and entity GUIs. */
+public final class ClientMobs {
+    private ClientMobs() {}
+
+    public static void preInit() {
+        RenderingRegistry.registerEntityRenderingHandler(EntityWisp.class, RenderWisp::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityFireBat.class, RenderFireBat::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityPech.class, RenderPech::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityPechBlast.class, RenderNothing::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityBrainyZombie.class, rm -> new RenderBrainyZombie(rm, RenderBrainyZombie.BRAINY));
+        RenderingRegistry.registerEntityRenderingHandler(EntityGiantBrainyZombie.class, rm -> new RenderBrainyZombie(rm, RenderBrainyZombie.BRAINY));
+        RenderingRegistry.registerEntityRenderingHandler(EntityInhabitedZombie.class, rm -> new RenderBrainyZombie(rm, RenderBrainyZombie.INHABITED));
+        RenderingRegistry.registerEntityRenderingHandler(EntityThaumicSlime.class, RenderThaumicSlime::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEldritchCrab.class, RenderEldritchCrab::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintChicken.class, RenderTaintMobs.Chicken::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintCow.class, rm -> new RenderTaintMobs.Simple<>(rm, new net.minecraft.client.model.ModelCow(), 0.7F, "cow"));
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintPig.class, rm -> new RenderTaintMobs.Simple<>(rm, new net.minecraft.client.model.ModelPig(), 0.7F, "pig"));
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintSheep.class, RenderTaintMobs.Sheep::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintCreeper.class, RenderTaintMobs.Creeper::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintVillager.class, RenderTaintMobs.Villager::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintSpider.class, RenderTaintMobs.Spider::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintacle.class, rm -> new RenderTaintMobs.Taintacle(rm, 0.6F, 10));
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintacleSmall.class, rm -> new RenderTaintMobs.Taintacle(rm, 0.2F, 6));
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintSpore.class, RenderTaintMobs.Spore::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintSporeSwarmer.class, RenderTaintMobs.Swarmer::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityTaintSwarm.class, RenderNothing::new);
+        TC4GuiHandler.ENTITY_CLIENT.put(EntityPech.GUI_PECH, (p, w, e) -> e instanceof EntityPech pech ? new GuiPech(p.inventory, w, pech) : null);
+    }
+}

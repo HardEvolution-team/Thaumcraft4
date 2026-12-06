@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.48
+- 12.1: Wisp (aspect zaps, wisp essence), Firebat, Pech (3 types, trade GUI, ranged/magic), Thaumic Slime, Angry/Furious Zombie (zombie brain), Shambling Husk + Eldritch Crab
+- 12.2: tainted chicken/cow/pig/sheep/creeper/villager, tainted crawler, taintacle + tendril, taint spore + swarmer, taint swarm; spore hooks of 4.6 wired
+- entity names in lang; spawn eggs with TC4 colours; TC4 sprite FX as vanilla particles (14.3)
+
 ## 0.0.47
 - 8.4c Infernal Furnace (blockArcaneFurnace: connected-texture shell, lava centre with smelting + bonus drops, bars side, fire-essentia nozzles, Blaze on break); ThaumcraftApi.getSmeltingBonus
 - Wand trigger accepts flowing lava (level 0) as the furnace lava

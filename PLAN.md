@@ -147,8 +147,8 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 12 — мобы (кроме боссов)
 
-- [ ] 12.1 Wisp (аспектный), Firebat, Pech (торговля, 3 типа, AI), Thaumic Slime, Brainy Zombie + Giant, Inhabited zombie.
-- [ ] 12.2 Taint-мобы: Taint Chicken/Cow/Pig/Sheep/Creeper/Villager/Spider, Taintacle (+small), Taint Spore/Swarmer, Taint Swarm.
+- [x] 12.1 (2026-12-06, 0.0.48; server: summon/live/kill OK, client untested; old AI in updateAITasks + LegacyMove; Pech GUI via TC4GuiHandler.ENTITY_*; FX vanilla particles → 14.3) Wisp (аспектный), Firebat, Pech (торговля, 3 типа, AI), Thaumic Slime, Brainy Zombie + Giant, Inhabited zombie.
+- [x] 12.2 (2026-12-06, 0.0.48; server summon/kill OK, client untested; renders RenderTaintMobs (vanilla models + TC4 textures, ModelTaintacle/Spore/Sheep copied); spore spawner hooks wired) Taint-мобы: Taint Chicken/Cow/Pig/Sheep/Creeper/Villager/Spider, Taintacle (+small), Taint Spore/Swarmer, Taint Swarm.
 - [ ] 12.3 Eldritch: Eldritch Crab, Eldritch Guardian, Mind Spider, Watcher, Cultists (cleric/knight) + культистский портал-событие.
 - [ ] 12.4 Champion mods (16 `monster/mods`): усиленные мобы с аурами/иконками.
 - [ ] 12.5 Снаряды (12): Pech blast, Frost shard, Shock orb, Explosive orb, Golem orb, Bottle taint, Alumentum, Eldritch orb, Emitter…

@@ -40,6 +40,8 @@ public class ConfigItems {
     public static Item itemWandCasting;
     public static Item itemWandCap;
     public static Item itemWandRod;
+    public static Item itemWispEssence;
+    public static Item itemZombieBrain;
 
     public static WandCap WAND_CAP_IRON, WAND_CAP_COPPER, WAND_CAP_GOLD, WAND_CAP_SILVER, WAND_CAP_THAUMIUM, WAND_CAP_VOID;
     public static WandRod WAND_ROD_WOOD, WAND_ROD_GREATWOOD, WAND_ROD_OBSIDIAN, WAND_ROD_BLAZE, WAND_ROD_ICE, WAND_ROD_QUARTZ,
@@ -66,6 +68,8 @@ public class ConfigItems {
         itemWandCasting = reg(new ItemWandCasting().setTranslationKey("WandCasting"), "WandCasting");
         itemWandCap = reg(new ItemWandCap().setTranslationKey("WandCap"), "WandCap");
         itemWandRod = reg(new ItemWandRod().setTranslationKey("WandRod"), "WandRod");
+        itemWispEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemWispEssence().setTranslationKey("ItemWispEssence"), "ItemWispEssence");
+        itemZombieBrain = reg(new com.electrifiedded.thaumcraft4.items.ItemZombieBrain().setTranslationKey("ItemZombieBrain"), "ItemZombieBrain");
         initWands();
     }
 

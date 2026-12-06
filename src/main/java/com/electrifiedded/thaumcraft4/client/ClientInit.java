@@ -104,6 +104,7 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileTubeOneway.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Oneway());
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.hasScribeStuff = com.electrifiedded.thaumcraft4.research.ResearchNotes::hasScribeStuff;
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.researchSlot = com.electrifiedded.thaumcraft4.research.ResearchNotes::getResearchSlot;
+        ClientMobs.preInit();
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
                 com.electrifiedded.thaumcraft4.entities.EntityFallingTaint.class, com.electrifiedded.thaumcraft4.client.entity.RenderFallingTaint::new);
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
