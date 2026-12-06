@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.46
+- 8.4b Alchemical Construct (blockAlchemyFurnace: centre tile with heat/entropy/water vis, nozzle with essentia output, collapse back to plain blocks, adv_alch_furnace.obj TESR)
+
 ## 0.0.45
 - 8.4a Deconstruction table (blockTable 14: tile, container, GUI, TESR) and Arcane Bellows (wooden device 0: oriented TileBellows, pumping TESR, redstone off, vanilla furnace boost)
 - Bellows counted by crucible-independent machines now only if the nozzle faces them and they are unpowered

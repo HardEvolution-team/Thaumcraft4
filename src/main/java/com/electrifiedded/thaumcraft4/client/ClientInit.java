@@ -59,6 +59,8 @@ public final class ClientInit {
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockWoodenDevice), new com.electrifiedded.thaumcraft4.client.tile.BlockWoodenDeviceItemRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvanced.class, new com.electrifiedded.thaumcraft4.client.tile.TileAlchemyFurnaceAdvancedRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new com.electrifiedded.thaumcraft4.client.tile.TileCrucibleRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileVisRelay.class, new com.electrifiedded.thaumcraft4.client.tile.TileVisRelayRenderer());

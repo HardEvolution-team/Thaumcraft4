@@ -26,6 +26,7 @@ public class ConfigBlocks {
     public static Block blockMagicalLeaves;
     public static Block blockCustomPlant;
     public static Block blockWoodenDevice;
+    public static Block blockAlchemyFurnace;
     public static Block blockStairsGreatwood;
     public static Block blockStairsSilverwood;
     public static Block blockSlabWood;
@@ -174,6 +175,11 @@ public class ConfigBlocks {
                 com.electrifiedded.thaumcraft4.tiles.TileTubeBuffer.class, com.electrifiedded.thaumcraft4.tiles.TileTubeRestrict.class,
                 com.electrifiedded.thaumcraft4.tiles.TileTubeOneway.class, com.electrifiedded.thaumcraft4.tiles.TileAlembic.class, com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace.class, com.electrifiedded.thaumcraft4.tiles.TileCentrifuge.class, com.electrifiedded.thaumcraft4.tiles.TileEssentiaCrystalizer.class, com.electrifiedded.thaumcraft4.tiles.TileThaumatorium.class, com.electrifiedded.thaumcraft4.tiles.TileThaumatoriumTop.class))
             GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
+
+        blockAlchemyFurnace = new BlockAlchemyFurnace().setTranslationKey("blockAlchemyFurnace");
+        LegacyGameRegistry.registerBlock(blockAlchemyFurnace, (net.minecraft.item.Item) null, "blockAlchemyFurnace");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvanced.class, new ResourceLocation(Reference.MOD_ID, "TileAlchemyFurnaceAdvanced"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvancedNozzle.class, new ResourceLocation(Reference.MOD_ID, "TileAlchemyFurnaceAdvancedNozzle"));
 
         initFluids();
         initTaint();

@@ -254,6 +254,7 @@ final class ArcaneTest {
         if (a[2].equals("reservoir")) return reservoir(p, a);
         if (a[2].equals("centrifuge")) return centrifuge(p, a);
         if (a[2].equals("decon")) return decon(p, a);
+        if (a[2].equals("construct")) return construct(p, a);
         if (a[2].equals("bellows")) return bellows(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
@@ -335,5 +336,43 @@ final class ArcaneTest {
         int powered = com.electrifiedded.thaumcraft4.util.Bellows.count(w, base, net.minecraft.util.EnumFacing.VALUES);
         w.setBlockToAir(b.east());
         return "bellows: facing=" + unpowered + " wrongWay=" + wrong + " powered=" + powered;
+    }
+
+    /** 8.4: Alchemical Construct built block by block (as the wand trigger does); `construct fill` processes diamonds, `construct check` reports, `construct break` knocks a frame part out */
+    static String construct(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos c = p.getPosition().add(4, 0, -40);
+        String mode = a.length > 3 ? a[3] : "build";
+        net.minecraft.block.Block alch = ConfigBlocks.blockAlchemyFurnace;
+        if (mode.equals("build")) {
+            for (int x = -2; x <= 2; x++) for (int y = -1; y <= 3; y++) for (int z = -2; z <= 2; z++) w.setBlockToAir(c.add(x, y, z));
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.setBlockState(c.add(x, -1, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            w.setBlockState(c, LegacyMetaBlock.state(alch, 0), 3);
+            for (net.minecraft.util.EnumFacing f : net.minecraft.util.EnumFacing.HORIZONTALS) {
+                w.setBlockState(c.offset(f), LegacyMetaBlock.state(alch, 1), 3);
+                w.setBlockState(c.offset(f).up(), LegacyMetaBlock.state(alch, 3), 3);
+            }
+            for (int dx = -1; dx <= 1; dx += 2) for (int dz = -1; dz <= 1; dz += 2) {
+                w.setBlockState(c.add(dx, 0, dz), LegacyMetaBlock.state(alch, 4), 3);
+                w.setBlockState(c.add(dx, 1, dz), LegacyMetaBlock.state(alch, 2), 3);
+            }
+            com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvanced t = (com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvanced) w.getTileEntity(c);
+            t.heat = 500; t.power1 = 500; t.power2 = 500;
+            return "construct built at " + c;
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvanced t = (com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvanced) w.getTileEntity(c);
+        if (mode.equals("fill")) {
+            boolean ok = t.process(new ItemStack(net.minecraft.init.Items.DIAMOND));
+            return "construct fill: processed=" + ok + " vis=" + t.vis + " heat=" + t.heat + " aspects=" + t.aspects.visSize();
+        }
+        if (mode.equals("break")) {
+            w.destroyBlock(c.north().up(), false);
+            return "construct break: frame part destroyed";
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvancedNozzle n = (com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnaceAdvancedNozzle) w.getTileEntity(c.north());
+        if (t == null) return "construct: centre now " + w.getBlockState(c).getBlock().getRegistryName() + " north=" + w.getBlockState(c.north()).getBlock().getRegistryName() + "/" + LegacyMetaBlock.meta(w, c.north());
+        int got = n.getEssentiaAmount(net.minecraft.util.EnumFacing.NORTH);
+        int taken = got > 0 ? n.takeEssentia(n.getEssentiaType(net.minecraft.util.EnumFacing.NORTH), 1, net.minecraft.util.EnumFacing.NORTH) : -1;
+        return "construct: vis=" + t.vis + " nozzleSees=" + got + " " + n.getEssentiaType(net.minecraft.util.EnumFacing.NORTH) + " taken=" + taken + " visNow=" + t.vis + " light=" + w.getBlockState(c).getLightValue(w, c);
     }
 }
