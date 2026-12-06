@@ -5,6 +5,13 @@ import com.electrifiedded.archaiclib.v1710.api.client.IIcon;
 import com.electrifiedded.archaiclib.v1710.api.client.IIconRegister;
 import com.electrifiedded.thaumcraft4.TC4Tab;
 import net.minecraft.block.SoundType;
+import net.minecraft.block.state.BlockFaceShape;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumBlockRenderType;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.world.World;
+import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -51,8 +58,54 @@ public class BlockWoodenDevice extends LegacyBlock {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
         list.add(new ItemStack(item, 1, 6));
         list.add(new ItemStack(item, 1, 7));
+    }
+
+    private static final AxisAlignedBB BELLOWS_BOX = new AxisAlignedBB(0.1, 0, 0.1, 0.9, 1, 0.9);
+
+    /** meta 0 = arcane bellows (TESR, thin box, not opaque); every other meta is a plain cube */
+    @Override public boolean isOpaqueCube(IBlockState state) { return meta(state) != 0; }
+    @Override public boolean isFullCube(IBlockState state) { return meta(state) != 0; }
+    @Override public int getLightOpacity(IBlockState state, IBlockAccess world, BlockPos pos) { return meta(state) == 0 ? 0 : 255; }
+
+    @Override
+    public EnumBlockRenderType getRenderType(IBlockState state) {
+        return meta(state) == 0 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+    }
+
+    @Override
+    public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
+        return meta(state) == 0 ? BlockFaceShape.UNDEFINED : BlockFaceShape.SOLID;
+    }
+
+    @Override
+    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
+        return meta(state) == 0 ? BELLOWS_BOX : FULL_BLOCK_AABB;
+    }
+
+    @Override
+    public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) {
+        return getBoundingBox(state, world, pos).offset(pos);
+    }
+
+    @Override public boolean hasTileEntity(IBlockState state) { return meta(state) == 0; }
+
+    @Override
+    public TileEntity createTileEntity(World world, IBlockState state) {
+        return meta(state) == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileBellows() : null;
+    }
+
+    @Override
+    public boolean canConnectRedstone(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return meta(state) != 0 && super.canConnectRedstone(state, world, pos, side);
+    }
+
+    @Override
+    public boolean onBlockEventReceived(World world, int x, int y, int z, int id, int param) {
+        TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+        return te != null && te.receiveClientEvent(id, param);
     }
 
     @Override

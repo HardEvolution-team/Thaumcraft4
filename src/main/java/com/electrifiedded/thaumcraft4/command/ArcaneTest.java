@@ -253,6 +253,8 @@ final class ArcaneTest {
         if (a[2].equals("thaumatorium")) return thaumatorium(p, a);
         if (a[2].equals("reservoir")) return reservoir(p, a);
         if (a[2].equals("centrifuge")) return centrifuge(p, a);
+        if (a[2].equals("decon")) return decon(p, a);
+        if (a[2].equals("bellows")) return bellows(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())
@@ -289,5 +291,49 @@ final class ArcaneTest {
         StringBuilder vis = new StringBuilder();
         for (Aspect as : Aspect.getPrimalAspects()) vis.append(as.getTag()).append('=').append(wc.getVis(t.getStackInSlot(10), as)).append(' ');
         return "craft " + a[3] + ": offered=" + res + " cursor=" + cursor + " grid=" + left + "vis=" + vis;
+    }
+
+    /** 8.4: deconstruction table (blockTable 14) with 64 diamonds; `decon check` reports aspect/progress, `decon take` pools the aspect through the container */
+    static String decon(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, -32);
+        String mode = a.length > 3 ? a[3] : "build";
+        if (mode.equals("build")) {
+            w.setBlockToAir(base);
+            w.setBlockState(base.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockTable, 14), 3);
+            ((com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable) w.getTileEntity(base))
+                    .setInventorySlotContents(0, new ItemStack(net.minecraft.init.Items.DIAMOND, 64));
+            return "decon built at " + base;
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable t = (com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable) w.getTileEntity(base);
+        if (mode.equals("take")) {
+            com.electrifiedded.thaumcraft4.container.ContainerDeconstructionTable c = new com.electrifiedded.thaumcraft4.container.ContainerDeconstructionTable(p.inventory, t);
+            Aspect was = t.aspect;
+            c.enchantItem(p, 1);
+            return "decon take: " + was + " -> pool " + (was == null ? 0 : com.electrifiedded.thaumcraft4.research.KnowledgeCap.get(p).getAspectPool(was)) + " aspectNow=" + t.aspect;
+        }
+        return "decon: aspect=" + t.aspect + " breaktime=" + t.breaktime + " diamonds=" + t.getStackInSlot(0).getCount();
+    }
+
+    /** 8.4: bellows next to a crucible (nozzle facing it); `bellows check` counts it, then powers it with redstone and counts again */
+    static String bellows(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, -36);
+        w.setBlockState(base.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 0), 3);
+        BlockPos b = base.east();
+        w.setBlockState(b.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(b, LegacyMetaBlock.state(ConfigBlocks.blockWoodenDevice, 0), 3);
+        com.electrifiedded.thaumcraft4.tiles.TileBellows tb = (com.electrifiedded.thaumcraft4.tiles.TileBellows) w.getTileEntity(b);
+        tb.orientation = (byte) net.minecraft.util.EnumFacing.WEST.getIndex();
+        int unpowered = com.electrifiedded.thaumcraft4.util.Bellows.count(w, base, net.minecraft.util.EnumFacing.VALUES);
+        tb.orientation = (byte) net.minecraft.util.EnumFacing.EAST.getIndex();
+        int wrong = com.electrifiedded.thaumcraft4.util.Bellows.count(w, base, net.minecraft.util.EnumFacing.VALUES);
+        tb.orientation = (byte) net.minecraft.util.EnumFacing.WEST.getIndex();
+        w.setBlockState(b.east(), net.minecraft.init.Blocks.REDSTONE_BLOCK.getDefaultState(), 3);
+        int powered = com.electrifiedded.thaumcraft4.util.Bellows.count(w, base, net.minecraft.util.EnumFacing.VALUES);
+        w.setBlockToAir(b.east());
+        return "bellows: facing=" + unpowered + " wrongWay=" + wrong + " powered=" + powered;
     }
 }

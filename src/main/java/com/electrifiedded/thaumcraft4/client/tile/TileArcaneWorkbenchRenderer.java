@@ -40,9 +40,11 @@ public class TileArcaneWorkbenchRenderer extends TileEntitySpecialRenderer<TileA
         void renderAll() { for (ModelRenderer m : parts) m.render(0.0625F); }
     }
 
-    public static void renderTable(double x, double y, double z) {
+    public static void renderTable(double x, double y, double z) { renderTable(x, y, z, TEX); }
+
+    public static void renderTable(double x, double y, double z, ResourceLocation tex) {
         GlStateManager.pushMatrix();
-        Minecraft.getMinecraft().getTextureManager().bindTexture(TEX);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(tex);
         GlStateManager.translate((float) x + 0.5F, (float) y + 1.0F, (float) z + 0.5F);
         GlStateManager.rotate(180.0F, 1, 0, 0);
         GlStateManager.color(1, 1, 1, 1);
@@ -61,18 +63,22 @@ public class TileArcaneWorkbenchRenderer extends TileEntitySpecialRenderer<TileA
             GlStateManager.rotate(20.0F, 0, 0, 1);
             ItemStack is = wand.copy();
             is.setCount(1);
-            // 1.7: EntityItem in frame -> RenderItem bob 0.1, Forge renderEntityItem (non-3D) scale 0.5, IItemRenderer ENTITY
-            com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer r =
-                    com.electrifiedded.archaiclib.v1710.client.renderer.ArchaicTEISR.rendererFor(is, com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer.ItemRenderType.ENTITY);
-            if (r != null) {
-                GlStateManager.translate(0.0F, 0.1F, 0.0F);
-                GlStateManager.scale(0.5F, 0.5F, 0.5F);
-                Minecraft.getMinecraft().getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
-                r.renderItem(com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer.ItemRenderType.ENTITY, is, null, null);
-            } else {
-                Minecraft.getMinecraft().getRenderItem().renderItem(is, ItemCameraTransforms.TransformType.FIXED);
-            }
+            renderInFrame(is);
             GlStateManager.popMatrix();
+        }
+    }
+
+    /** 1.7: EntityItem in frame -> RenderItem bob 0.1, Forge renderEntityItem (non-3D) scale 0.5, IItemRenderer ENTITY */
+    static void renderInFrame(ItemStack is) {
+        com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer r =
+                com.electrifiedded.archaiclib.v1710.client.renderer.ArchaicTEISR.rendererFor(is, com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer.ItemRenderType.ENTITY);
+        if (r != null) {
+            GlStateManager.translate(0.0F, 0.1F, 0.0F);
+            GlStateManager.scale(0.5F, 0.5F, 0.5F);
+            Minecraft.getMinecraft().getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
+            r.renderItem(com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer.ItemRenderType.ENTITY, is, null, null);
+        } else {
+            Minecraft.getMinecraft().getRenderItem().renderItem(is, ItemCameraTransforms.TransformType.FIXED);
         }
     }
 }

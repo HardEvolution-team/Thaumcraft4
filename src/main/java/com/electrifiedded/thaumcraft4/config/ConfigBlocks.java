@@ -82,7 +82,8 @@ public class ConfigBlocks {
         blockMagicalLeaves = new BlockMagicalLeaves().setTranslationKey("blockMagicalLeaves");
         LegacyGameRegistry.registerBlock(blockMagicalLeaves, new ItemBlockNamed(blockMagicalLeaves, BlockMagicalLeaves.leafType, 1), "blockMagicalLeaves");
         blockWoodenDevice = new BlockWoodenDevice().setTranslationKey("blockWoodenDevice");
-        LegacyGameRegistry.registerBlock(blockWoodenDevice, ItemBlockMeta.class, "blockWoodenDevice");
+        LegacyGameRegistry.registerBlock(blockWoodenDevice, BlockWoodenDeviceItem.class, "blockWoodenDevice");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileBellows.class, new ResourceLocation(Reference.MOD_ID, "TileBellows"));
 
         blockStairsGreatwood = new BlockCosmeticStairs(LegacyMetaBlock.state(blockWoodenDevice, 6)).setTranslationKey("blockStairsGreatwood");
         LegacyGameRegistry.registerBlock(blockStairsGreatwood, "blockStairsGreatwood");
@@ -127,8 +128,10 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileTable.class, new ResourceLocation(Reference.MOD_ID, "TileTable"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileResearchTable.class, new ResourceLocation(Reference.MOD_ID, "TileResearchTable"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneWorkbench"));
-        BlockTable.extraTiles = md -> md == 15 ? new com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench() : null;
-        BlockTable.extraGuis = md -> md == 15 ? BlockTable.GUI_ARCANE_WORKBENCH : -1;
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable.class, new ResourceLocation(Reference.MOD_ID, "TileDeconstructionTable"));
+        BlockTable.extraTiles = md -> md == 15 ? new com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench()
+                : md == 14 ? new com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable() : null;
+        BlockTable.extraGuis = md -> md == 15 ? BlockTable.GUI_ARCANE_WORKBENCH : md == 14 ? BlockTable.GUI_DECONSTRUCTION_TABLE : -1;
         BlockTable.arcaneWorkbenchTile = com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench::new;
         blockMetalDevice = new BlockMetalDevice().setTranslationKey("blockMetalDevice");
         LegacyGameRegistry.registerBlock(blockMetalDevice, BlockMetalDeviceItem.class, "blockMetalDevice");

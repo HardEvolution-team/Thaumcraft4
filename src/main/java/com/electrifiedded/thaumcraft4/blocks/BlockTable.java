@@ -44,6 +44,7 @@ public class BlockTable extends LegacyBlock implements com.electrifiedded.thaumc
     public static IntFunction<Integer> extraGuis = md -> -1;
     public static final int GUI_RESEARCH_TABLE = 10;
     public static final int GUI_ARCANE_WORKBENCH = 13;
+    public static final int GUI_DECONSTRUCTION_TABLE = 8;
 
     /** Which tile a meta needs: 0 plain/second half (TileTable), 1 research table, 14/15 their own tiles. */
     public static int tileKind(int md) { return md >= 14 ? md : md >= 2 && md <= 5 ? 1 : 0; }

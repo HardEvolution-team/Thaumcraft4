@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.45
+- 8.4a Deconstruction table (blockTable 14: tile, container, GUI, TESR) and Arcane Bellows (wooden device 0: oriented TileBellows, pumping TESR, redstone off, vanilla furnace boost)
+- Bellows counted by crucible-independent machines now only if the nozzle faces them and they are unpowered
+
 ## 0.0.44
 - Fix: wand on the arcane workbench was ~2.4x too large (1.7 in-frame EntityItem path: bob 0.1, scale 0.5, IItemRenderer ENTITY)
 

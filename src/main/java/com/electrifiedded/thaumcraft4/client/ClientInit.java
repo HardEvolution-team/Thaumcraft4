@@ -51,6 +51,14 @@ public final class ClientInit {
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockTable.GUI_ARCANE_WORKBENCH, (p, w, te) ->
                 te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench t ? new com.electrifiedded.thaumcraft4.client.gui.GuiArcaneWorkbench(p.inventory, t) : null);
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable.class, new com.electrifiedded.thaumcraft4.client.tile.TileDeconstructionTableRenderer());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockTable.GUI_DECONSTRUCTION_TABLE, (p, w, te) ->
+                te instanceof com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable t ? new com.electrifiedded.thaumcraft4.client.gui.GuiDeconstructionTable(p.inventory, t) : null);
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileBellows.class, new com.electrifiedded.thaumcraft4.client.tile.TileBellowsRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockWoodenDevice), new com.electrifiedded.thaumcraft4.client.tile.BlockWoodenDeviceItemRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new com.electrifiedded.thaumcraft4.client.tile.TileCrucibleRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileVisRelay.class, new com.electrifiedded.thaumcraft4.client.tile.TileVisRelayRenderer());
