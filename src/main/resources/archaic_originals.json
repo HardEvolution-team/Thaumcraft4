@@ -1,0 +1,18 @@
+{
+  "_comment": "Where ArchaicLib downloads the original files of this port from. Edit freely; set locked=true to keep your edits when the mod updates. Files go to archaic_originals/ and are checked by sha256.",
+  "port": "thaumcraft4",
+  "version": 1,
+  "locked": false,
+  "files": [
+    {
+      "file": "Thaumcraft-1.7.10-4.2.3.5.jar",
+      "name": "Thaumcraft 4.2.3.5 for 1.7.10 (by Azanor)",
+      "sha256": "3dba9786966974701578a658d1bb369bf35bdf5f363079f5ac9c4910a39113be",
+      "size": 12565807,
+      "page": "https://www.curseforge.com/minecraft/mc-mods/thaumcraft/files/2227552",
+      "mirrors": [
+        "https://mediafilez.forgecdn.net/files/2227/552/Thaumcraft-1.7.10-4.2.3.5.jar"
+      ]
+    }
+  ]
+}

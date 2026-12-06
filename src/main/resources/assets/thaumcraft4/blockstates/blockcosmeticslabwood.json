@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=bottom,type=0": {
+      "model": "thaumcraft4:blockcosmeticslabwood_0"
+    },
+    "half=top,type=0": {
+      "model": "thaumcraft4:blockcosmeticslabwood_0_top"
+    },
+    "half=bottom,type=1": {
+      "model": "thaumcraft4:blockcosmeticslabwood_1"
+    },
+    "half=top,type=1": {
+      "model": "thaumcraft4:blockcosmeticslabwood_1_top"
+    }
+  }
+}

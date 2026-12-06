@@ -1,0 +1,140 @@
+# Changelog
+
+## 0.0.29
+- Fixed the Research Table made with scribing tools: the table no longer turns invisible on the client and works right away (opening the GUI, keeping the scribing tools) without relogging.
+
+## 0.0.28
+- Wand transformations: right-click a bookshelf with a wand (no focus) to turn it into a floating Thaumonomicon with TC4's light rays. The other TC4 transformations (crucible, infernal furnace, infusion altar, node in a jar, thaumatorium, advanced alchemical furnace, eldritch portal, arcane workbench) are wired in and start working as soon as their blocks are added.
+- `/tc4research <player> wand click x y z [side]` right-clicks a block with a wand (testing).
+
+## 0.0.27
+- Internal test build of 0.0.28.
+
+## 0.0.26
+- Drawing vis from aura nodes: hold right-click with a wand on a node to pull its primal vis into the wand (Node Tapper I/II speed it up, Node Preservation keeps 1 of each aspect unless sneaking), with TC4's wispy beam from the wand to the node.
+- Fixed for 1.12: channeling no longer restarts every time the wand's vis changes.
+- `/tc4research <player> wand <cap> <rod> [sceptre] [empty]` can give an empty wand.
+
+## 0.0.25
+- Wands, sceptres and staves are drawn in 3D like in TC4: rod and caps with their textures, glowing blaze rods, sceptre rune ring, primal staff runes, focus gem (when foci arrive), and the wave animation while channeling.
+
+## 0.0.24
+- Wands: wand caps (iron, gold, thaumium, void, plus copper/silver when another mod adds the ingot), wand rods and staff cores, and the wand/sceptre/staff item with TC4's vis storage (6 primal aspects, cost modifiers from caps, sceptres, gear and Vis Exhaust). Obsidian/blaze/ice/quartz/bone/reed rods and the primal staff slowly recharge their aspect. Wands are not drawn yet (3D model comes next).
+- Repairing enchantment now draws vis from wands in the inventory.
+- Test command `/tc4research <player> wand test | info | <cap> <rod> [sceptre]`.
+
+## 0.0.23
+- Research clues: scanning an item, creature or aspect that hints at a hidden or forbidden (lost) research gives you its clue, so the research shows up in the Thaumonomicon and research notes can be written for it.
+- TC4 notifications: the bottom-right messages for gained research points, discovered aspects, clues and warp, aspect orbs flying to the book icon, and the "Research Completed!" popup (also shown over the Research Table). Thaumometer messages use the same list.
+- Test command `/tc4research <player> clue item <id> [meta] | entity <name> | aspect <tag>`.
+
+## 0.0.22
+- Research Table: use Scribing Tools on a Table standing next to another Table. The hex-grid research minigame: drag aspects from your pool onto the notes, connect all research aspects with linked aspects, click a placed aspect to erase it (ink is used for every change). Combine two aspects into a new one, page through known aspects, bonus aspects gathered from the surroundings, Researcher I/II perks (component tooltip, shift-click split, refunds) and copying discoveries (Research Duplication).
+- Scribing Tools, Research Notes, Discoveries (right-click to learn) and unknown notes. Writing a research note from the Thaumonomicon (scribing tools + paper) works.
+- The server checks every grid change (no overwriting research hexes, no aspects you do not have).
+- Test command `/tc4research <player> table x y z make|note <key>|place|erase|combine|solve|show|take`.
+- Fixed: a dedicated server crashed on start since 0.0.21 (book-opening message loaded a client class).
+- Recipes of the table and the scribing tools come with the recipe stage; the Arcane Worktable and Deconstruction Table come with their stages.
+
+## 0.0.21
+- Thaumonomicon pages: clicking a completed research opens its pages - text with pictures and separators, the aspect pages of the Aspects entry (hover an aspect to see the scanned items that hold it), and workbench/arcane/crucible/infusion/infusion enchantment/smelting/construct recipe pages (filled once the recipes are ported); ingredient tooltips link to their research, with a return button. Concealed pages show up when their research is known.
+- Test command `/tc4research <player> book <key> [page]`.
+
+## 0.0.20
+- Thaumonomicon (and the cheat sheet, config `allow_cheat_sheet`): research map with category tabs, dragging, parent/sibling lines, locked/unlockable/hidden/concealed states, warp aura, tooltips with research point costs; buying secondary research with the aspect pool works. Book pages (5.4) and research notes (5.5) follow.
+
+## 0.0.19
+- All Thaumcraft 4 research registered (Basics, Thaumaturgy, Alchemy, Artifice, Golemancy, Eldritch); auto-unlock research is granted on login. Icons and recipe pages of not-yet-ported objects stay empty until their stage.
+- `/tc4research`: recursive give (with requisites), give all, aspect all, list, stats; reset re-grants auto-unlock research.
+
+## 0.0.18
+- Research and recipe API (no content yet): research categories/items/pages, shaped and shapeless arcane recipes, crucible, infusion and infusion enchantment recipes, recipe and warp registries, the item-to-Thaumonomicon-page lookup.
+
+## 0.0.17
+- Taint: crusted taint (falls and slides off ledges as a falling block, turns into flux goo when surrounded or outside the taint biome), tainted soil (biome-tinted, reverts to dirt outside the biome), block of flesh (drops 9 rotten flesh); fibrous taint (film on solid neighbours with glowing nodules, taint grass, spore stalks) that spreads in the taint biome, converts logs/gourds/cacti into crusted taint and dirt/sand/clay into tainted soil, and spreads the taint biome itself (config `biome_taint_spread`). Taint poison on contact.
+- Hooked up: flux goo now taints the land, tainted nodes spread fibres (hard mode), the Tainted Land biome places taint blobs and fibres.
+- Fix: candle wax drips were never drawn.
+- Test command `/tc4gen taint <x> <z> <radius> <ticks>`.
+
+## 0.0.16
+- Structures: barrow mounds (crypt with skeleton/zombie spawners, a chest - sometimes trapped over TNT - and two loot urns/crates, dark node on top), hilltop stones (obsidian ring above y 85 with a dungeon chest over a wisp spawner, dark node) and obsidian totems with a node. Generated inside the populated area (no cascading chunk loads). The eldritch ring comes with the Outer Lands (stage 13).
+- Loot urns and crates (common/uncommon/rare) and loot bags with the TC4 loot tables (gold nuggets, gems, pearls, potions, enchanted books, random gear); TC4 items join vanilla dungeon/temple/mineshaft/stronghold chests. Items of later stages are added to the tables once they exist.
+- Greatwood and silverwood trees and cinderpearls now also generate outside the TC4 biomes (as in TC4).
+- Test commands `/tc4gen mound|hilltop|totem <x y z> [seed]`, `structstats <chunkX> <chunkZ> <r>`, `loot <rarity> <n>`.
+
+## 0.0.15
+- Aura nodes: TileNode (recharge, discharge into weaker nodes, decay, modifiers bright/pale/fading, hungry/tainted/dark/pure/unstable behaviour, hard-mode effects), node API (INode, NodeType, NodeModifier, IRevealer).
+- Node generation: wild nodes (1 per node_rarity chunks, overworld + nether), nodes above temples, silverwood knots, placed node items.
+- Node renderer (nodes.png strips), visible with Goggles or a held Thaumometer; thaumometer can scan nodes.
+- Test commands `/tc4gen node|nodeinfo|nodetick <x y z>`, `nodestats <cx> <cz> <r>`.
+
+## 0.0.14
+- Biomes: Magical Forest (big magic oaks, greatwood and silverwood trees, red flowers, mossy boulders, huge mushrooms, mana pods, vishrooms by the trees; config weight, blue variant option) and Tainted Land (taint-coloured, no animals; taint blobs and fibres come with the taint blocks) in the warm and cool overworld lists; Eerie (spreads from dark nodes later) and Eldritch (Outer Lands) registered. BiomeDictionary types as in TC4.
+- Biome changes (taint, nodes) are sent to nearby players.
+- Test commands `/tc4gen bigtree <x y z>`, `findbiome <biome> <radius>`, `biomestats <chunkX> <chunkZ> <r>`, `setbiome <biome> <x> <z>`.
+
+## 0.0.13
+- World generation: cinnabar (18 tries per chunk below y 51), amber (20 tries up to 25 below the surface) and infused stone veins (8 per chunk, a third of them matching the biome's aspect). Overworld-type dimensions only, TC4 config switches, dimension/biome blacklist API.
+- Biome aspect table (BiomeHandler) for BiomeDictionary types.
+- Test command `/tc4gen orestats <chunkX> <chunkZ> <radius>`.
+
+## 0.0.12
+- Thaumometer: hold right click on a block, item, mob or (later) node for about a second to scan it; the server checks it (held thaumometer, target nearby), discovers new aspects and adds research points with the TC4 soft cap. Unknown parent aspects or untagged objects show a hint above the hotbar.
+- Thaumometer model held in both hands with its glowing screen showing the target name and, once scanned, its aspects.
+- Scan API (ScanResult, IScanEventHandler) and ScanManager (1.7 entity names matched, wither skeleton/zombie villager mapped to the 1.7 mobs).
+- Test commands: `/tc4research <player|fake> scanblock <x y z>` and `scanentity <selector>`.
+
+## 0.0.11
+- Crystal clusters: six primal + mixed clusters (glowing tilted crystals, attached to the side they were placed on, fall off without support, drop 6 shards, stabilise infusion) and Strange Crystals (eldritch OBJ model, drops a balanced shard). Item renders use the cluster renderer. Spark FX comes with stage 14.3.
+- Requires ArchaicLib 1.60.0 (OBJ models).
+
+## 0.0.10
+- Fluids: flux goo (slows and vis-exhausts, evaporates into flux gas; slimes and taint come with their stages), flux gas (rises, nausea or vis exhaustion), purifying fluid (Warp Ward from a source block, scaled by permanent warp), liquid death (dissolves the living). Flux goo/gas items place full blocks.
+- Exploding energized nodes now spill flux, Thaumarhia leaves flux goo.
+
+## 0.0.9
+- Tallow candles in 16 colours (wax drips placed by position, untinted wick, smoke and flame; stabilise infusion).
+- Airy block: nitor light placed from the Nitor item (light 15, drops the nitor), arcane lamp/glimmering lights, warding fence, energy and eldritch fields (damage/weakness, fade), barrier. Nitor sparkles, node and warding tiles come with their stages.
+- Infusion stabiliser and eldritch mob API interfaces.
+
+## 0.0.8
+- Mana bean (always edible, random potion, 25% to add its aspect to the pool, tinted by its aspect) and mana pods: hang under a log in a magical biome, grow 0-7 (light = growth), mix aspects with neighbouring pods, drop beans; pod renderer.
+- Shimmerleaf, cinderpearl (desert soil, smoke/flame), vishroom (nausea on touch) placeable with TC4 soil rules. Ethereal bloom waits for its tile.
+- Item models for the wooden stairs and slabs.
+
+## 0.0.7
+- Greatwood and silverwood: logs (rotatable; silverwood knot glows and will hold a node), leaves (decay, shears, biome/fixed colour, fast/fancy), saplings that grow the TC4 trees (greatwood: double big-oak crown on a 2x2 trunk; silverwood: rooted trunk, round crown, knot), planks, stairs, slabs; ore dictionary logWood/plankWood/slabWood/treeSapling.
+- Greatwood worldgen variant with the cave spider spawner, dungeon chest and webs; silverwood worldgen with shimmerleaf around.
+- `/tc4gen <greatwood|greatwood_spiders|silverwood|sapling> x y z [seed]` test command.
+- Aspects of the new blocks enabled from the TC4 table.
+- ArchaicLib 1.59.0.
+
+## 0.0.6
+- Cosmetic blocks: obsidian tile/totem (stacked totem textures), paving stones of travel (speed + jump) and warding, thaumium/tallow/arcane stone blocks, arcane bricks, golem fetter (toggles with redstone), eldritch stone variants, crusted stone; amber block/bricks, warded glass (connected texture, owner, unbreakable unless disabled in config).
+- Arcane stone and eldritch stairs, arcane/eldritch stone slabs (double slabs).
+- ArchaicLib 1.58.0.
+
+## 0.0.5
+- Ores: cinnabar, six infused stones (tinted overlay), amber; drops shards/amber with fortune and XP as in TC4.
+- Resources (alumentum, nitor, thaumium/void ingots, quicksilver, tallow, amber, fabric, filter, knowledge fragment, mirrored glass, taint goo/tendril, label, salis mundus, primal charm, void seed, coin), 7 shards, nuggets and native clusters, edible meat nuggets; ore dictionary names of TC4; TC4 creative tab.
+- Knowledge fragment adds primal aspects to the pool; taint goo/tendril poison the holder; primal charm.
+- Aspects of these objects enabled from the TC4 table.
+
+## 0.0.4
+- Object aspects: TC4 registry (exact meta / meta groups / wildcard / ore dictionary / complex tags) and the vanilla + ore-dictionary part of the TC4 table (tools/conv_aspects.py); entity aspect tags. TC4 item entries follow with their items.
+- Aspect generation from crafting recipes for untagged items (lazy, recipe index by output), potion/gear/enchantment bonuses, 6-aspect cull; `/tc4aspects <item> [meta]`.
+- Player knowledge capability (research, aspects + pools, scans, warp) in the TC4 .thaum NBT layout; network channel `thaumcraft4` with full/incremental sync; `/tc4research <player> show|give|aspect|warp|scan|reset`.
+- 9 potions (Taint Poison, Vis Exhaust, Infectious Vis Exhaust, Unnatural Hunger, Warp Ward, Death Gaze, Blurred Vision, Sun Scorned, Thaumarhia) with original icons; TC4 damage sources.
+- Enchantments Haste (boots speed) and Repair.
+- Aspect icons over the hovered slot for scanned items (Shift, or always with display_aspects).
+- ArchaicLib 1.57.0. JEI is compile-only in dev for now (the HEI dev jar crashes runClient).
+
+## 0.0.3
+- API: 48 aspects (tags, colours, components, blends of TC4), AspectList (TC4 NBT format), aspect container/essentia transport interfaces.
+
+## 0.0.2
+- Sounds: 66 events from a converted 1.12 sounds.json (tools/convsounds.py), oggs served from the original jar.
+- Config: config/thaumcraft4.cfg with the original options (no IDs).
+
+## 0.0.1
+- Project skeleton: modid thaumcraft4, ArchaicLib 1.55.0, Baubles, JEI; original jar manifest (CF 2227552, sha256 verified), asset domain thaumcraft -> thaumcraft4.

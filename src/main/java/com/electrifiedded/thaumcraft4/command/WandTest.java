@@ -1,0 +1,122 @@
+package com.electrifiedded.thaumcraft4.command;
+
+import com.electrifiedded.thaumcraft4.api.aspects.Aspect;
+import com.electrifiedded.thaumcraft4.api.aspects.AspectList;
+import com.electrifiedded.thaumcraft4.api.wands.WandCap;
+import com.electrifiedded.thaumcraft4.api.wands.WandRod;
+import com.electrifiedded.thaumcraft4.config.ConfigItems;
+import com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting;
+import com.electrifiedded.thaumcraft4.items.wands.WandManager;
+import net.minecraft.command.CommandException;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+
+/** /tc4research &lt;p&gt; wand ... (stage 6.1 test aid). */
+final class WandTest {
+    private WandTest() {}
+
+    static String run(EntityPlayer p, String[] args) throws CommandException {
+        ItemWandCasting w = (ItemWandCasting) ConfigItems.itemWandCasting;
+        switch (args[2]) {
+            case "click": { // 6.4: wand click x y z [side] -> right click the block with the held wand (or a basic wand)
+                if (args.length < 6) throw new CommandException("wand click x y z [side]");
+                net.minecraft.util.math.BlockPos pos = new net.minecraft.util.math.BlockPos(Integer.parseInt(args[3]), Integer.parseInt(args[4]), Integer.parseInt(args[5]));
+                net.minecraft.util.EnumFacing f = net.minecraft.util.EnumFacing.byIndex(args.length > 6 ? Integer.parseInt(args[6]) : 1);
+                if (!(p.getHeldItemMainhand().getItem() instanceof ItemWandCasting)) p.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, new ItemStack(w));
+                String before = p.world.getBlockState(pos).toString();
+                net.minecraft.util.EnumActionResult res = w.onItemUseFirst(p, p.world, pos, f, 0.5F, 0.5F, 0.5F, net.minecraft.util.EnumHand.MAIN_HAND);
+                StringBuilder ents = new StringBuilder();
+                for (net.minecraft.entity.Entity e : p.world.getEntitiesWithinAABB(net.minecraft.entity.Entity.class, new net.minecraft.util.math.AxisAlignedBB(pos).grow(2)))
+                    if (!(e instanceof EntityPlayer)) ents.append(' ').append(e.getClass().getSimpleName()).append(e instanceof net.minecraft.entity.item.EntityItem ei ? "(" + ei.getItem().getDisplayName() + ")" : "");
+                return "click " + pos + " " + before + " -> " + res + " now=" + p.world.getBlockState(pos) + " te=" + p.world.getTileEntity(pos) + " entities:" + ents
+                        + " held=" + p.getHeldItemMainhand().getDisplayName();
+            }
+            case "info": {
+                ItemStack s = p.getHeldItemMainhand();
+                if (!(s.getItem() instanceof ItemWandCasting)) return "not holding a wand";
+                return s.getDisplayName() + " max=" + w.getMaxVis(s) + " vis=" + describe(w.getAllVis(s)) + " nbt=" + s.getTagCompound();
+            }
+            case "test": {
+                StringBuilder b = new StringBuilder();
+                int fail = 0;
+                ItemStack basic = new ItemStack(w);
+                fail += check(b, "wood/iron max", w.getMaxVis(basic), 2500);
+                fail += check(b, "name", w.getItemStackDisplayName(basic).isEmpty() ? 0 : 1, 1);
+                ItemStack sc = make("thaumium", "silverwood", true);
+                fail += check(b, "sceptre max", w.getMaxVis(sc), 15000);
+                fail += check(b, "staff max", w.getMaxVis(make("void", "primal_staff", false)), 25000);
+                fail += check(b, "leftover", w.addVis(basic, Aspect.FIRE, 30, true), 5);
+                fail += check(b, "stored", w.getVis(basic, Aspect.FIRE), 2500);
+                fail += check(b, "compound refused", w.addVis(basic, Aspect.MAGIC, 5, true), 0);
+                // iron cap 1.1: 10 vis crafting cost = 1100 centivis
+                ItemStack c = make("iron", "greatwood", false);
+                w.addVis(c, Aspect.ORDER, 11, true);
+                AspectList cost = new AspectList().add(Aspect.ORDER, 10);
+                fail += check(b, "craft ok", w.consumeAllVisCrafting(c, null, cost, false) ? 1 : 0, 1);
+                w.storeVis(c, Aspect.ORDER, 1099);
+                fail += check(b, "craft short", w.consumeAllVisCrafting(c, null, cost, false) ? 1 : 0, 0);
+                // thaumium sceptre: 0.9 - 0.1 = 0.8
+                fail += check(b, "sceptre mod x100", Math.round(w.getConsumptionModifier(sc, null, Aspect.AIR, true) * 100), 80);
+                // primal staff regains up to 10%
+                ItemStack ps = make("gold", "primal_staff", false);
+                int before = total(w, ps);
+                int t0 = p.ticksExisted;
+                for (int i = 0; i < 400; i++) { p.ticksExisted = 50 * i; w.getRod(ps).getOnUpdate().onUpdate(ps, p); }
+                p.ticksExisted = t0;
+                fail += check(b, "primal regen (6x2500)", total(w, ps) - before, 15000);
+                ItemStack ob = make("gold", "obsidian", false);
+                for (int i = 0; i < 100; i++) { p.ticksExisted = 200 * i; w.getRod(ob).getOnUpdate().onUpdate(ob, p); }
+                p.ticksExisted = t0;
+                fail += check(b, "obsidian earth regen (TC4 overshoots 10%)", w.getVis(ob, Aspect.EARTH), 800);
+                fail += check(b, "obsidian air", w.getVis(ob, Aspect.AIR), 0);
+                fail += check(b, "inventory vis (none)", WandManager.consumeVisFromInventory(p, new AspectList().add(Aspect.AIR, 1)) ? 1 : 0,
+                        hasWand(p) ? 1 : 0);
+                b.append("caps=").append(WandCap.caps.keySet()).append(" rods=").append(WandRod.rods.size());
+                return (fail == 0 ? "WAND TEST OK: " : "WAND TEST FAILED " + fail + ": ") + b;
+            }
+            default: {
+                if (args.length < 4) throw new CommandException("wand <cap> <rod> [sceptre] [empty]");
+                boolean empty = java.util.Arrays.asList(args).contains("empty");
+                if (!WandCap.caps.containsKey(args[2])) throw new CommandException("caps: " + WandCap.caps.keySet());
+                if (!WandRod.rods.containsKey(args[3])) throw new CommandException("rods: " + WandRod.rods.keySet());
+                ItemStack s = make(args[2], args[3], args.length > 4 && "sceptre".equals(args[4]));
+                if (!empty) for (Aspect a : Aspect.getPrimalAspects()) w.addVis(s, a, w.getMaxVis(s), true);
+                String name = s.getDisplayName() + " (max " + w.getMaxVis(s) / 100 + ")";
+                if (!p.inventory.addItemStackToInventory(s)) p.dropItem(s, false);
+                return "gave " + name;
+            }
+        }
+    }
+
+    private static boolean hasWand(EntityPlayer p) {
+        for (ItemStack s : p.inventory.mainInventory) if (s.getItem() instanceof ItemWandCasting) return true;
+        return false;
+    }
+
+    private static ItemStack make(String cap, String rod, boolean sceptre) {
+        ItemWandCasting w = (ItemWandCasting) ConfigItems.itemWandCasting;
+        ItemStack s = new ItemStack(w);
+        w.setCap(s, WandCap.caps.get(cap));
+        w.setRod(s, WandRod.rods.get(rod));
+        if (sceptre) s.getTagCompound().setByte("sceptre", (byte) 1);
+        return s;
+    }
+
+    private static int total(ItemWandCasting w, ItemStack s) {
+        int t = 0;
+        for (Aspect a : Aspect.getPrimalAspects()) t += w.getVis(s, a);
+        return t;
+    }
+
+    private static String describe(AspectList al) {
+        StringBuilder b = new StringBuilder();
+        for (Aspect a : al.getAspects()) b.append(a.getTag()).append('=').append(al.getAmount(a)).append(' ');
+        return b.toString().trim();
+    }
+
+    private static int check(StringBuilder b, String what, int got, int want) {
+        if (got == want) return 0;
+        b.append('[').append(what).append(": got ").append(got).append(" want ").append(want).append("] ");
+        return 1;
+    }
+}

@@ -1,0 +1,194 @@
+package com.electrifiedded.thaumcraft4.config;
+
+import com.electrifiedded.archaiclib.legacy.registry.LegacyGameRegistry;
+import com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock;
+import com.electrifiedded.thaumcraft4.Reference;
+import com.electrifiedded.thaumcraft4.blocks.*;
+import com.electrifiedded.thaumcraft4.tiles.TileOwned;
+import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemSlab;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+
+/** TC4 ConfigBlocks: same field and registry names (lower-cased by 1.12), registered in preInit. */
+public class ConfigBlocks {
+    public static Block blockCustomOre;
+    public static Block blockCosmeticOpaque;
+    public static Block blockCosmeticSolid;
+    public static Block blockStairsArcaneStone;
+    public static Block blockStairsEldritch;
+    public static Block blockSlabStone;
+    public static Block blockDoubleSlabStone;
+    public static Block blockMagicalLog;
+    public static Block blockMagicalLeaves;
+    public static Block blockCustomPlant;
+    public static Block blockWoodenDevice;
+    public static Block blockStairsGreatwood;
+    public static Block blockStairsSilverwood;
+    public static Block blockSlabWood;
+    public static Block blockDoubleSlabWood;
+    public static Block blockManaPod;
+    public static Block blockCandle;
+    public static Block blockAiry;
+    public static Block blockCrystal;
+    public static Block blockLootUrn;
+    public static Block blockLootCrate;
+    public static net.minecraftforge.fluids.Fluid FLUXGOO, FLUXGAS, FLUIDPURE, FLUIDDEATH;
+    public static Block blockFluxGoo;
+    public static Block blockFluxGas;
+    public static Block blockFluidPure;
+    public static Block blockFluidDeath;
+    public static Block blockTaint;
+    public static Block blockTaintFibres;
+    public static Block blockTable;
+
+    public static void init() {
+        blockCustomOre = new BlockCustomOre().setTranslationKey("blockCustomOre");
+        LegacyGameRegistry.registerBlock(blockCustomOre, BlockCustomOreItem.class, "blockCustomOre");
+        blockCustomOre.setHarvestLevel("pickaxe", 2, com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.state(blockCustomOre, 0));
+        blockCustomOre.setHarvestLevel("pickaxe", 2, com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.state(blockCustomOre, 7));
+
+        blockCosmeticOpaque = new BlockCosmeticOpaque().setTranslationKey("blockCosmeticOpaque");
+        LegacyGameRegistry.registerBlock(blockCosmeticOpaque, ItemBlockMeta.class, "blockCosmeticOpaque");
+        blockCosmeticSolid = new BlockCosmeticSolid().setTranslationKey("blockCosmeticSolid");
+        LegacyGameRegistry.registerBlock(blockCosmeticSolid, ItemBlockMeta.class, "blockCosmeticSolid");
+
+        blockStairsArcaneStone = new BlockCosmeticStairs(LegacyMetaBlock.state(blockCosmeticSolid, 7)).setTranslationKey("blockStairsArcaneStone");
+        LegacyGameRegistry.registerBlock(blockStairsArcaneStone, "blockStairsArcaneStone");
+        blockStairsEldritch = new BlockCosmeticStairs(LegacyMetaBlock.state(blockCosmeticSolid, 11)).setTranslationKey("blockStairsEldritch");
+        LegacyGameRegistry.registerBlock(blockStairsEldritch, "blockStairsEldritch");
+
+        String[] stone = {"arcane", "eldritch"};
+        blockSlabStone = new BlockCosmeticSlab.Half(Material.ROCK, SoundType.STONE, stone, () -> blockSlabStone)
+                .setHardness(2.0F).setResistance(10.0F).setTranslationKey("blockCosmeticSlabStone");
+        blockDoubleSlabStone = new BlockCosmeticSlab.Double(Material.ROCK, SoundType.STONE, stone, () -> blockSlabStone)
+                .setHardness(2.0F).setResistance(10.0F).setTranslationKey("blockCosmeticDoubleSlabStone");
+        LegacyGameRegistry.registerBlock(blockSlabStone, new ItemSlab(blockSlabStone, (BlockCosmeticSlab) blockSlabStone,
+                (BlockCosmeticSlab) blockDoubleSlabStone).setHasSubtypes(true), "blockCosmeticSlabStone");
+        LegacyGameRegistry.registerBlock(blockDoubleSlabStone, (net.minecraft.item.Item) null, "blockCosmeticDoubleSlabStone");
+
+        blockCustomPlant = new BlockCustomPlant().setTranslationKey("blockCustomPlant");
+        LegacyGameRegistry.registerBlock(blockCustomPlant, BlockCustomPlantItem.class, "blockCustomPlant");
+        blockMagicalLog = new BlockMagicalLog().setTranslationKey("blockMagicalLog");
+        LegacyGameRegistry.registerBlock(blockMagicalLog, new ItemBlockNamed(blockMagicalLog, BlockMagicalLog.woodType, 3), "blockMagicalLog");
+        blockMagicalLeaves = new BlockMagicalLeaves().setTranslationKey("blockMagicalLeaves");
+        LegacyGameRegistry.registerBlock(blockMagicalLeaves, new ItemBlockNamed(blockMagicalLeaves, BlockMagicalLeaves.leafType, 1), "blockMagicalLeaves");
+        blockWoodenDevice = new BlockWoodenDevice().setTranslationKey("blockWoodenDevice");
+        LegacyGameRegistry.registerBlock(blockWoodenDevice, ItemBlockMeta.class, "blockWoodenDevice");
+
+        blockStairsGreatwood = new BlockCosmeticStairs(LegacyMetaBlock.state(blockWoodenDevice, 6)).setTranslationKey("blockStairsGreatwood");
+        LegacyGameRegistry.registerBlock(blockStairsGreatwood, "blockStairsGreatwood");
+        blockStairsSilverwood = new BlockCosmeticStairs(LegacyMetaBlock.state(blockWoodenDevice, 7)).setTranslationKey("blockStairsSilverwood");
+        LegacyGameRegistry.registerBlock(blockStairsSilverwood, "blockStairsSilverwood");
+        Blocks.FIRE.setFireInfo(blockStairsGreatwood, 5, 20);
+        Blocks.FIRE.setFireInfo(blockStairsSilverwood, 5, 20);
+
+        String[] wood = {"greatwood", "silverwood"};
+        blockSlabWood = new BlockCosmeticSlab.Half(Material.WOOD, SoundType.WOOD, wood, () -> blockSlabWood)
+                .setHardness(2.0F).setResistance(5.0F).setTranslationKey("blockCosmeticSlabWood");
+        blockDoubleSlabWood = new BlockCosmeticSlab.Double(Material.WOOD, SoundType.WOOD, wood, () -> blockSlabWood)
+                .setHardness(2.0F).setResistance(5.0F).setTranslationKey("blockCosmeticDoubleSlabWood");
+        LegacyGameRegistry.registerBlock(blockSlabWood, new ItemSlab(blockSlabWood, (BlockCosmeticSlab) blockSlabWood,
+                (BlockCosmeticSlab) blockDoubleSlabWood).setHasSubtypes(true), "blockCosmeticSlabWood");
+        LegacyGameRegistry.registerBlock(blockDoubleSlabWood, (net.minecraft.item.Item) null, "blockCosmeticDoubleSlabWood");
+        Blocks.FIRE.setFireInfo(blockSlabWood, 5, 20);
+        Blocks.FIRE.setFireInfo(blockDoubleSlabWood, 5, 20);
+
+        blockManaPod = new BlockManaPod().setTranslationKey("blockManaPod");
+        LegacyGameRegistry.registerBlock(blockManaPod, (net.minecraft.item.Item) null, "blockManaPod");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileManaPod.class, new ResourceLocation(Reference.MOD_ID, "TileManaPod"));
+
+        blockCandle = new BlockCandle().setTranslationKey("blockCandle");
+        LegacyGameRegistry.registerBlock(blockCandle, ItemBlockMeta.class, "blockCandle");
+        blockAiry = new BlockAiry().setTranslationKey("blockAiry");
+        LegacyGameRegistry.registerBlock(blockAiry, ItemBlockMeta.class, "blockAiry");
+        com.electrifiedded.thaumcraft4.items.ItemResource.airyBlock = () -> blockAiry;
+
+        blockCrystal = new BlockCrystal().setTranslationKey("blockCrystal");
+        LegacyGameRegistry.registerBlock(blockCrystal, BlockCrystalItem.class, "blockCrystal");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileCrystal.class, new ResourceLocation(Reference.MOD_ID, "TileCrystal"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileEldritchCrystal.class, new ResourceLocation(Reference.MOD_ID, "TileEldritchCrystal"));
+
+        blockLootUrn = new BlockLoot(Material.CLAY, "urn", 1).setTranslationKey("blockLootUrn");
+        LegacyGameRegistry.registerBlock(blockLootUrn, BlockLootItem.class, "blockLootUrn");
+        blockLootCrate = new BlockLoot(Material.WOOD, "crate", 2).setStepSound(SoundType.WOOD).setTranslationKey("blockLootCrate");
+        LegacyGameRegistry.registerBlock(blockLootCrate, BlockLootItem.class, "blockLootCrate");
+
+        blockTable = new BlockTable().setTranslationKey("blockTable");
+        LegacyGameRegistry.registerBlock(blockTable, BlockTableItem.class, "blockTable");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileTable.class, new ResourceLocation(Reference.MOD_ID, "TileTable"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileResearchTable.class, new ResourceLocation(Reference.MOD_ID, "TileResearchTable"));
+        com.electrifiedded.thaumcraft4.network.MsgPlayerCompleteToServer.createNote = com.electrifiedded.thaumcraft4.research.ResearchNotes::createNoteHook;
+
+        initFluids();
+        initTaint();
+
+        GameRegistry.registerTileEntity(TileOwned.class, new ResourceLocation(Reference.MOD_ID, "TileOwned"));
+        initNodes();
+    }
+
+    /** Taint (4.6): crusted taint / tainted soil / flesh, fibrous taint; wires the flux-goo, node and biome hooks. */
+    private static void initTaint() {
+        blockTaint = new BlockTaint().setTranslationKey("blockTaint");
+        LegacyGameRegistry.registerBlock(blockTaint, ItemBlockMeta.class, "blockTaint");
+        blockTaintFibres = new BlockTaintFibres().setTranslationKey("blockTaintFibres");
+        LegacyGameRegistry.registerBlock(blockTaintFibres, ItemBlockMeta.class, "blockTaintFibres");
+        BlockFluxGoo.tainter = (world, pos) -> {
+            com.electrifiedded.thaumcraft4.world.WorldUtils.setBiomeAt(world, pos.getX(), pos.getZ(),
+                    com.electrifiedded.thaumcraft4.world.biomes.TC4Biomes.biomeTaint);
+            world.setBlockState(pos, LegacyMetaBlock.state(blockTaintFibres, 0), 3);
+            world.addBlockEvent(pos, blockTaintFibres, 1, 0);
+            return true;
+        };
+        com.electrifiedded.thaumcraft4.tiles.TileNode.fibreSpreader = BlockTaintFibres::spreadFibres;
+        com.electrifiedded.thaumcraft4.world.biomes.BiomeGenTaint.blobs =
+                new net.minecraft.world.gen.feature.WorldGenBlockBlob(blockTaint, 0); // default state = meta 0 crust
+        com.electrifiedded.thaumcraft4.world.biomes.BiomeGenTaint.fibres = LegacyMetaBlock.state(blockTaintFibres, 0);
+    }
+
+    /** Aura nodes (4.3): airy md 0, silverwood knot, obsidian totem node (cosmetic solid md 8). */
+    private static void initNodes() {
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNode.class, new ResourceLocation(Reference.MOD_ID, "TileNode"));
+        java.util.function.IntFunction<net.minecraft.tileentity.TileEntity> airy = BlockAiry.tiles;
+        BlockAiry.tiles = md -> md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : airy.apply(md);
+        com.electrifiedded.thaumcraft4.blocks.BlockMagicalLog.knotTile = com.electrifiedded.thaumcraft4.tiles.TileNode::new;
+        java.util.function.IntFunction<net.minecraft.tileentity.TileEntity> cosm = com.electrifiedded.thaumcraft4.blocks.BlockCosmeticSolid.tiles;
+        com.electrifiedded.thaumcraft4.blocks.BlockCosmeticSolid.tiles = md -> md == 8 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : cosm.apply(md);
+        com.electrifiedded.thaumcraft4.research.ScanManager.nodeAspects = (w, id) -> {
+            com.electrifiedded.thaumcraft4.api.nodes.INode n = com.electrifiedded.thaumcraft4.tiles.TileNode.byId(w, id);
+            return n != null ? n.getAspects() : null;
+        };
+        com.electrifiedded.thaumcraft4.items.ItemThaumometer.nodeId = (w, p) ->
+                w.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.api.nodes.INode n ? n.getId() : null;
+    }
+
+    /** TC4 fluids (names as in TC4, lower-cased; TC4 never registered flux gas, 1.12 needs it for the fluid model). */
+    private static void initFluids() {
+        FLUXGOO = fluid("fluxGoo").setGaseous(false).setLuminosity(7).setDensity(8).setViscosity(6000);
+        FLUXGAS = fluid("fluxGas").setGaseous(true).setLuminosity(7).setDensity(-4).setViscosity(2500);
+        FLUIDPURE = fluid("fluidPure").setGaseous(false).setLuminosity(10).setViscosity(1000).setRarity(net.minecraft.item.EnumRarity.RARE);
+        FLUIDDEATH = fluid("fluidDeath").setGaseous(false).setLuminosity(8).setViscosity(1500).setRarity(net.minecraft.item.EnumRarity.RARE);
+        blockFluxGoo = new BlockFluxGoo(FLUXGOO).setTranslationKey("blockFluxGoo");
+        LegacyGameRegistry.registerBlock(blockFluxGoo, new BlockFluidTC4Item(blockFluxGoo, 8), "blockFluxGoo");
+        blockFluxGas = new BlockFluxGas(FLUXGAS).setTranslationKey("blockFluxGas");
+        LegacyGameRegistry.registerBlock(blockFluxGas, new BlockFluidTC4Item(blockFluxGas, 8), "blockFluxGas");
+        blockFluidPure = new BlockFluidPure(FLUIDPURE).setTranslationKey("blockFluidPure");
+        LegacyGameRegistry.registerBlock(blockFluidPure, "blockFluidPure");
+        blockFluidDeath = new BlockFluidDeath(FLUIDDEATH).setTranslationKey("blockFluidDeath");
+        LegacyGameRegistry.registerBlock(blockFluidDeath, "blockFluidDeath");
+        for (Block b : new Block[]{blockFluxGoo, blockFluxGas, blockFluidPure, blockFluidDeath})
+            com.electrifiedded.archaiclib.legacy.fluid.LegacyFluids.ignoreLevel(b);
+        BlockAiry.fluxGoo = () -> blockFluxGoo;
+        BlockAiry.fluxGas = () -> blockFluxGas;
+        com.electrifiedded.thaumcraft4.potions.TC4Potions.fluxGoo = () -> blockFluxGoo;
+    }
+
+    private static net.minecraftforge.fluids.Fluid fluid(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        ResourceLocation tex = new ResourceLocation(Reference.MOD_ID, "blocks/" + n);
+        return com.electrifiedded.archaiclib.legacy.fluid.LegacyFluids.create(n, tex, tex, 0xFFFFFFFF);
+    }
+}

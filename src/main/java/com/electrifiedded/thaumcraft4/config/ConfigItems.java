@@ -1,0 +1,143 @@
+package com.electrifiedded.thaumcraft4.config;
+
+import com.electrifiedded.archaiclib.legacy.registry.LegacyGameRegistry;
+import com.electrifiedded.thaumcraft4.items.ItemNugget;
+import com.electrifiedded.thaumcraft4.items.ItemNuggetEdible;
+import com.electrifiedded.thaumcraft4.items.ItemResource;
+import com.electrifiedded.thaumcraft4.items.ItemShard;
+import com.electrifiedded.thaumcraft4.api.aspects.Aspect;
+import com.electrifiedded.thaumcraft4.api.wands.StaffRod;
+import com.electrifiedded.thaumcraft4.api.wands.WandCap;
+import com.electrifiedded.thaumcraft4.api.wands.WandRod;
+import com.electrifiedded.thaumcraft4.items.wands.ItemWandCap;
+import com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting;
+import com.electrifiedded.thaumcraft4.items.wands.ItemWandRod;
+import com.electrifiedded.thaumcraft4.items.wands.WandRodPrimalOnUpdate;
+import com.electrifiedded.thaumcraft4.research.ResearchStacks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import java.util.Arrays;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
+
+/** TC4 ConfigItems: same field and registry names (lower-cased by 1.12), registered in preInit. */
+public class ConfigItems {
+    public static Item itemResource;
+    public static Item itemShard;
+    public static Item itemNugget;
+    public static Item itemNuggetChicken;
+    public static Item itemNuggetBeef;
+    public static Item itemNuggetPork;
+    public static Item itemNuggetFish;
+    public static Item itemManaBean;
+    public static Item itemThaumometer;
+    public static Item itemLootbag;
+    public static Item itemThaumonomicon;
+    public static Item itemResearchNotes;
+    public static Item itemInkwell;
+    public static Item itemWandCasting;
+    public static Item itemWandCap;
+    public static Item itemWandRod;
+
+    public static WandCap WAND_CAP_IRON, WAND_CAP_COPPER, WAND_CAP_GOLD, WAND_CAP_SILVER, WAND_CAP_THAUMIUM, WAND_CAP_VOID;
+    public static WandRod WAND_ROD_WOOD, WAND_ROD_GREATWOOD, WAND_ROD_OBSIDIAN, WAND_ROD_BLAZE, WAND_ROD_ICE, WAND_ROD_QUARTZ,
+            WAND_ROD_BONE, WAND_ROD_REED, WAND_ROD_SILVERWOOD;
+    public static StaffRod STAFF_ROD_GREATWOOD, STAFF_ROD_OBSIDIAN, STAFF_ROD_BLAZE, STAFF_ROD_ICE, STAFF_ROD_QUARTZ, STAFF_ROD_BONE,
+            STAFF_ROD_REED, STAFF_ROD_SILVERWOOD, STAFF_ROD_PRIMAL;
+
+    public static void init() {
+        itemResource = reg(new ItemResource().setTranslationKey("ItemResource"), "ItemResource");
+        itemShard = reg(new ItemShard().setTranslationKey("ItemShard"), "ItemShard");
+        itemNugget = reg(new ItemNugget().setTranslationKey("ItemNugget"), "ItemNugget");
+        itemNuggetChicken = reg(new ItemNuggetEdible("nuggetchicken").setTranslationKey("ItemNuggetChicken"), "ItemNuggetChicken");
+        itemNuggetBeef = reg(new ItemNuggetEdible("nuggetbeef").setTranslationKey("ItemNuggetBeef"), "ItemNuggetBeef");
+        itemNuggetPork = reg(new ItemNuggetEdible("nuggetpork").setTranslationKey("ItemNuggetPork"), "ItemNuggetPork");
+        itemNuggetFish = reg(new ItemNuggetEdible("nuggetfish").setTranslationKey("ItemNuggetFish"), "ItemNuggetFish");
+        itemManaBean = reg(new com.electrifiedded.thaumcraft4.items.ItemManaBean().setTranslationKey("ItemManaBean"), "ItemManaBean");
+        itemThaumometer = reg(new com.electrifiedded.thaumcraft4.items.ItemThaumometer().setTranslationKey("ItemThaumometer"), "ItemThaumometer");
+        itemLootbag = reg(new com.electrifiedded.thaumcraft4.items.ItemLootBag().setTranslationKey("ItemLootBag"), "ItemLootBag");
+        itemThaumonomicon = reg(new com.electrifiedded.thaumcraft4.items.ItemThaumonomicon().setTranslationKey("ItemThaumonomicon"), "ItemThaumonomicon");
+        itemResearchNotes = reg(new com.electrifiedded.thaumcraft4.items.ItemResearchNotes().setTranslationKey("ItemResearchNotes"), "ItemResearchNotes");
+        itemInkwell = reg(new com.electrifiedded.thaumcraft4.items.ItemInkwell().setTranslationKey("ItemInkwell"), "ItemInkwell");
+        itemWandCasting = reg(new ItemWandCasting().setTranslationKey("WandCasting"), "WandCasting");
+        itemWandCap = reg(new ItemWandCap().setTranslationKey("WandCap"), "WandCap");
+        itemWandRod = reg(new ItemWandRod().setTranslationKey("WandRod"), "WandRod");
+        initWands();
+    }
+
+    /** TC4 ConfigItems wand caps/rods (copper/silver caps only when the ingot exists: {@link #postInit()}). */
+    private static void initWands() {
+        WAND_CAP_IRON = new WandCap("iron", 1.1F, new ItemStack(itemWandCap, 1, 0), 1);
+        WAND_CAP_GOLD = new WandCap("gold", 1.0F, new ItemStack(itemWandCap, 1, 1), 3);
+        WAND_CAP_THAUMIUM = new WandCap("thaumium", 0.9F, new ItemStack(itemWandCap, 1, 2), 6);
+        WAND_CAP_VOID = new WandCap("void", 0.8F, new ItemStack(itemWandCap, 1, 7), 9);
+        WAND_ROD_WOOD = new WandRod("wood", 25, new ItemStack(Items.STICK), 1);
+        WAND_ROD_GREATWOOD = new WandRod("greatwood", 50, new ItemStack(itemWandRod, 1, 0), 3);
+        WAND_ROD_OBSIDIAN = new WandRod("obsidian", 75, new ItemStack(itemWandRod, 1, 1), 6, new WandRodPrimalOnUpdate(Aspect.EARTH));
+        WAND_ROD_BLAZE = new WandRod("blaze", 75, new ItemStack(itemWandRod, 1, 6), 6, new WandRodPrimalOnUpdate(Aspect.FIRE));
+        WAND_ROD_ICE = new WandRod("ice", 75, new ItemStack(itemWandRod, 1, 3), 6, new WandRodPrimalOnUpdate(Aspect.WATER));
+        WAND_ROD_QUARTZ = new WandRod("quartz", 75, new ItemStack(itemWandRod, 1, 4), 6, new WandRodPrimalOnUpdate(Aspect.ORDER));
+        WAND_ROD_BONE = new WandRod("bone", 75, new ItemStack(itemWandRod, 1, 7), 6, new WandRodPrimalOnUpdate(Aspect.ENTROPY));
+        WAND_ROD_REED = new WandRod("reed", 75, new ItemStack(itemWandRod, 1, 5), 6, new WandRodPrimalOnUpdate(Aspect.AIR));
+        WAND_ROD_SILVERWOOD = new WandRod("silverwood", 100, new ItemStack(itemWandRod, 1, 2), 9);
+        WAND_ROD_BLAZE.setGlowing(true);
+        STAFF_ROD_GREATWOOD = new StaffRod("greatwood", 125, new ItemStack(itemWandRod, 1, 50), 8);
+        STAFF_ROD_OBSIDIAN = new StaffRod("obsidian", 175, new ItemStack(itemWandRod, 1, 51), 14, new WandRodPrimalOnUpdate(Aspect.EARTH));
+        STAFF_ROD_BLAZE = new StaffRod("blaze", 175, new ItemStack(itemWandRod, 1, 56), 14, new WandRodPrimalOnUpdate(Aspect.FIRE));
+        STAFF_ROD_ICE = new StaffRod("ice", 175, new ItemStack(itemWandRod, 1, 53), 14, new WandRodPrimalOnUpdate(Aspect.WATER));
+        STAFF_ROD_QUARTZ = new StaffRod("quartz", 175, new ItemStack(itemWandRod, 1, 54), 14, new WandRodPrimalOnUpdate(Aspect.ORDER));
+        STAFF_ROD_BONE = new StaffRod("bone", 175, new ItemStack(itemWandRod, 1, 57), 14, new WandRodPrimalOnUpdate(Aspect.ENTROPY));
+        STAFF_ROD_REED = new StaffRod("reed", 175, new ItemStack(itemWandRod, 1, 55), 14, new WandRodPrimalOnUpdate(Aspect.AIR));
+        STAFF_ROD_SILVERWOOD = new StaffRod("silverwood", 250, new ItemStack(itemWandRod, 1, 52), 24);
+        STAFF_ROD_PRIMAL = new StaffRod("primal", 250, new ItemStack(itemWandRod, 1, 100), 32, new WandRodPrimalOnUpdate());
+        STAFF_ROD_PRIMAL.setRunes(true);
+        STAFF_ROD_BLAZE.setGlowing(true);
+    }
+
+    /** TC4 ConfigItems.postInit: copper/silver caps exist only if another mod adds the ingot. Before ConfigResearch.init. */
+    public static void postInit() {
+        if (WAND_CAP_COPPER == null && ResearchStacks.found("ingotCopper"))
+            WAND_CAP_COPPER = new WandCap("copper", 1.1F, Arrays.asList(Aspect.ORDER, Aspect.ENTROPY), 1.0F, new ItemStack(itemWandCap, 1, 3), 2);
+        if (WAND_CAP_SILVER == null && ResearchStacks.found("ingotSilver"))
+            WAND_CAP_SILVER = new WandCap("silver", 1.0F, Arrays.asList(Aspect.AIR, Aspect.EARTH, Aspect.FIRE, Aspect.WATER), 0.95F,
+                    new ItemStack(itemWandCap, 1, 4), 4);
+    }
+
+    private static Item reg(Item item, String name) {
+        return LegacyGameRegistry.registerItem(item, name);
+    }
+
+    /** TC4 ConfigItems ore dictionary block (entries for objects of later stages are added with them). */
+    public static void registerOres() {
+        String[] infused = {"Air", "Fire", "Water", "Earth", "Order", "Entropy"};
+        OreDictionary.registerOre("oreCinnabar", new ItemStack(ConfigBlocks.blockCustomOre, 1, 0));
+        for (int i = 0; i < 6; i++) {
+            OreDictionary.registerOre("oreInfused" + infused[i], new ItemStack(ConfigBlocks.blockCustomOre, 1, i + 1));
+            OreDictionary.registerOre("shard" + infused[i], new ItemStack(itemShard, 1, i));
+        }
+        OreDictionary.registerOre("oreAmber", new ItemStack(ConfigBlocks.blockCustomOre, 1, 7));
+        OreDictionary.registerOre("quicksilver", new ItemStack(itemResource, 1, 3));
+        OreDictionary.registerOre("gemAmber", new ItemStack(itemResource, 1, 6));
+        String[] nug = {"Iron", "Copper", "Tin", "Silver", "Lead"};
+        for (int i = 0; i < 5; i++) {
+            OreDictionary.registerOre("nugget" + nug[i], new ItemStack(itemNugget, 1, i));
+            OreDictionary.registerOre("cluster" + nug[i], new ItemStack(itemNugget, 1, 16 + i));
+        }
+        OreDictionary.registerOre("nuggetThaumium", new ItemStack(itemNugget, 1, 6));
+        OreDictionary.registerOre("nuggetVoid", new ItemStack(itemNugget, 1, 7));
+        OreDictionary.registerOre("nuggetQuicksilver", new ItemStack(itemResource, 1, 3));
+        OreDictionary.registerOre("nuggetGold", new ItemStack(itemResource, 1, 18));
+        OreDictionary.registerOre("ingotThaumium", new ItemStack(itemResource, 1, 2));
+        OreDictionary.registerOre("ingotVoid", new ItemStack(itemResource, 1, 16));
+        OreDictionary.registerOre("clusterCinnabar", new ItemStack(itemNugget, 1, 21));
+        OreDictionary.registerOre("clusterGold", new ItemStack(itemNugget, 1, 31));
+        OreDictionary.registerOre("logWood", new ItemStack(ConfigBlocks.blockMagicalLog, 1, 0));
+        OreDictionary.registerOre("logWood", new ItemStack(ConfigBlocks.blockMagicalLog, 1, 1));
+        OreDictionary.registerOre("plankWood", new ItemStack(ConfigBlocks.blockWoodenDevice, 1, 6));
+        OreDictionary.registerOre("plankWood", new ItemStack(ConfigBlocks.blockWoodenDevice, 1, 7));
+        OreDictionary.registerOre("slabWood", new ItemStack(ConfigBlocks.blockSlabWood, 1, 0));
+        OreDictionary.registerOre("slabWood", new ItemStack(ConfigBlocks.blockSlabWood, 1, 1));
+        OreDictionary.registerOre("treeSapling", new ItemStack(ConfigBlocks.blockCustomPlant, 1, 0));
+        OreDictionary.registerOre("treeSapling", new ItemStack(ConfigBlocks.blockCustomPlant, 1, 1));
+    }
+}

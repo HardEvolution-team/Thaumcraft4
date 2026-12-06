@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "type=0": {
+      "model": "thaumcraft4:blockcosmeticdoubleslabwood_0"
+    },
+    "type=1": {
+      "model": "thaumcraft4:blockcosmeticdoubleslabwood_1"
+    }
+  }
+}

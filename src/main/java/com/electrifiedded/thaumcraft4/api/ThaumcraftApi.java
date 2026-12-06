@@ -1,0 +1,258 @@
+package com.electrifiedded.thaumcraft4.api;
+
+import com.electrifiedded.thaumcraft4.api.aspects.Aspect;
+import com.electrifiedded.thaumcraft4.api.aspects.AspectList;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
+
+/**
+ * TC4 public API (object/entity aspect registry part). Keys are (Item, meta) like TC4; meta 32767 = any.
+ * Recipe-based generation (stage 2.3) is plugged in through {@link #generator}.
+ */
+public final class ThaumcraftApi {
+    public static final int WILDCARD = OreDictionary.WILDCARD_VALUE;
+
+    public static final ConcurrentHashMap<List<Object>, AspectList> objectTags = new ConcurrentHashMap<>();
+    public static final ConcurrentHashMap<List<Object>, int[]> groupedObjectTags = new ConcurrentHashMap<>();
+    public static final ArrayList<EntityTags> scanEntities = new ArrayList<>();
+    public static final ArrayList<com.electrifiedded.thaumcraft4.api.research.IScanEventHandler> scanEventhandlers = new ArrayList<>();
+
+    public static void registerScanEventhandler(com.electrifiedded.thaumcraft4.api.research.IScanEventHandler h) {
+        scanEventhandlers.add(h);
+    }
+
+    /** (item, meta) -&gt; generated aspects, or null. Installed by the crafting manager (stage 2.3). */
+    public static BiFunction<Item, Integer, AspectList> generator = (i, m) -> null;
+
+    static {
+        AspectList.objectLookup = ThaumcraftApi::getObjectTags;
+    }
+
+    private ThaumcraftApi() {}
+
+    private static List<Object> key(Item item, Object meta) { return Arrays.asList(item, meta); }
+
+    public static boolean exists(Item item, int meta) {
+        AspectList tmp = objectTags.get(key(item, meta));
+        if (tmp == null) {
+            tmp = objectTags.get(key(item, WILDCARD));
+            if (meta == WILDCARD && tmp == null) {
+                int index = 0;
+                do {
+                    tmp = objectTags.get(key(item, index));
+                } while (++index < 16 && tmp == null);
+            }
+        }
+        return tmp != null;
+    }
+
+    public static void registerObjectTag(ItemStack item, AspectList aspects) {
+        if (item == null || item.isEmpty()) return;
+        objectTags.put(key(item.getItem(), item.getMetadata()), aspects == null ? new AspectList() : aspects);
+    }
+
+    public static void registerObjectTag(ItemStack item, int[] meta, AspectList aspects) {
+        if (item == null || item.isEmpty() || meta == null || meta.length == 0) return;
+        objectTags.put(key(item.getItem(), meta[0]), aspects == null ? new AspectList() : aspects);
+        for (int m : meta) groupedObjectTags.put(key(item.getItem(), m), meta);
+    }
+
+    public static void registerObjectTag(String oreDict, AspectList aspects) {
+        AspectList a = aspects == null ? new AspectList() : aspects;
+        for (ItemStack ore : OreDictionary.getOres(oreDict, false)) {
+            if (!ore.isEmpty()) objectTags.put(key(ore.getItem(), ore.getMetadata()), a);
+        }
+    }
+
+    /** Adds the given aspects to the recipe-generated ones (TC4 behaviour, including its no-op merge when tagged). */
+    public static void registerComplexObjectTag(ItemStack item, AspectList aspects) {
+        if (item == null || item.isEmpty()) return;
+        if (!exists(item.getItem(), item.getMetadata())) {
+            AspectList tmp = generator.apply(item.getItem(), item.getMetadata());
+            if (tmp != null) for (Aspect tag : tmp.getAspects()) aspects.add(tag, tmp.getAmount(tag));
+            registerObjectTag(item, aspects);
+        } else {
+            // TC4 merged tmp with itself here (a no-op): the explicit tags win, kept as is
+            registerObjectTag(item, getObjectTags(item));
+        }
+    }
+
+    /** Registered aspects of a stack (exact meta, meta group, wildcard, first of 0..15 for wildcard queries, generated). */
+    public static AspectList getObjectTags(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return null;
+        Item item = stack.getItem();
+        int meta = stack.getMetadata();
+        AspectList tmp = objectTags.get(key(item, meta));
+        if (tmp != null) return tmp;
+        int[] group = groupedObjectTags.get(key(item, meta));
+        if (group != null && (tmp = objectTags.get(key(item, group[0]))) != null) return tmp;
+        tmp = objectTags.get(key(item, WILDCARD));
+        if (tmp == null && meta == WILDCARD) {
+            int index = 0;
+            do {
+                tmp = objectTags.get(key(item, index));
+            } while (++index < 16 && tmp == null);
+        }
+        if (tmp == null) tmp = generator.apply(item, meta);
+        return tmp;
+    }
+
+    public static void registerEntityTag(String entityName, AspectList aspects, EntityTagsNBT... nbt) {
+        scanEntities.add(new EntityTags(entityName, aspects, nbt));
+    }
+
+    public static class EntityTags {
+        /** 1.7 entity name as TC4 registered it ("Zombie", "Thaumcraft.Wisp"); resolve with LegacyEntityNames */
+        public final String entityName;
+        public final EntityTagsNBT[] nbts;
+        public final AspectList aspects;
+
+        public EntityTags(String entityName, AspectList aspects, EntityTagsNBT... nbts) {
+            this.entityName = entityName;
+            this.nbts = nbts;
+            this.aspects = aspects;
+        }
+    }
+
+    public static class EntityTagsNBT {
+        public final String name;
+        public final Object value;
+
+        public EntityTagsNBT(String name, Object value) {
+            this.name = name;
+            this.value = value;
+        }
+    }
+
+    /** TC4 addLootBagItem: weight in the given bag types (0 common, 1 uncommon, 2 rare); none = common. */
+    public static void addLootBagItem(ItemStack item, int weight, int... bagTypes) {
+        if (item == null || item.isEmpty()) return;
+        if (bagTypes == null || bagTypes.length == 0) {
+            com.electrifiedded.thaumcraft4.api.internal.WeightedRandomLoot.lootBagCommon.add(new com.electrifiedded.thaumcraft4.api.internal.WeightedRandomLoot(item, weight));
+            return;
+        }
+        for (int rarity : bagTypes) {
+            java.util.List<com.electrifiedded.thaumcraft4.api.internal.WeightedRandomLoot> l = switch (rarity) {
+                case 0 -> com.electrifiedded.thaumcraft4.api.internal.WeightedRandomLoot.lootBagCommon;
+                case 1 -> com.electrifiedded.thaumcraft4.api.internal.WeightedRandomLoot.lootBagUncommon;
+                case 2 -> com.electrifiedded.thaumcraft4.api.internal.WeightedRandomLoot.lootBagRare;
+                default -> null;
+            };
+            if (l != null) l.add(new com.electrifiedded.thaumcraft4.api.internal.WeightedRandomLoot(item, weight));
+        }
+    }
+
+    // ---------------------------------------------------------------- recipes (TC4 craftingRecipes)
+    private static final ArrayList<Object> craftingRecipes = new ArrayList<>();
+    /** (itemId, meta) -&gt; {researchKey, page} or NONE. TC4 keyed this by int[] (never hit); fixed to a list key. */
+    private static final java.util.HashMap<List<Integer>, Object[]> keyCache = new java.util.HashMap<>();
+    private static final Object[] NONE = new Object[0];
+    private static final java.util.HashMap<Object, Integer> warpMap = new java.util.HashMap<>();
+
+    public static List<Object> getCraftingRecipes() { return craftingRecipes; }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe addArcaneCraftingRecipe(String research, ItemStack result, AspectList aspects, Object... recipe) {
+        com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe(research, result, aspects, recipe);
+        craftingRecipes.add(r);
+        return r;
+    }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.ShapelessArcaneRecipe addShapelessArcaneCraftingRecipe(String research, ItemStack result, AspectList aspects, Object... recipe) {
+        com.electrifiedded.thaumcraft4.api.crafting.ShapelessArcaneRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.ShapelessArcaneRecipe(research, result, aspects, recipe);
+        craftingRecipes.add(r);
+        return r;
+    }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe addInfusionCraftingRecipe(String research, Object result, int instability, AspectList aspects, ItemStack input, ItemStack[] recipe) {
+        if (!(result instanceof ItemStack) && !(result instanceof Object[])) return null;
+        com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe(research, result, instability, aspects, input, recipe);
+        craftingRecipes.add(r);
+        return r;
+    }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.InfusionEnchantmentRecipe addInfusionEnchantmentRecipe(String research, net.minecraft.enchantment.Enchantment enchantment, int instability, AspectList aspects, ItemStack[] recipe) {
+        com.electrifiedded.thaumcraft4.api.crafting.InfusionEnchantmentRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.InfusionEnchantmentRecipe(research, enchantment, instability, aspects, recipe);
+        craftingRecipes.add(r);
+        return r;
+    }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe getInfusionRecipe(ItemStack res) {
+        for (Object r : craftingRecipes)
+            if (r instanceof com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe) {
+                Object o = ((com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe) r).getRecipeOutput();
+                if (o instanceof ItemStack && ((ItemStack) o).isItemEqual(res)) return (com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe) r;
+            }
+        return null;
+    }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe addCrucibleRecipe(String key, ItemStack result, Object catalyst, AspectList tags) {
+        com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe rc = new com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe(key, result, catalyst, tags);
+        craftingRecipes.add(rc);
+        return rc;
+    }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe getCrucibleRecipe(ItemStack stack) {
+        for (Object r : craftingRecipes)
+            if (r instanceof com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe && ((com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe) r).getRecipeOutput().isItemEqual(stack))
+                return (com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe) r;
+        return null;
+    }
+
+    public static com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe getCrucibleRecipeFromHash(int hash) {
+        for (Object r : craftingRecipes)
+            if (r instanceof com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe && ((com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe) r).hash == hash)
+                return (com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe) r;
+        return null;
+    }
+
+    /** Thaumonomicon page that teaches this item: {researchKey, pageIndex}, only if the player knows that research. */
+    public static Object[] getCraftingRecipeKey(net.minecraft.entity.player.EntityPlayer player, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return null;
+        List<Integer> key = Arrays.asList(Item.getIdFromItem(stack.getItem()), stack.getMetadata());
+        Object[] cached = keyCache.get(key);
+        if (cached == null) {
+            cached = findRecipeKey(stack);
+            keyCache.put(key, cached);
+        }
+        if (cached == NONE) return null;
+        return ThaumcraftApiHelper.isResearchComplete(player, (String) cached[0]) ? cached : null;
+    }
+
+    private static Object[] findRecipeKey(ItemStack stack) {
+        Object[] found = null;
+        for (com.electrifiedded.thaumcraft4.api.research.ResearchCategoryList rcl : com.electrifiedded.thaumcraft4.api.research.ResearchCategories.researchCategories.values())
+            for (com.electrifiedded.thaumcraft4.api.research.ResearchItem ri : rcl.research.values()) {
+                if (ri.getPages() == null) continue;
+                for (int a = 0; a < ri.getPages().length; a++) {
+                    com.electrifiedded.thaumcraft4.api.research.ResearchPage page = ri.getPages()[a];
+                    if (page.recipe instanceof com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe[]) {
+                        for (com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe cr : (com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe[]) page.recipe)
+                            if (found == null && cr.getRecipeOutput().isItemEqual(stack)) found = new Object[]{ri.key, a};
+                    } else if (page.recipeOutput != null && page.recipeOutput.isItemEqual(stack)) {
+                        return new Object[]{ri.key, a};
+                    }
+                }
+            }
+        return found == null ? NONE : found;
+    }
+
+    // ---------------------------------------------------------------- warp
+    public static void addWarpToItem(ItemStack craftresult, int amount) { warpMap.put(Arrays.asList(craftresult.getItem(), craftresult.getMetadata()), amount); }
+    public static void addWarpToResearch(String research, int amount) { warpMap.put(research, amount); }
+
+    public static int getWarp(Object in) {
+        if (in instanceof ItemStack) {
+            Integer w = warpMap.get(Arrays.asList(((ItemStack) in).getItem(), ((ItemStack) in).getMetadata()));
+            return w == null ? 0 : w;
+        }
+        if (in instanceof String) { Integer w = warpMap.get(in); return w == null ? 0 : w; }
+        return 0;
+    }
+}

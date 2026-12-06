@@ -1,0 +1,300 @@
+package com.electrifiedded.thaumcraft4.blocks;
+
+import com.electrifiedded.archaiclib.legacy.block.LegacyBlock;
+import com.electrifiedded.archaiclib.v1710.api.client.IIcon;
+import com.electrifiedded.archaiclib.v1710.api.client.IIconRegister;
+import com.electrifiedded.thaumcraft4.TC4Tab;
+import com.electrifiedded.thaumcraft4.config.ConfigItems;
+import com.electrifiedded.thaumcraft4.world.ThaumcraftWorldGenerator;
+import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.MobEffects;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.world.Explosion;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Random;
+import java.util.function.IntFunction;
+import java.util.function.Supplier;
+
+/**
+ * TC4 blockAiry (invisible, drawn by tiles/FX): 0 aura node, 1 nitor light, 2 glimmering light (counts as leaves),
+ * 3 arcane lamp light, 4 warding fence (blocks mobs unless the warding stone is powered), 5 energized node,
+ * 10 energy field (hurts, fades), 11 eldritch field (weakness, slows), 12 barrier (unbreakable).
+ */
+public class BlockAiry extends LegacyBlock {
+    /** Tiles of later stages: 0 TileNode (4.3), 1 TileNitor (FX, 14.3), 4 TileWardingStoneFence (9.1), 5 TileNodeEnergized (6.5). */
+    public static IntFunction<TileEntity> tiles = meta -> null;
+    /** md 5 stays only on a powered-off node stabilizer below and with a node transducer above (6.5). */
+    public static EnergizedCheck energizedCheck = (world, pos) -> false;
+    /** Flux goo / flux gas spilled by an exploding energized node (stage 3.6). */
+    public static Supplier<Block> fluxGoo = () -> null, fluxGas = () -> null;
+    /** Warding stone under a fence: is it powered (fence open)? null = no warding stone (9.1). */
+    public static FenceCheck fenceCheck = (world, pos) -> null;
+
+    public interface EnergizedCheck { boolean stable(World world, BlockPos pos); }
+    public interface FenceCheck { @Nullable Boolean powered(IBlockAccess world, BlockPos pos); }
+
+    @SideOnly(Side.CLIENT)
+    public IIcon blankIcon;
+
+    public BlockAiry() {
+        super(MaterialAiry.AIRY);
+        setResistance(10.0F);
+        setStepSound(new SoundType(0.0F, 1.0F, SoundType.CLOTH.getBreakSound(), SoundType.CLOTH.getStepSound(),
+                SoundType.CLOTH.getPlaceSound(), SoundType.CLOTH.getHitSound(), SoundType.CLOTH.getFallSound()));
+        setCreativeTab(TC4Tab.TAB);
+        setTickRandomly(true);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void registerBlockIcons(IIconRegister ir) {
+        blankIcon = ir.registerIcon("thaumcraft4:blank");
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon(int side, int meta) {
+        return blankIcon;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean addDestroyEffects(World world, BlockPos pos, ParticleManager manager) {
+        int meta = meta(world, pos);
+        if (meta == 0 || meta == 5) {
+            // TC4 proxy.burst FX -> 14.3
+            SoundEvent s = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("thaumcraft4", "craftfail"));
+            if (s != null) world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+        }
+        return true;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean addHitEffects(IBlockState state, World world, RayTraceResult target, ParticleManager manager) {
+        return true; // nodes: infusedStoneSparkle -> 14.3
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public float getBlockHardness(IBlockState state, World world, BlockPos pos) {
+        int md = meta(state);
+        if (md == 0 || md == 5) return 2.0F;
+        if (md == 10 || md == 11) return 100.0F;
+        return md == 12 ? -1.0F : super.getBlockHardness(state, world, pos);
+    }
+
+    @Override
+    public float getExplosionResistance(World world, BlockPos pos, @Nullable Entity exploder, Explosion explosion) {
+        int md = meta(world, pos);
+        if (md == 0 || md == 5) return 200.0F;
+        if (md == 10 || md == 11) return 50.0F;
+        return md == 12 ? Float.MAX_VALUE : super.getExplosionResistance(world, pos, exploder, explosion);
+    }
+
+    @Override
+    public int getLightValue(IBlockAccess world, int x, int y, int z) {
+        int md = meta(world, new BlockPos(x, y, z));
+        if (md == 1 || md == 2 || md == 3) return 15;
+        if (md == 0 || md == 5 || md == 10 || md == 11) return 8;
+        return 0;
+    }
+
+    @Override
+    public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
+        int md = meta(world, new BlockPos(x, y, z));
+        if (md != 3 && md != 4 && md != 10 && md != 11 && md != 12) setBlockBounds(0.3F, 0.3F, 0.3F, 0.7F, 0.7F, 0.7F);
+        else setBlockBounds(0, 0, 0, 0, 0, 0);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) {
+        int md = meta(state);
+        if (md == 1) return super.getSelectedBoundingBox(state, world, pos);
+        return new AxisAlignedBB(pos, pos);
+    }
+
+    @Override
+    public boolean isReplaceable(IBlockAccess world, BlockPos pos) {
+        int md = meta(world, pos);
+        return md == 2 || md == 3 || md == 4 || md == 10 || md == 11;
+    }
+
+    @Override
+    public boolean canBeReplacedByLeaves(IBlockAccess world, int x, int y, int z) {
+        int md = meta(world, new BlockPos(x, y, z));
+        return md == 2 || md == 3 || md == 4 || super.canBeReplacedByLeaves(world, x, y, z);
+    }
+
+    @Override
+    public boolean isLeaves(IBlockAccess world, int x, int y, int z) {
+        int md = meta(world, new BlockPos(x, y, z));
+        return md == 2 || md == 3;
+    }
+
+    @Override
+    public boolean isAir(IBlockState state, IBlockAccess world, BlockPos pos) {
+        int md = meta(state);
+        return md == 2 || md == 3 || md == 10 || md == 11;
+    }
+
+    private boolean fenceBlocks(World world, BlockPos pos, @Nullable Entity entity) {
+        if (!(entity instanceof EntityLivingBase) || entity instanceof EntityPlayer) return false;
+        Boolean powered = fenceCheck.powered(world, pos);
+        return powered == null || !powered;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB box, List<AxisAlignedBB> list,
+                                      @Nullable Entity entity, boolean actual) {
+        int md = meta(state);
+        if (md == 4 && fenceBlocks(world, pos, entity) || md == 12) addCollisionBoxToList(pos, box, list, FULL_BLOCK_AABB);
+    }
+
+    @Override
+    public boolean isPassable(IBlockAccess world, BlockPos pos) {
+        if (meta(world, pos) == 4) {
+            Boolean powered = fenceCheck.powered(world, pos);
+            if (powered != null) return powered;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return false;
+    }
+
+    @Override
+    public int getRenderType() {
+        return -1;
+    }
+
+    @Override
+    public boolean renderAsNormalBlock() {
+        return false;
+    }
+
+    @Override
+    public boolean isOpaqueCube() {
+        return false;
+    }
+
+    @Override
+    public int damageDropped(int meta) {
+        return meta;
+    }
+
+    @Override
+    public Item getItemDropped(int meta, Random rand, int fortune) {
+        return meta == 1 ? ConfigItems.itemResource : null;
+    }
+
+    @Override
+    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player) {
+        return meta(state) == 1 ? new ItemStack(ConfigItems.itemResource, 1, 1) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
+        if (tiles.apply(0) != null) list.add(new ItemStack(item, 1, 0));
+    }
+
+    @Override
+    public void onBlockPlacedBy(World world, int x, int y, int z, EntityLivingBase entity, ItemStack stack) {
+        if (stack.getMetadata() == 0 && entity instanceof EntityPlayer) {
+            ThaumcraftWorldGenerator.createRandomNodeAt(world, x, y, z, world.rand, false, false, false);
+        }
+    }
+
+    @Override
+    public boolean hasTileEntity(IBlockState state) {
+        int md = meta(state);
+        return (md == 0 || md == 1 || md == 4 || md == 5) && tiles.apply(md) != null;
+    }
+
+    @Override
+    public TileEntity createTileEntity(World world, IBlockState state) {
+        return tiles.apply(meta(state));
+    }
+
+    @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, Block block) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (meta(world, pos) == 5 && !energizedCheck.stable(world, pos)) explodify(world, x, y, z);
+    }
+
+    public static void explodify(World world, int x, int y, int z) {
+        if (world.isRemote) return;
+        world.setBlockToAir(new BlockPos(x, y, z));
+        world.createExplosion(null, x + 0.5, y + 0.5, z + 0.5, 3.0F, false);
+        Block goo = fluxGoo.get(), gas = fluxGas.get();
+        if (goo == null || gas == null) return;
+        for (int a = 0; a < 50; a++) {
+            BlockPos p = new BlockPos(x + world.rand.nextInt(8) - world.rand.nextInt(8), y + world.rand.nextInt(8) - world.rand.nextInt(8),
+                    z + world.rand.nextInt(8) - world.rand.nextInt(8));
+            if (world.isAirBlock(p)) world.setBlockState(p, state(p.getY() < y ? goo : gas, 8), 3);
+        }
+    }
+
+    @Override
+    public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+        int md = meta(world, new BlockPos(x, y, z));
+        if (md == 10) {
+            entity.attackEntityFrom(DamageSource.MAGIC, 1 + world.rand.nextInt(2));
+            entity.motionX *= 0.8;
+            entity.motionZ *= 0.8;
+            if (!world.isRemote && world.rand.nextInt(100) == 0) world.setBlockToAir(new BlockPos(x, y, z));
+        } else if (md == 11 && !(entity instanceof com.electrifiedded.thaumcraft4.api.entities.IEldritchMob)) {
+            if (world.rand.nextInt(100) == 0) entity.attackEntityFrom(DamageSource.WITHER, 1.0F);
+            entity.motionX *= 0.66;
+            entity.motionZ *= 0.66;
+            if (entity instanceof EntityPlayer player) player.addExhaustion(0.05F);
+            if (entity instanceof EntityLivingBase living) living.addPotionEffect(new PotionEffect(MobEffects.WEAKNESS, 100, 1, true, true));
+        }
+    }
+
+    @Override
+    public void updateTick(World world, int x, int y, int z, Random rand) {
+        int md = meta(world, new BlockPos(x, y, z));
+        if ((md == 10 || md == 11) && !world.isRemote) world.setBlockToAir(new BlockPos(x, y, z));
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void randomDisplayTick(World w, int i, int j, int k, Random r) {
+        // 1 nitor sparkles, 2 glimmering wisps, 10/11 field sparks + "jacobs" sound -> FX stage 14.3
+        int md = meta(w, new BlockPos(i, j, k));
+        if ((md == 10 || md == 11) && r.nextInt(50) == 0) {
+            SoundEvent s = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("thaumcraft4", "jacobs"));
+            if (s != null) w.playSound(i, j, k, s, SoundCategory.BLOCKS, 0.5F, 1.0F + (r.nextFloat() - r.nextFloat()) * 0.2F, false);
+        }
+    }
+}

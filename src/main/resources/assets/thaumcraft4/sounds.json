@@ -1,0 +1,703 @@
+{
+ "heartbeat": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:heartbeat",
+    "stream": false
+   }
+  ]
+ },
+ "spill": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:spill",
+    "stream": false
+   }
+  ]
+ },
+ "bubble": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:bubble1"
+   },
+   {
+    "name": "thaumcraft4:bubble2"
+   },
+   {
+    "name": "thaumcraft4:bubble3"
+   },
+   {
+    "name": "thaumcraft4:bubble4"
+   }
+  ]
+ },
+ "alembicknock": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:alembicknock",
+    "stream": false
+   }
+  ]
+ },
+ "creak": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:creak1"
+   },
+   {
+    "name": "thaumcraft4:creak2"
+   }
+  ]
+ },
+ "squeek": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:squeek1"
+   },
+   {
+    "name": "thaumcraft4:squeek2"
+   }
+  ]
+ },
+ "golemironshoot": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:golemironshoot",
+    "stream": false
+   }
+  ]
+ },
+ "jar": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:jar1"
+   },
+   {
+    "name": "thaumcraft4:jar2"
+   },
+   {
+    "name": "thaumcraft4:jar3"
+   },
+   {
+    "name": "thaumcraft4:jar4"
+   }
+  ]
+ },
+ "swarm": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:swarm1"
+   },
+   {
+    "name": "thaumcraft4:swarm2"
+   },
+   {
+    "name": "thaumcraft4:swarm3"
+   }
+  ]
+ },
+ "swarmattack": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:swarmattack",
+    "stream": false
+   }
+  ]
+ },
+ "fly": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:fly1"
+   },
+   {
+    "name": "thaumcraft4:fly2"
+   }
+  ]
+ },
+ "key": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:key",
+    "stream": false
+   }
+  ]
+ },
+ "doorfail": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:doorfail",
+    "stream": false
+   }
+  ]
+ },
+ "cameraticks": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:cameraticks",
+    "stream": false
+   }
+  ]
+ },
+ "cameraclack": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:cameraclack1"
+   },
+   {
+    "name": "thaumcraft4:cameraclack2"
+   },
+   {
+    "name": "thaumcraft4:cameraclack3"
+   }
+  ]
+ },
+ "pump": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:pump1"
+   },
+   {
+    "name": "thaumcraft4:pump2"
+   },
+   {
+    "name": "thaumcraft4:pump3"
+   }
+  ]
+ },
+ "page": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:page1"
+   },
+   {
+    "name": "thaumcraft4:page2"
+   }
+  ]
+ },
+ "learn": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:learn",
+    "stream": false
+   }
+  ]
+ },
+ "write": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:write1"
+   },
+   {
+    "name": "thaumcraft4:write2"
+   }
+  ]
+ },
+ "erase": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:erase",
+    "stream": false
+   }
+  ]
+ },
+ "brain": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:brain1"
+   },
+   {
+    "name": "thaumcraft4:brain2"
+   },
+   {
+    "name": "thaumcraft4:brain3"
+   },
+   {
+    "name": "thaumcraft4:brain4"
+   }
+  ]
+ },
+ "crystal": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:crystal",
+    "stream": false
+   }
+  ]
+ },
+ "wispdead": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:wispdead",
+    "stream": false
+   }
+  ]
+ },
+ "wisplive": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:wisplive1"
+   },
+   {
+    "name": "thaumcraft4:wisplive2"
+   },
+   {
+    "name": "thaumcraft4:wisplive3"
+   }
+  ]
+ },
+ "wand": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:wand1"
+   },
+   {
+    "name": "thaumcraft4:wand2"
+   },
+   {
+    "name": "thaumcraft4:wand3"
+   }
+  ]
+ },
+ "wandfail": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:wandfail",
+    "stream": false
+   }
+  ]
+ },
+ "rumble": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:rumble",
+    "stream": false
+   }
+  ]
+ },
+ "ice": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:ice1"
+   },
+   {
+    "name": "thaumcraft4:ice2"
+   },
+   {
+    "name": "thaumcraft4:ice3"
+   }
+  ]
+ },
+ "jacobs": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:jacobs",
+    "stream": false
+   }
+  ]
+ },
+ "hhoff": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:hhoff",
+    "stream": false
+   }
+  ]
+ },
+ "hhon": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:hhon",
+    "stream": false
+   }
+  ]
+ },
+ "pech_idle": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:pech_idle1"
+   },
+   {
+    "name": "thaumcraft4:pech_idle2"
+   },
+   {
+    "name": "thaumcraft4:pech_idle3"
+   }
+  ]
+ },
+ "pech_trade": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:pech_trade",
+    "stream": false
+   }
+  ]
+ },
+ "pech_dice": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:pech_dice",
+    "stream": false
+   }
+  ]
+ },
+ "pech_hit": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:pech_hit1"
+   },
+   {
+    "name": "thaumcraft4:pech_hit2"
+   }
+  ]
+ },
+ "pech_death": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:pech_death",
+    "stream": false
+   }
+  ]
+ },
+ "pech_charge": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:pech_charge1"
+   },
+   {
+    "name": "thaumcraft4:pech_charge2"
+   }
+  ]
+ },
+ "shock": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:shock1"
+   },
+   {
+    "name": "thaumcraft4:shock2"
+   }
+  ]
+ },
+ "fireloop": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:fireloop",
+    "stream": false
+   }
+  ]
+ },
+ "zap": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:zap1"
+   },
+   {
+    "name": "thaumcraft4:zap2"
+   }
+  ]
+ },
+ "craftfail": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:craftfail",
+    "stream": false
+   }
+  ]
+ },
+ "craftstart": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:craftstart",
+    "stream": false
+   }
+  ]
+ },
+ "runicShieldEffect": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:runicShieldEffect",
+    "stream": false
+   }
+  ]
+ },
+ "runicShieldCharge": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:runicShieldCharge",
+    "stream": false
+   }
+  ]
+ },
+ "swing": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:swing1"
+   },
+   {
+    "name": "thaumcraft4:swing2"
+   }
+  ]
+ },
+ "wind": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:wind1"
+   },
+   {
+    "name": "thaumcraft4:wind2"
+   }
+  ]
+ },
+ "tool": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:tool1"
+   },
+   {
+    "name": "thaumcraft4:tool2"
+   }
+  ]
+ },
+ "gore": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:gore1"
+   },
+   {
+    "name": "thaumcraft4:gore2"
+   }
+  ]
+ },
+ "roots": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:roots1"
+   },
+   {
+    "name": "thaumcraft4:roots2"
+   },
+   {
+    "name": "thaumcraft4:roots3"
+   }
+  ]
+ },
+ "tentacle": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:tentacle1"
+   },
+   {
+    "name": "thaumcraft4:tentacle2"
+   },
+   {
+    "name": "thaumcraft4:tentacle3"
+   }
+  ]
+ },
+ "upgrade": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:upgrade",
+    "stream": false
+   }
+  ]
+ },
+ "whispers": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:whispers",
+    "stream": false
+   }
+  ]
+ },
+ "monolith": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:monolith",
+    "stream": false
+   }
+  ]
+ },
+ "infuser": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:infuser",
+    "stream": false
+   }
+  ]
+ },
+ "infuserstart": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:infuserstart",
+    "stream": false
+   }
+  ]
+ },
+ "egidle": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:egidle1"
+   },
+   {
+    "name": "thaumcraft4:egidle2"
+   }
+  ]
+ },
+ "egattack": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:egattack",
+    "stream": false
+   }
+  ]
+ },
+ "egdeath": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:egdeath",
+    "stream": false
+   }
+  ]
+ },
+ "egscreech": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:egscreech",
+    "stream": false
+   }
+  ]
+ },
+ "crabclaw": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:crabclaw",
+    "stream": false
+   }
+  ]
+ },
+ "crabdeath": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:crabdeath",
+    "stream": false
+   }
+  ]
+ },
+ "crabtalk": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:crabtalk1"
+   },
+   {
+    "name": "thaumcraft4:crabtalk2"
+   },
+   {
+    "name": "thaumcraft4:crabtalk3"
+   }
+  ]
+ },
+ "chant": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:chant1"
+   },
+   {
+    "name": "thaumcraft4:chant2"
+   },
+   {
+    "name": "thaumcraft4:chant3"
+   }
+  ]
+ },
+ "coins": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:coins",
+    "stream": false
+   }
+  ]
+ },
+ "urnbreak": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:urnbreak",
+    "stream": false
+   }
+  ]
+ },
+ "evilportal": {
+  "category": "master",
+  "sounds": [
+   {
+    "name": "thaumcraft4:evilportal",
+    "stream": false
+   }
+  ]
+ }
+}

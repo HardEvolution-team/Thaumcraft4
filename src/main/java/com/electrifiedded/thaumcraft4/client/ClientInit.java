@@ -1,0 +1,93 @@
+package com.electrifiedded.thaumcraft4.client;
+
+import com.electrifiedded.archaiclib.legacy.client.LegacyItemIcons;
+import com.electrifiedded.archaiclib.v1710.api.item.ArchaicItem;
+import com.electrifiedded.thaumcraft4.Reference;
+import com.electrifiedded.thaumcraft4.config.ConfigBlocks;
+import com.electrifiedded.thaumcraft4.config.ConfigItems;
+import com.electrifiedded.thaumcraft4.items.ItemNugget;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+@SideOnly(Side.CLIENT)
+public final class ClientInit {
+    private ClientInit() {}
+
+    /** preInit, after the items exist: 1.7 icon code -> generated item models. */
+    public static void preInit() {
+        com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.openRecipe = com.electrifiedded.thaumcraft4.client.gui.GuiResearchRecipe::open;
+        // full 1.7 item renderers before bakeAll (they get the builtin model)
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                ConfigItems.itemThaumometer, new com.electrifiedded.thaumcraft4.client.item.ItemThaumometerRenderer());
+        model(ConfigItems.itemThaumometer, 0, ConfigItems.itemThaumometer.getRegistryName(), "inventory");
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                ConfigItems.itemWandCasting, new com.electrifiedded.thaumcraft4.client.item.ItemWandRenderer());
+        { // wands use many metas (0/9/54/128/staves): one model for all
+            net.minecraft.client.renderer.block.model.ModelResourceLocation mrl =
+                    new net.minecraft.client.renderer.block.model.ModelResourceLocation(ConfigItems.itemWandCasting.getRegistryName(), "inventory");
+            net.minecraftforge.client.model.ModelLoader.setCustomMeshDefinition(ConfigItems.itemWandCasting, st -> mrl);
+            net.minecraftforge.client.model.ModelLoader.registerItemVariants(ConfigItems.itemWandCasting, mrl);
+        }
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockTable), new com.electrifiedded.thaumcraft4.client.tile.BlockTableItemRenderer());
+        LegacyItemIcons.bakeAll(Reference.MOD_ID);
+        // research notes have no creative tab: bake the metas that occur (unknown 24/42, discovery 64)
+        for (int m : new int[]{24, 42, 64}) {
+            String base = m < 64 ? "researchnotes" : "discovery";
+            ArchaicItem.registerMetaTextureLayers(ConfigItems.itemResearchNotes, m,
+                    Reference.MOD_ID + ":" + base, Reference.MOD_ID + ":" + base + "overlay");
+        }
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileTable.class, new com.electrifiedded.thaumcraft4.client.tile.TileTableRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileResearchTable.class, new com.electrifiedded.thaumcraft4.client.tile.TileResearchTableRenderer());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockTable.GUI_RESEARCH_TABLE, (p, w, te) ->
+                te instanceof com.electrifiedded.thaumcraft4.tiles.TileResearchTable t ? new com.electrifiedded.thaumcraft4.client.gui.GuiResearchTable(p, t) : null);
+        com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.hasScribeStuff = com.electrifiedded.thaumcraft4.research.ResearchNotes::hasScribeStuff;
+        com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.researchSlot = com.electrifiedded.thaumcraft4.research.ResearchNotes::getResearchSlot;
+        net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
+                com.electrifiedded.thaumcraft4.entities.EntityFallingTaint.class, com.electrifiedded.thaumcraft4.client.entity.RenderFallingTaint::new);
+        net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
+                com.electrifiedded.thaumcraft4.entities.EntitySpecialItem.class, com.electrifiedded.thaumcraft4.client.entity.RenderSpecialItem::new);
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileNode.class, new com.electrifiedded.thaumcraft4.client.tile.TileNodeRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileManaPod.class, new com.electrifiedded.thaumcraft4.client.tile.TileManaPodRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileCrystal.class, new com.electrifiedded.thaumcraft4.client.tile.TileCrystalRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileEldritchCrystal.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchCrystalRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockCrystal), new com.electrifiedded.thaumcraft4.client.tile.BlockCrystalItemRenderer());
+        com.electrifiedded.thaumcraft4.items.ItemThaumonomicon.openBook = () ->
+                net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(new com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser());
+        com.electrifiedded.thaumcraft4.items.ItemThaumometer.isLocalPlayer = p -> p == net.minecraft.client.Minecraft.getMinecraft().player;
+        com.electrifiedded.thaumcraft4.client.lib.ClientNotifications.install();
+        // metals hidden from the tab while no other mod has the ingot still need their models
+        ItemNugget nugget = (ItemNugget) ConfigItems.itemNugget;
+        String[] n = {"nuggetiron", "nuggetcopper", "nuggettin", "nuggetsilver", "nuggetlead"};
+        String[] c = {"clusteriron", "clustercopper", "clustertin", "clustersilver", "clusterlead"};
+        for (int i = 1; i < 5; i++) {
+            ArchaicItem.registerMetaTexture(nugget, i, Reference.MOD_ID + ":" + n[i]);
+            ArchaicItem.registerMetaTexture(nugget, 16 + i, Reference.MOD_ID + ":" + c[i]);
+        }
+        // vanilla-class blocks with generated JSON (tools/gen_models.py)
+        for (net.minecraft.block.Block b : new net.minecraft.block.Block[]{ConfigBlocks.blockStairsArcaneStone, ConfigBlocks.blockStairsEldritch,
+                ConfigBlocks.blockStairsGreatwood, ConfigBlocks.blockStairsSilverwood}) {
+            model(net.minecraft.item.Item.getItemFromBlock(b), 0, b.getRegistryName(), "facing=east,half=bottom,shape=straight");
+        }
+        for (net.minecraft.block.Block b : new net.minecraft.block.Block[]{ConfigBlocks.blockSlabStone, ConfigBlocks.blockSlabWood}) {
+            for (int i = 0; i < 2; i++) model(net.minecraft.item.Item.getItemFromBlock(b), i, b.getRegistryName(), "half=bottom,type=" + i);
+        }
+        // fluids: forge:fluid in the world, flat sprite as item
+        for (net.minecraft.block.Block b : new net.minecraft.block.Block[]{ConfigBlocks.blockFluxGoo, ConfigBlocks.blockFluxGas,
+                ConfigBlocks.blockFluidPure, ConfigBlocks.blockFluidDeath}) {
+            model(net.minecraft.item.Item.getItemFromBlock(b), 0, b.getRegistryName(), "inventory");
+        }
+    }
+
+    private static void model(net.minecraft.item.Item item, int meta, net.minecraft.util.ResourceLocation rl, String variant) {
+        net.minecraftforge.client.model.ModelLoader.setCustomModelResourceLocation(item, meta,
+                new net.minecraft.client.renderer.block.model.ModelResourceLocation(rl, variant));
+    }
+}
