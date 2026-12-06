@@ -255,6 +255,7 @@ final class ArcaneTest {
         if (a[2].equals("centrifuge")) return centrifuge(p, a);
         if (a[2].equals("decon")) return decon(p, a);
         if (a[2].equals("construct")) return construct(p, a);
+        if (a[2].equals("infernal")) return infernal(p, a);
         if (a[2].equals("bellows")) return bellows(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
@@ -308,6 +309,10 @@ final class ArcaneTest {
             return "decon built at " + base;
         }
         com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable t = (com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable) w.getTileEntity(base);
+        if (mode.equals("open")) {
+            p.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, com.electrifiedded.thaumcraft4.blocks.BlockTable.GUI_DECONSTRUCTION_TABLE, w, base.getX(), base.getY(), base.getZ());
+            return "decon gui opened";
+        }
         if (mode.equals("take")) {
             com.electrifiedded.thaumcraft4.container.ContainerDeconstructionTable c = new com.electrifiedded.thaumcraft4.container.ContainerDeconstructionTable(p.inventory, t);
             Aspect was = t.aspect;
@@ -374,5 +379,45 @@ final class ArcaneTest {
         int got = n.getEssentiaAmount(net.minecraft.util.EnumFacing.NORTH);
         int taken = got > 0 ? n.takeEssentia(n.getEssentiaType(net.minecraft.util.EnumFacing.NORTH), 1, net.minecraft.util.EnumFacing.NORTH) : -1;
         return "construct: vis=" + t.vis + " nozzleSees=" + got + " " + n.getEssentiaType(net.minecraft.util.EnumFacing.NORTH) + " taken=" + taken + " visNow=" + t.vis + " light=" + w.getBlockState(c).getLightValue(w, c);
+    }
+
+    /** 8.4: Infernal Furnace from the TC4 blueprint (lava centre, iron bars on the east), converted like the wand does; `infernal feed` smelts iron ore, `infernal check` reports, `infernal break` knocks a corner out */
+    static String infernal(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos o = p.getPosition().add(8, 0, a.length > 4 ? Integer.parseInt(a[4]) : -44);
+        String mode = a.length > 3 ? a[3] : "build";
+        net.minecraft.block.Block ob = net.minecraft.init.Blocks.OBSIDIAN, nb = net.minecraft.init.Blocks.NETHER_BRICK;
+        BlockPos centre = o.add(1, 1, 1);
+        if (mode.equals("build")) {
+            for (int x = -2; x <= 4; x++) for (int y = -1; y <= 4; y++) for (int z = -2; z <= 4; z++) w.setBlockToAir(o.add(x, y, z));
+            for (int x = -2; x <= 4; x++) for (int z = -2; z <= 4; z++) w.setBlockState(o.add(x, -1, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
+                boolean corner = (x == 0 || x == 2) && (z == 0 || z == 2);
+                boolean mid = x == 1 && z == 1;
+                net.minecraft.block.Block b = mid ? (y == 0 ? net.minecraft.init.Blocks.AIR : y == 1 ? net.minecraft.init.Blocks.LAVA : ob) : corner ? nb : ob;
+                if (y == 1 && x == 2 && z == 1) b = net.minecraft.init.Blocks.IRON_BARS;
+                if (b != net.minecraft.init.Blocks.AIR) w.setBlockState(o.add(x, 2 - y, z), b.getDefaultState(), 3);
+            }
+            boolean fit = com.electrifiedded.thaumcraft4.items.wands.WandTriggers.fitArcaneFurnace(w, o.getX(), o.getY(), o.getZ());
+            if (fit) com.electrifiedded.thaumcraft4.items.wands.WandTriggers.replaceArcaneFurnace(w, o.getX(), o.getY(), o.getZ());
+            return "infernal built at " + o + " fit=" + fit + " centre=" + w.getBlockState(centre).getBlock().getRegistryName() + "/" + LegacyMetaBlock.meta(w, centre);
+        }
+        if (mode.equals("feed")) {
+            com.electrifiedded.thaumcraft4.tiles.TileArcaneFurnace t = (com.electrifiedded.thaumcraft4.tiles.TileArcaneFurnace) w.getTileEntity(centre);
+            boolean ok = t.addItemsToInventory(new ItemStack(net.minecraft.init.Blocks.IRON_ORE, 3));
+            return "infernal feed: " + ok;
+        }
+        if (mode.equals("break")) {
+            w.destroyBlock(o.add(0, 2, 0), false);
+            return "infernal break";
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileArcaneFurnace t = w.getTileEntity(centre) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneFurnace f ? f : null;
+        long items = w.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new net.minecraft.util.math.AxisAlignedBB(o.add(-3, -1, -3), o.add(6, 4, 6))).stream().filter(e -> e.getItem().getItem() == net.minecraft.init.Items.IRON_INGOT).count();
+        // note: the dev server stops ticking tile entities ~15 s after boot when nobody is online (vanilla furnaces too)
+        long blaze = w.getEntitiesWithinAABB(net.minecraft.entity.monster.EntityBlaze.class, new net.minecraft.util.math.AxisAlignedBB(o.add(-3, -1, -3), o.add(6, 4, 6))).size();
+        int ingots = w.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new net.minecraft.util.math.AxisAlignedBB(o.add(-3, -1, -3), o.add(6, 4, 6))).stream()
+                .filter(e -> e.getItem().getItem() == net.minecraft.init.Items.IRON_INGOT).mapToInt(e -> e.getItem().getCount()).sum();
+        return "infernal: tile=" + (t != null) + (t != null ? " cook=" + t.furnaceCookTime + "/" + t.furnaceMaxCookTime + " facing=" + t.facingX + "," + t.facingZ : "") + " ingotStacks=" + items + " ingots=" + ingots + " blazes=" + blaze
+                + " corner=" + w.getBlockState(o.add(0, 2, 0)).getBlock().getRegistryName();
     }
 }

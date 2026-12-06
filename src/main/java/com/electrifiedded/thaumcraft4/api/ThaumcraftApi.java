@@ -178,6 +178,20 @@ public final class ThaumcraftApi {
 
     public static java.util.Map<Object, ItemStack> getSmeltingBonuses() { return smeltingBonus; }
 
+    /** TC4 getSmeltingBonus: bonus for a smelted input (exact item+meta, wildcard meta, then its ore dictionary names); null = none. */
+    public static ItemStack getSmeltingBonus(ItemStack in) {
+        if (in == null || in.isEmpty()) return null;
+        for (java.util.Map.Entry<Object, ItemStack> e : smeltingBonus.entrySet()) {
+            if (e.getKey() instanceof ItemStack k && k.getItem() == in.getItem()
+                    && (k.getMetadata() == in.getMetadata() || k.getMetadata() == net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)) return e.getValue();
+        }
+        for (int id : net.minecraftforge.oredict.OreDictionary.getOreIDs(in)) {
+            ItemStack out = smeltingBonus.get(net.minecraftforge.oredict.OreDictionary.getOreName(id));
+            if (out != null) return out;
+        }
+        return null;
+    }
+
     public static com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe addArcaneCraftingRecipe(String research, ItemStack result, AspectList aspects, Object... recipe) {
         if (missing(result) || missing(recipe)) return null;
         com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe r = new com.electrifiedded.thaumcraft4.api.crafting.ShapedArcaneRecipe(research, result, aspects, recipe);

@@ -339,6 +339,7 @@ public class WandTriggers implements IWandTriggerManager {
                 for (int zz = 0; zz < 3; zz++) {
                     BlockPos p = new BlockPos(x + xx, y - yy + 2, z + zz);
                     Block b = world.isAirBlock(p) ? air : world.getBlockState(p).getBlock();
+                    if (b == Blocks.FLOWING_LAVA) b = Blocks.LAVA; // a settled lava source is sometimes the flowing block at level 0
                     if (b != bp[yy][xx][zz]) {
                         if (yy != 1 || fence || b != bf || xx == zz || xx != 1 && zz != 1) return false;
                         fence = true;

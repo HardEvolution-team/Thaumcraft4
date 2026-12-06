@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.47
+- 8.4c Infernal Furnace (blockArcaneFurnace: connected-texture shell, lava centre with smelting + bonus drops, bars side, fire-essentia nozzles, Blaze on break); ThaumcraftApi.getSmeltingBonus
+- Wand trigger accepts flowing lava (level 0) as the furnace lava
+
 ## 0.0.46
 - 8.4b Alchemical Construct (blockAlchemyFurnace: centre tile with heat/entropy/water vis, nozzle with essentia output, collapse back to plain blocks, adv_alch_furnace.obj TESR)
 
