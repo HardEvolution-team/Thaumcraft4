@@ -107,6 +107,10 @@ final class ArcaneTest {
                 st.setCount(2);
                 t.setInventorySlotContents(x + y * 3, st);
             }
+        if (a.length > 4 && a[4].equals("open")) {
+            p.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, BlockTable.GUI_ARCANE_WORKBENCH, w, pos.getX(), pos.getY(), pos.getZ());
+            return "opened arcane workbench GUI at " + pos;
+        }
         ContainerArcaneWorkbench c = new ContainerArcaneWorkbench(p.inventory, t);
         ItemStack res = c.getSlot(0).getStack().copy();
         net.minecraft.nbt.NBTTagCompound before = wand.getTagCompound().copy();
