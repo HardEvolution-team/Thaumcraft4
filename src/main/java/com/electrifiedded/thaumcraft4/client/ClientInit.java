@@ -77,6 +77,8 @@ public final class ClientInit {
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileCentrifuge.class, new com.electrifiedded.thaumcraft4.client.tile.TileCentrifugeRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir.class, new com.electrifiedded.thaumcraft4.client.tile.TileEssentiaReservoirRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileAlembic.class, new com.electrifiedded.thaumcraft4.client.tile.TileAlembicRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileTubeValve.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Valve());

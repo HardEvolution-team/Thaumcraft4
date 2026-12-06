@@ -48,6 +48,7 @@ public class ConfigBlocks {
     public static Block blockStoneDevice;
     public static Block blockJar;
     public static Block blockTube;
+    public static Block blockEssentiaReservoir;
 
     public static void init() {
         blockCustomOre = new BlockCustomOre().setTranslationKey("blockCustomOre");
@@ -159,6 +160,9 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarFillable.class, new ResourceLocation(Reference.MOD_ID, "TileJarFillable"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarFillableVoid.class, new ResourceLocation(Reference.MOD_ID, "TileJarFillableVoid"));
 
+        blockEssentiaReservoir = new BlockEssentiaReservoir().setTranslationKey("blockEssentiaReservoir");
+        LegacyGameRegistry.registerBlock(blockEssentiaReservoir, ItemBlockMeta.class, "blockEssentiaReservoir");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir.class, new ResourceLocation(Reference.MOD_ID, "TileEssentiaReservoir"));
         blockTube = new BlockTube().setTranslationKey("blockTube");
         LegacyGameRegistry.registerBlock(blockTube, BlockTubeItem.class, "blockTube");
         for (Class<? extends net.minecraft.tileentity.TileEntity> c : java.util.List.of(com.electrifiedded.thaumcraft4.tiles.TileTube.class,

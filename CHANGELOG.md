@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.40
+- 8.3d Essentia reservoir: 256 essentia, tube face turned by wand, TESR (reservoir.obj + liquid), flux burst when broken
+
 ## 0.0.39
 - 8.3c Essentia centrifuge (tube meta 2): splits a compound aspect into one of its components
 

@@ -183,6 +183,25 @@ final class ArcaneTest {
         return "centrifuge: in=" + c.aspectIn + " out=" + c.aspectOut + " jarBelow=" + in.amount + " jarAbove=" + out.amount + "/" + out.aspect;
     }
 
+
+    /** 8.3d: reservoir (facing west) next to an alembic holding 5 FIRE; `reservoir check` */
+    static String reservoir(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, -24);
+        boolean check = a.length > 3 && a[3].equals("check");
+        if (!check) {
+            for (int x = -1; x <= 2; x++) w.setBlockToAir(base.add(x, 0, 0));
+            w.setBlockState(base.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            w.setBlockState(base, ConfigBlocks.blockEssentiaReservoir.getDefaultState(), 3);
+            w.setBlockState(base.west(), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 1), 3);
+            ((com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir) w.getTileEntity(base)).facing = net.minecraft.util.EnumFacing.WEST;
+            ((com.electrifiedded.thaumcraft4.tiles.TileAlembic) w.getTileEntity(base.west())).addToContainer(Aspect.FIRE, 5);
+            return "reservoir built at " + base;
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir r = (com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir) w.getTileEntity(base);
+        return "reservoir: " + r.essentia.visSize() + " alembic=" + ((com.electrifiedded.thaumcraft4.tiles.TileAlembic) w.getTileEntity(base.west())).amount;
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -199,6 +218,7 @@ final class ArcaneTest {
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
         if (a[2].equals("furnace")) return furnace(p, a);
+        if (a[2].equals("reservoir")) return reservoir(p, a);
         if (a[2].equals("centrifuge")) return centrifuge(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
