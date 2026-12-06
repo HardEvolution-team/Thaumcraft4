@@ -23,7 +23,8 @@ public class BlockTableItemRenderer implements IItemRenderer {
             GlStateManager.translate(-0.5F, 0, 0);
             TileResearchTableRenderer.renderTable(0, new ItemStack(ConfigItems.itemInkwell), new ItemStack(ConfigItems.itemResearchNotes), 0, 0, 0);
         } else {
-            TileTableRenderer.renderTable(0, 0, 0, 0); // 14/15 get their own TESR in their stage
+            if (md == 15) TileArcaneWorkbenchRenderer.renderTable(0, 0, 0);
+            else TileTableRenderer.renderTable(0, 0, 0, 0); // 14 = deconstruction table (8.4)
         }
         GlStateManager.enableRescaleNormal();
         GlStateManager.popMatrix();

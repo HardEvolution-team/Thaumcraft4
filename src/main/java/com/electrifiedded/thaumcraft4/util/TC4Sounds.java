@@ -22,6 +22,12 @@ public final class TC4Sounds {
         if (s != null) e.world.playSound(null, e.posX, e.posY, e.posZ, s, SoundCategory.PLAYERS, vol, pitch);
     }
 
+    /** 1.7 world.playSoundEffect(x, y, z, ...) at a block */
+    public static void atEntityPos(World w, net.minecraft.util.math.BlockPos p, String name, float vol, float pitch) {
+        SoundEvent s = get(name);
+        if (s != null) w.playSound(null, p, s, SoundCategory.BLOCKS, vol, pitch);
+    }
+
     /** 1.7 client world.playSound(x, y, z, name, vol, pitch, false) */
     public static void local(World w, double x, double y, double z, String name, float vol, float pitch) {
         SoundEvent s = get(name);

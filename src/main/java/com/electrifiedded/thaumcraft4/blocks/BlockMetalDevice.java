@@ -7,6 +7,8 @@ import com.electrifiedded.archaiclib.v1710.api.client.IIconRegister;
 import com.electrifiedded.thaumcraft4.TC4Tab;
 import com.electrifiedded.thaumcraft4.entities.EntitySpecialItem;
 import com.electrifiedded.thaumcraft4.tiles.TileCrucible;
+import com.electrifiedded.thaumcraft4.tiles.TileMagicWorkbenchCharger;
+import com.electrifiedded.thaumcraft4.tiles.TileVisRelay;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -94,6 +96,47 @@ public class BlockMetalDevice extends LegacyBlock {
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
         list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 2));
+        list.add(new ItemStack(item, 1, 14));
+    }
+
+    /** metas drawn by TESRs (charger, relay) */
+    @Override
+    public EnumBlockRenderType getRenderType(IBlockState state) {
+        int m = meta(state);
+        return m == 2 || m == 14 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+    }
+
+    private static final float W2 = 2 / 16F, W4 = 4 / 16F, W5 = 5 / 16F, W11 = 11 / 16F, W12 = 12 / 16F, W14 = 14 / 16F;
+
+    /** TC4 setBlockBoundsBasedOnState: the relay sits on the face opposite to its orientation, the charger is a small post */
+    private AxisAlignedBB boundsFor(IBlockState state, IBlockAccess world, BlockPos pos) {
+        int m = meta(state);
+        if (m == 2) return new AxisAlignedBB(W5, 0.5F, W5, W11, 1.0F, W11);
+        if (m == 14 && world.getTileEntity(pos) instanceof TileVisRelay r) {
+            return switch (EnumFacing.byIndex(r.orientation).getOpposite()) {
+                case UP -> new AxisAlignedBB(W5, 0.5F, W5, W11, 1.0F, W11);
+                case DOWN -> new AxisAlignedBB(W5, 0.0F, W5, W11, 0.5F, W11);
+                case EAST -> new AxisAlignedBB(0.5F, W5, W5, 1.0F, W11, W11);
+                case WEST -> new AxisAlignedBB(0.0F, W5, W5, 0.5F, W11, W11);
+                case SOUTH -> new AxisAlignedBB(W5, W5, 0.5F, W11, W11, 1.0F);
+                default -> new AxisAlignedBB(W5, W5, 0.0F, W11, W11, 0.5F);
+            };
+        }
+        return FULL_BLOCK_AABB;
+    }
+
+    @Override
+    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return boundsFor(state, world, pos); }
+
+    @Override
+    public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) { return boundsFor(state, world, pos).offset(pos); }
+
+    @Override
+    public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
+        if (meta(state) == 14 && world.getTileEntity(pos) instanceof TileVisRelay r)
+            return com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(r.getParent()) ? 10 : 2;
+        return super.getLightValue(state, world, pos);
     }
 
     @Override public int damageDropped(int meta) { return meta; }
@@ -110,13 +153,18 @@ public class BlockMetalDevice extends LegacyBlock {
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return meta(state) == 0 ? new TileCrucible() : null;
+        return switch (meta(state)) {
+            case 0 -> new TileCrucible();
+            case 2 -> new TileMagicWorkbenchCharger();
+            case 14 -> new TileVisRelay();
+            default -> null;
+        };
     }
 
     /** TC4 addCollisionBoxesToList meta 0: floor + 4 walls (the pot is open at the top) */
     @Override
     public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> list, Entity entity, boolean isActualState) {
-        if (meta(state) != 0) { super.addCollisionBoxToList(state, world, pos, entityBox, list, entity, isActualState); return; }
+        if (meta(state) != 0) { addCollisionBoxToList(pos, entityBox, list, boundsFor(state, world, pos)); return; }
         float f = 0.125F;
         addCollisionBoxToList(pos, entityBox, list, new AxisAlignedBB(0, 0, 0, 1, 0.3125, 1));
         addCollisionBoxToList(pos, entityBox, list, new AxisAlignedBB(0, 0, 0, f, 0.85, 1));
@@ -162,7 +210,22 @@ public class BlockMetalDevice extends LegacyBlock {
 
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
-        if (world.getTileEntity(new BlockPos(x, y, z)) instanceof TileCrucible c) c.getBellows();
+        BlockPos pos = new BlockPos(x, y, z);
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof TileCrucible c) c.getBellows();
+        if (world.isRemote) return;
+        // a relay needs the block it is attached to; the pedestal needs an arcane workbench below
+        if (te instanceof TileMagicWorkbenchCharger && meta(world, pos) == 2) {
+            if (!(world.getTileEntity(pos.down()) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench)) {
+                dropBlockAsItem(world, pos, world.getBlockState(pos), 0);
+                world.setBlockToAir(pos);
+            }
+        } else if (te instanceof TileVisRelay r && meta(world, pos) == 14) {
+            if (world.isAirBlock(pos.offset(EnumFacing.byIndex(r.orientation).getOpposite()))) {
+                dropBlockAsItem(world, pos, world.getBlockState(pos), 0);
+                world.setBlockToAir(pos);
+            }
+        }
     }
 
     @Override
@@ -177,7 +240,16 @@ public class BlockMetalDevice extends LegacyBlock {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx, float hy, float hz) {
         BlockPos pos = new BlockPos(x, y, z);
-        if (meta(world, pos) != 0 || !(world.getTileEntity(pos) instanceof TileCrucible tile)) return false;
+        int md = meta(world, pos);
+        if ((md == 14 || md == 2) && world.getTileEntity(pos) instanceof TileVisRelay relay) {
+            ItemStack hs = player.getHeldItem(EnumHand.MAIN_HAND);
+            if (!world.isRemote && !player.isSneaking() && hs.getItem() instanceof com.electrifiedded.thaumcraft4.items.ItemShard) {
+                byte c = (byte) hs.getMetadata();
+                relay.setColor(c != relay.color && c != 6 ? c : -1);
+            }
+            return false;
+        }
+        if (md != 0 || !(world.getTileEntity(pos) instanceof TileCrucible tile)) return false;
         ItemStack held = player.getHeldItem(EnumHand.MAIN_HAND);
         net.minecraftforge.fluids.FluidStack fs = held.isEmpty() ? null : FluidUtil.getFluidContained(held);
         if (fs == null || fs.getFluid() != FluidRegistry.WATER) return false;

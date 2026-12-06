@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.32
+- Vis network: vis relays (shards or a wand click set the attunement colour), energized nodes as sources, drainVis for machines; relays link to the closest node in range with line of sight and show a beam to their parent.
+- Wand Recharge Pedestal: a relay on top of an arcane workbench charges the wand lying in it.
+
 ## 0.0.31
 - Crucible: the blockMetalDevice block with the TC4 crucible - fill with water, heat it with lava/fire/nitor (+bellows), toss items in to dissolve them into aspects, finish crucible recipes (27 of the original ones are available now), flux gas/goo spill when it holds over 100 aspects, wand + sneak empties it, comparator output.
 - Crucible water surface is tinted by the aspects inside.

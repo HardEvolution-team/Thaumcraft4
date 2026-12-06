@@ -45,6 +45,33 @@ final class ArcaneTest {
         return "crucible: filled=" + filled + " water=" + t.tank.getFluidAmount() + " heat=" + t.heat + " item dead=" + ei.isDead + " aspects=[" + b.toString().trim() + "] crucibleRecipes=" + recipes;
     }
 
+    /** 6.5/6.6: energized node + relay chain + charger on a workbench; stage 2 of the test (a[3]=="drain") reads the network */
+    static String visnet(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(3, 0, 8);
+        if (a.length > 3 && a[3].equals("drain")) {
+            int got = com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.drainVis(w, base.getX() + 3, base.getY(), base.getZ(), Aspect.AIR, 50);
+            net.minecraft.tileentity.TileEntity wb = w.getTileEntity(base.add(9, 0, 0));
+            String wandVis = wb instanceof TileArcaneWorkbench t ? String.valueOf(((ItemWandCasting) t.getStackInSlot(10).getItem()).getVis(t.getStackInSlot(10), Aspect.AIR)) : "no workbench";
+            net.minecraft.tileentity.TileEntity r1 = w.getTileEntity(base.add(3, 0, 0)), r2 = w.getTileEntity(base.add(6, 0, 0)), ch = w.getTileEntity(base.add(9, 1, 0));
+            return "visnet drain: air drained near relay1=" + got + " relay1.parent=" + (r1 instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay x && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(x.getParent()))
+                    + " relay2.parent=" + (r2 instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay y && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(y.getParent()))
+                    + " charger.parent=" + (ch instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay z && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(z.getParent())) + " wand air vis=" + wandVis;
+        }
+        com.electrifiedded.thaumcraft4.blocks.BlockAiry.energizedCheck = (world, pos) -> true;
+        for (int x = 0; x <= 10; x++) w.setBlockState(base.add(x, -1, 0), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockAiry, 5), 3);
+        for (int x : new int[]{3, 6}) {
+            w.setBlockState(base.add(x, 0, 0), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 14), 3);
+            if (w.getTileEntity(base.add(x, 0, 0)) instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay r) r.orientation = 1;
+        }
+        w.setBlockState(base.add(9, 0, 0), LegacyMetaBlock.state(ConfigBlocks.blockTable, 15), 3);
+        w.setBlockState(base.add(9, 1, 0), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 2), 3);
+        ItemStack wand = ResearchStacks.wand("thaumium", "greatwood", false);
+        if (w.getTileEntity(base.add(9, 0, 0)) instanceof TileArcaneWorkbench t) t.setInventorySlotContents(10, wand);
+        return "visnet built at " + base + ": node=" + w.getTileEntity(base) + " relay=" + w.getTileEntity(base.add(3, 0, 0)) + " charger=" + w.getTileEntity(base.add(9, 1, 0));
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -57,6 +84,7 @@ final class ArcaneTest {
             return "arcane recipes: " + n + " -> " + b;
         }
         if (a[2].equals("crucible")) return crucible(p, a);
+        if (a[2].equals("visnet")) return visnet(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())

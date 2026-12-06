@@ -127,7 +127,14 @@ public class ConfigBlocks {
         BlockTable.extraGuis = md -> md == 15 ? BlockTable.GUI_ARCANE_WORKBENCH : -1;
         BlockTable.arcaneWorkbenchTile = com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench::new;
         blockMetalDevice = new BlockMetalDevice().setTranslationKey("blockMetalDevice");
-        LegacyGameRegistry.registerBlock(blockMetalDevice, ItemBlockMeta.class, "blockMetalDevice");
+        LegacyGameRegistry.registerBlock(blockMetalDevice, BlockMetalDeviceItem.class, "blockMetalDevice");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileVisRelay.class, new ResourceLocation(Reference.MOD_ID, "TileVisRelay"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileMagicWorkbenchCharger.class, new ResourceLocation(Reference.MOD_ID, "TileMagicWorkbenchCharger"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized.class, new ResourceLocation(Reference.MOD_ID, "TileNodeEnergized"));
+        {
+            java.util.function.IntFunction<net.minecraft.tileentity.TileEntity> a2 = BlockAiry.tiles;
+            BlockAiry.tiles = md -> md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized() : a2.apply(md);
+        }
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new ResourceLocation(Reference.MOD_ID, "TileCrucible"));
         com.electrifiedded.thaumcraft4.network.MsgPlayerCompleteToServer.createNote = com.electrifiedded.thaumcraft4.research.ResearchNotes::createNoteHook;
 

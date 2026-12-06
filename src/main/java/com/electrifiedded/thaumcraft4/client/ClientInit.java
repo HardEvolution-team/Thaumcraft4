@@ -49,6 +49,12 @@ public final class ClientInit {
                 te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench t ? new com.electrifiedded.thaumcraft4.client.gui.GuiArcaneWorkbench(p.inventory, t) : null);
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new com.electrifiedded.thaumcraft4.client.tile.TileCrucibleRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileVisRelay.class, new com.electrifiedded.thaumcraft4.client.tile.TileVisRelayRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileMagicWorkbenchCharger.class, new com.electrifiedded.thaumcraft4.client.tile.TileMagicWorkbenchChargerRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockMetalDevice), new com.electrifiedded.thaumcraft4.client.tile.BlockMetalDeviceItemRenderer());
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.hasScribeStuff = com.electrifiedded.thaumcraft4.research.ResearchNotes::hasScribeStuff;
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.researchSlot = com.electrifiedded.thaumcraft4.research.ResearchNotes::getResearchSlot;
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(
