@@ -39,7 +39,18 @@ public final class ClientMobs {
         RenderingRegistry.registerEntityRenderingHandler(EntityMindSpider.class, RenderEldritchMobs.MindSpider::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityWatcher.class, RenderEldritchMobs.Watcher::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEldritchOrb.class, RenderEldritchOrb::new);
-        RenderingRegistry.registerEntityRenderingHandler(EntityGolemOrb.class, RenderNothing::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityGolemOrb.class, RenderProjectiles.ElectricOrb::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityShockOrb.class, RenderProjectiles.ElectricOrb::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityAlumentum.class, RenderNothing::new);
+        // TC4: RenderSnowball(itemBottleTaint) -> swap when the item exists (stage 7+); meanwhile invisible, taint FX are particles
+        RenderingRegistry.registerEntityRenderingHandler(EntityBottleTaint.class, RenderNothing::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityExplosiveOrb.class, RenderProjectiles.ExplosiveOrb::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEmber.class, RenderProjectiles.Ember::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityFrostShard.class, RenderProjectiles.FrostShard::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityPrimalOrb.class, RenderProjectiles.PrimalOrb::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityPrimalArrow.class, RenderProjectiles.PrimalArrow::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityDart.class, RenderProjectiles.Dart::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.EntityAspectOrb.class, RenderProjectiles.AspectOrb::new);
         TC4GuiHandler.ENTITY_CLIENT.put(EntityPech.GUI_PECH, (p, w, e) -> e instanceof EntityPech pech ? new GuiPech(p.inventory, w, pech) : null);
     }
 }

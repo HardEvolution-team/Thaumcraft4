@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.51
+- 12.5: projectiles (alumentum, bottle taint, shock/explosive/primal orbs, ember, frost shard, primal arrow, dart, aspect orb) + hooks; 12.6: projectile renders
+
 ## 0.0.50
 - 12.4: champion mobs (13 modifiers, roll on spawn, effects, loot bag, whitelist, /tc4gen champion)
 

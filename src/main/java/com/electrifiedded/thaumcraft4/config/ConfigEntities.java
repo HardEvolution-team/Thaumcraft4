@@ -68,12 +68,30 @@ public final class ConfigEntities {
         reg(EntityWatcher.class, "Watcher", 64, 3, true, 2236962, 5570560);
         reg(EntityCultistKnight.class, "CultistKnight", 64, 3, true, 16732245, 128);
         reg(EntityCultistCleric.class, "CultistCleric", 64, 3, true, 16732245, 8388608);
+        reg(EntityAlumentum.class, "Alumentum", 64, 10, true);
+        reg(EntityBottleTaint.class, "BottleTaint", 64, 10, true);
+        reg(EntityShockOrb.class, "ShockOrb", 64, 10, true);
+        reg(EntityExplosiveOrb.class, "ExplosiveOrb", 64, 10, true);
+        reg(EntityEmber.class, "Ember", 64, 5, true);
+        reg(EntityFrostShard.class, "FrostShard", 64, 5, true);
+        reg(EntityPrimalOrb.class, "PrimalOrb", 64, 10, true);
+        reg(EntityPrimalArrow.class, "PrimalArrow", 64, 20, true);
+        reg(EntityDart.class, "Dart", 64, 20, true);
+        reg(com.electrifiedded.thaumcraft4.entities.EntityAspectOrb.class, "AspectOrb", 64, 20, true);
         EntityInhabitedZombie.cultistClass = EntityCultist.class;
         hooks();
     }
 
     /** Hooks earlier stages left for the mobs. */
     private static void hooks() {
+        com.electrifiedded.thaumcraft4.items.ItemResource.alumentum = w -> p -> {
+            EntityAlumentum e = new EntityAlumentum(w, p);
+            e.shoot(p, p.rotationPitch, p.rotationYaw, 0.0F, 0.75F, 1.0F);
+            return e;
+        };
+        com.electrifiedded.thaumcraft4.items.ItemResource.aspectOrb = (e, a) ->
+                e.world.spawnEntity(new com.electrifiedded.thaumcraft4.entities.EntityAspectOrb(e.world, e.posX, e.posY + 0.5, e.posZ, a, 1));
+        TileNode.orbSpawner = (w, x, y, z, a) -> w.spawnEntity(new com.electrifiedded.thaumcraft4.entities.EntityAspectOrb(w, x, y, z, a, 1));
         TileNode.darkNodeMob = EntityGiantBrainyZombie::new;
         com.electrifiedded.thaumcraft4.blocks.BlockTaint.swarmerSpawner = (world, x, y, z) -> {
             net.minecraft.util.math.BlockPos p = new net.minecraft.util.math.BlockPos(x, y, z);
