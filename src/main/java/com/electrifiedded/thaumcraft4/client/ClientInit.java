@@ -72,6 +72,12 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileJarFillableVoid.class, new com.electrifiedded.thaumcraft4.client.tile.TileJarRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockJar), new com.electrifiedded.thaumcraft4.client.tile.ItemJarFilledRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileTubeValve.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Valve());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileTubeBuffer.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Buffer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileTubeOneway.class, new com.electrifiedded.thaumcraft4.client.tile.TileTubeRenderers.Oneway());
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.hasScribeStuff = com.electrifiedded.thaumcraft4.research.ResearchNotes::hasScribeStuff;
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.researchSlot = com.electrifiedded.thaumcraft4.research.ResearchNotes::getResearchSlot;
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(

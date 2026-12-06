@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.36
+- 8.2 Essentia tubes: tube, valve, filter, buffer, restrictor, one-way valve (suction flow, venting, wand toggling of sides)
+
 ## 0.0.35
 - 8.1 Warded Jar + Void Jar (essentia storage, labels), filled-jar item, jar TESR (liquid, label)
 

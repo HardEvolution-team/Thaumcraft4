@@ -114,6 +114,32 @@ final class ArcaneTest {
         return "infusion at " + base + ": valid=" + valid + " symmetry=" + m.symmetry + " instability=" + m.instability + " cycles=" + cycles + " crafting=" + m.crafting + " centre=" + res + " outer0=" + o0 + " jarAir=" + jar.amount;
     }
 
+
+    /** 8.2: jar A (30 air) - 4 tubes (valve in the middle) - labelled jar B; `tubes check` reports the amounts after the flow ran */
+    static String tubes(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, -12);
+        boolean check = a.length > 3 && a[3].equals("check");
+        com.electrifiedded.thaumcraft4.tiles.TileJarFillable ja, jb;
+        if (!check) {
+            for (int x = -1; x <= 6; x++) for (int y = -1; y <= 3; y++) w.setBlockToAir(base.add(x, y, 0));
+            for (int x = -1; x <= 6; x++) w.setBlockState(base.add(x, -1, 0), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockJar, 0), 3);
+            w.setBlockState(base.add(5, 0, 0), LegacyMetaBlock.state(ConfigBlocks.blockJar, 0), 3);
+            for (int x = 0; x <= 5; x++) w.setBlockState(base.add(x, 1, 0), LegacyMetaBlock.state(ConfigBlocks.blockTube, x == 2 ? 1 : 0), 3);
+            ja = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(base);
+            jb = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(base.add(5, 0, 0));
+            ja.addToContainer(Aspect.AIR, 30);
+            jb.aspectFilter = Aspect.AIR;
+            jb.aspect = Aspect.AIR;
+            return "tubes built at " + base + " jarA=" + ja.amount + " jarB=" + jb.amount;
+        }
+        ja = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(base);
+        jb = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(base.add(5, 0, 0));
+        return "tubes: jarA=" + ja.amount + " jarB=" + jb.amount + " tube1 suction=" + ((com.electrifiedded.thaumcraft4.tiles.TileTube) w.getTileEntity(base.add(1, 1, 0))).getSuctionAmount(null)
+                + " valveFlow=" + ((com.electrifiedded.thaumcraft4.tiles.TileTubeValve) w.getTileEntity(base.add(2, 1, 0))).allowFlow;
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -128,6 +154,7 @@ final class ArcaneTest {
         if (a[2].equals("crucible")) return crucible(p, a);
         if (a[2].equals("visnet")) return visnet(p, a);
         if (a[2].equals("infusion")) return infusion(p, a);
+        if (a[2].equals("tubes")) return tubes(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())
