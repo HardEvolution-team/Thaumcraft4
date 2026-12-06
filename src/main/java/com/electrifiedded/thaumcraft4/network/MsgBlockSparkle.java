@@ -24,6 +24,11 @@ public class MsgBlockSparkle implements IMessage {
                 new NetworkRegistry.TargetPoint(world.provider.getDimension(), pos.getX(), pos.getY(), pos.getZ(), 32.0));
     }
 
+    /** client-side TC4 block event "sparkle" */
+    public static void clientSparkle(World world, BlockPos pos, int color) {
+        ClientHandlers.blockSparkle(new MsgBlockSparkle(pos.getX(), pos.getY(), pos.getZ(), color));
+    }
+
     public static class Handler implements IMessageHandler<MsgBlockSparkle, IMessage> {
         @Override
         public IMessage onMessage(MsgBlockSparkle m, MessageContext ctx) {

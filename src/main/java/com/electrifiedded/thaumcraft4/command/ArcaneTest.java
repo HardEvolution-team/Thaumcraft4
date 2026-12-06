@@ -25,6 +25,26 @@ import java.util.List;
 final class ArcaneTest {
     private ArcaneTest() {}
 
+    /** 7.2: crucible over lava with water, heat forced, an item dissolves into aspects, flux spill when over 100 */
+    static String crucible(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos pos = p.getPosition().add(4, 0, 0);
+        w.setBlockState(pos.down(), net.minecraft.init.Blocks.LAVA.getDefaultState(), 3);
+        w.setBlockState(pos, LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 0), 3);
+        if (!(w.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileCrucible t)) return "no crucible tile: " + w.getTileEntity(pos);
+        int filled = t.getFluidHandler().fill(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 1000), true);
+        t.heat = 200;
+        net.minecraft.item.Item it = net.minecraft.item.Item.getByNameOrId(a.length > 3 ? a[3] : "minecraft:iron_ingot");
+        net.minecraft.entity.item.EntityItem ei = new net.minecraft.entity.item.EntityItem(w, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, new ItemStack(it, 3));
+        w.spawnEntity(ei);
+        t.attemptSmelt(ei);
+        StringBuilder b = new StringBuilder();
+        for (Aspect as : t.aspects.getAspects()) b.append(as.getTag()).append('=').append(t.aspects.getAmount(as)).append(' ');
+        int recipes = 0;
+        for (Object o : ThaumcraftApi.getCraftingRecipes()) if (o instanceof com.electrifiedded.thaumcraft4.api.crafting.CrucibleRecipe) recipes++;
+        return "crucible: filled=" + filled + " water=" + t.tank.getFluidAmount() + " heat=" + t.heat + " item dead=" + ei.isDead + " aspects=[" + b.toString().trim() + "] crucibleRecipes=" + recipes;
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -36,6 +56,7 @@ final class ArcaneTest {
             }
             return "arcane recipes: " + n + " -> " + b;
         }
+        if (a[2].equals("crucible")) return crucible(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())

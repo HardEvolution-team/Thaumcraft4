@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.31
+- Crucible: the blockMetalDevice block with the TC4 crucible - fill with water, heat it with lava/fire/nitor (+bellows), toss items in to dissolve them into aspects, finish crucible recipes (27 of the original ones are available now), flux gas/goo spill when it holds over 100 aspects, wand + sneak empties it, comparator output.
+- Crucible water surface is tinted by the aspects inside.
+
 ## 0.0.30
 - Arcane Workbench: wand on a table (or the Arcane Worktable) opens the TC4 GUI with vis cost per primal, wand slot, result dimmed when the wand lacks vis; the wand lies on the table.
 - All TC4 recipes (normal, arcane, crucible, infusion, infusion enchantment, smelting, wand and sceptre crafting) are converted from the original; recipes whose items are not added yet appear automatically as those items arrive.

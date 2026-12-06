@@ -44,6 +44,7 @@ public class ConfigBlocks {
     public static Block blockTaint;
     public static Block blockTaintFibres;
     public static Block blockTable;
+    public static Block blockMetalDevice;
 
     public static void init() {
         blockCustomOre = new BlockCustomOre().setTranslationKey("blockCustomOre");
@@ -125,6 +126,9 @@ public class ConfigBlocks {
         BlockTable.extraTiles = md -> md == 15 ? new com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench() : null;
         BlockTable.extraGuis = md -> md == 15 ? BlockTable.GUI_ARCANE_WORKBENCH : -1;
         BlockTable.arcaneWorkbenchTile = com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench::new;
+        blockMetalDevice = new BlockMetalDevice().setTranslationKey("blockMetalDevice");
+        LegacyGameRegistry.registerBlock(blockMetalDevice, ItemBlockMeta.class, "blockMetalDevice");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new ResourceLocation(Reference.MOD_ID, "TileCrucible"));
         com.electrifiedded.thaumcraft4.network.MsgPlayerCompleteToServer.createNote = com.electrifiedded.thaumcraft4.research.ResearchNotes::createNoteHook;
 
         initFluids();

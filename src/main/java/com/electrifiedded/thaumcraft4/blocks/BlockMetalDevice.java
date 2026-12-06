@@ -1,0 +1,201 @@
+package com.electrifiedded.thaumcraft4.blocks;
+
+import com.electrifiedded.archaiclib.legacy.block.LegacyBlock;
+import com.electrifiedded.archaiclib.v1710.api.block.ArchaicRenderPart;
+import com.electrifiedded.archaiclib.v1710.api.client.IIcon;
+import com.electrifiedded.archaiclib.v1710.api.client.IIconRegister;
+import com.electrifiedded.thaumcraft4.TC4Tab;
+import com.electrifiedded.thaumcraft4.entities.EntitySpecialItem;
+import com.electrifiedded.thaumcraft4.tiles.TileCrucible;
+import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockFaceShape;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumBlockRenderType;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import net.minecraftforge.fluids.FluidActionResult;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * TC4 blockMetalDevice. Ported so far: 0 crucible. Others come with their stages: 1 alembic (8.3), 2 wand recharge
+ * pedestal (6.6), 3 advanced alchemical furnace (8.4), 5/6 grate (8.4), 7/8/13 arcane lamps (9.1), 9-11 thaumatorium
+ * (8.3), 12 brainbox (9.1), 14 vis relay (6.5).
+ */
+public class BlockMetalDevice extends LegacyBlock {
+    private static final float W = 0.123F;
+    @SideOnly(Side.CLIENT) public IIcon[] icon;
+    private int delay = 0;
+
+    public BlockMetalDevice() {
+        super(Material.IRON);
+        setHardness(3.0F);
+        setResistance(17.0F);
+        setStepSound(SoundType.METAL);
+        setCreativeTab(TC4Tab.TAB);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void registerBlockIcons(IIconRegister ir) {
+        icon = new IIcon[7];
+        icon[0] = ir.registerIcon("thaumcraft4:metalbase");
+        for (int a = 1; a <= 6; a++) icon[a] = ir.registerIcon("thaumcraft4:crucible" + a);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIcon(int side, int meta) { return side == 1 ? icon[1] : side == 0 ? icon[2] : icon[3]; }
+
+    /** TC4 renderWorldBlock meta 0 / drawFaces: 4 walls with outer side icon 3 and inner icon 5, floor of icon 6 */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public List<ArchaicRenderPart> getArchaicRenderParts(int key) {
+        List<ArchaicRenderPart> parts = new ArrayList<>();
+        IIcon top = icon[1], bottom = icon[2], side = icon[3], inner = icon[5], floor = icon[6];
+        // floor slab 0..0.25: top = inner floor icon
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 0.25, 1), new IIcon[]{bottom, floor, side, side, side, side}));
+        // north (z 0..W) and south walls span the full width; west/east fill between
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0.25, 0, 1, 1, W), new IIcon[]{bottom, top, side, inner, side, side}));
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0.25, 1 - W, 1, 1, 1), new IIcon[]{bottom, top, inner, side, side, side}));
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0.25, W, W, 1, 1 - W), new IIcon[]{bottom, top, side, side, side, inner}));
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(1 - W, 0.25, W, 1, 1, 1 - W), new IIcon[]{bottom, top, side, side, inner, side}));
+        return parts;
+    }
+
+    @Override
+    public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
+    }
+
+    @Override public int damageDropped(int meta) { return meta; }
+    @Override public boolean isOpaqueCube() { return false; }
+    @Override public boolean renderAsNormalBlock() { return false; }
+
+    @Override
+    public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) { return side == EnumFacing.DOWN; }
+
+    @Override
+    public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) { return BlockFaceShape.UNDEFINED; }
+
+    @Override public boolean hasTileEntity(IBlockState state) { return true; }
+
+    @Override
+    public TileEntity createTileEntity(World world, IBlockState state) {
+        return meta(state) == 0 ? new TileCrucible() : null;
+    }
+
+    /** TC4 addCollisionBoxesToList meta 0: floor + 4 walls (the pot is open at the top) */
+    @Override
+    public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> list, Entity entity, boolean isActualState) {
+        if (meta(state) != 0) { super.addCollisionBoxToList(state, world, pos, entityBox, list, entity, isActualState); return; }
+        float f = 0.125F;
+        addCollisionBoxToList(pos, entityBox, list, new AxisAlignedBB(0, 0, 0, 1, 0.3125, 1));
+        addCollisionBoxToList(pos, entityBox, list, new AxisAlignedBB(0, 0, 0, f, 0.85, 1));
+        addCollisionBoxToList(pos, entityBox, list, new AxisAlignedBB(0, 0, 0, 1, 0.85, f));
+        addCollisionBoxToList(pos, entityBox, list, new AxisAlignedBB(1 - f, 0, 0, 1, 0.85, 1));
+        addCollisionBoxToList(pos, entityBox, list, new AxisAlignedBB(0, 0, 1 - f, 1, 0.85, 1));
+    }
+
+    @Override
+    public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+        if (world.isRemote) return;
+        BlockPos pos = new BlockPos(x, y, z);
+        if (meta(world, pos) != 0 || !(world.getTileEntity(pos) instanceof TileCrucible tile)) return;
+        if (entity instanceof EntityItem && !(entity instanceof EntitySpecialItem) && tile.heat > 150 && tile.tank.getFluidAmount() > 0) {
+            tile.attemptSmelt((EntityItem) entity);
+        } else {
+            if (++delay < 10) return;
+            delay = 0;
+            if (entity instanceof EntityLivingBase && tile.heat > 150 && tile.tank.getFluidAmount() > 0) {
+                entity.attackEntityFrom(DamageSource.IN_FIRE, 1.0F);
+                world.playSound(null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.4F, 2.0F + world.rand.nextFloat() * 0.4F);
+            }
+        }
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void randomDisplayTick(World w, int i, int j, int k, Random r) {
+        if (r.nextInt(10) == 0 && w.getTileEntity(new BlockPos(i, j, k)) instanceof TileCrucible t && t.tank.getFluidAmount() > 0 && t.heat > 150)
+            w.playSound(i + 0.5, j + 0.5, k + 0.5, SoundEvents.BLOCK_LAVA_POP, SoundCategory.BLOCKS, 0.1F + r.nextFloat() * 0.1F, 1.2F + r.nextFloat() * 0.2F, false);
+    }
+
+    @Override public boolean hasComparatorInputOverride(IBlockState state) { return true; }
+
+    @Override
+    public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
+        if (world.getTileEntity(pos) instanceof TileCrucible c) {
+            float r = c.aspects.visSize() / 100.0F;
+            return MathHelper.floor(r * 14.0F) + (c.aspects.visSize() > 0 ? 1 : 0);
+        }
+        return 0;
+    }
+
+    @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        if (world.getTileEntity(new BlockPos(x, y, z)) instanceof TileCrucible c) c.getBellows();
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        BlockPos pos = new BlockPos(x, y, z);
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof IInventory inv) InventoryHelper.dropInventoryItems(world, pos, inv);
+        if (te instanceof TileCrucible c) c.spillRemnants();
+    }
+
+    /** TC4: a held water container empties into the crucible (container item comes back) */
+    @Override
+    public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx, float hy, float hz) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (meta(world, pos) != 0 || !(world.getTileEntity(pos) instanceof TileCrucible tile)) return false;
+        ItemStack held = player.getHeldItem(EnumHand.MAIN_HAND);
+        net.minecraftforge.fluids.FluidStack fs = held.isEmpty() ? null : FluidUtil.getFluidContained(held);
+        if (fs == null || fs.getFluid() != FluidRegistry.WATER) return false;
+        if (world.isRemote) return true;
+        if (tile.tank.getFluidAmount() >= tile.tank.getCapacity()) return true;
+        IFluidHandler h = tile.getFluidHandler();
+        FluidActionResult r = FluidUtil.tryEmptyContainerAndStow(held, h, new PlayerMainInvWrapper(player.inventory), 1000, player, true);
+        if (r.isSuccess()) {
+            if (!player.capabilities.isCreativeMode) player.setHeldItem(EnumHand.MAIN_HAND, r.getResult());
+            player.inventoryContainer.detectAndSendChanges();
+            world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_SWIM, SoundCategory.BLOCKS, 0.33F, 1.0F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.3F);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onBlockEventReceived(World world, int x, int y, int z, int id, int param) {
+        TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+        return te != null && te.receiveClientEvent(id, param);
+    }
+}
