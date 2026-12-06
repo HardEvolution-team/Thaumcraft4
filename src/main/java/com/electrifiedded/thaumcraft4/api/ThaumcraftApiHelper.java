@@ -89,4 +89,14 @@ public final class ThaumcraftApiHelper {
             && (!target.hasTagCompound() || areItemStackTagsEqualForCrafting(input, target))
             && (target.getMetadata() == OreDictionary.WILDCARD_VALUE || target.getMetadata() == input.getMetadata());
     }
+
+    /** TC4 getConnectableTile: the essentia transport on the given side of a block that connects back (face = direction from x,y,z to the neighbour) */
+    public static net.minecraft.tileentity.TileEntity getConnectableTile(net.minecraft.world.IBlockAccess world, net.minecraft.util.math.BlockPos pos, net.minecraft.util.EnumFacing face) {
+        net.minecraft.tileentity.TileEntity te = world.getTileEntity(pos.offset(face));
+        return te instanceof com.electrifiedded.thaumcraft4.api.aspects.IEssentiaTransport t && t.isConnectable(face.getOpposite()) ? te : null;
+    }
+
+    public static void addWarpToPlayer(EntityPlayer player, int amount, boolean temporary) { Knowledge.addWarp(player, temporary ? 2 : 0, amount); }
+
+    public static void addStickyWarpToPlayer(EntityPlayer player, int amount) { Knowledge.addWarp(player, 1, amount); }
 }

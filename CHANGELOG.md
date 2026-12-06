@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.35
+- 8.1 Warded Jar + Void Jar (essentia storage, labels), filled-jar item, jar TESR (liquid, label)
+
 ## 0.0.34
 - 7.5 JEI categories: Arcane Crafting, Crucible, Infusion Altar (ArchaicJei grid categories)
 

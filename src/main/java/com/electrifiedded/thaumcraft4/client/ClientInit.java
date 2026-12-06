@@ -30,6 +30,9 @@ public final class ClientInit {
         }
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockTable), new com.electrifiedded.thaumcraft4.client.tile.BlockTableItemRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                ConfigItems.itemJarFilled, new com.electrifiedded.thaumcraft4.client.tile.ItemJarFilledRenderer());
+        for (int m : new int[]{0, 3}) model(ConfigItems.itemJarFilled, m, ConfigItems.itemJarFilled.getRegistryName(), "inventory");
         LegacyItemIcons.bakeAll(Reference.MOD_ID);
         // research notes have no creative tab: bake the metas that occur (unknown 24/42, discovery 64)
         for (int m : new int[]{24, 42, 64}) {
@@ -63,6 +66,12 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new com.electrifiedded.thaumcraft4.client.tile.TileInfusionMatrixRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockStoneDevice), new com.electrifiedded.thaumcraft4.client.tile.BlockStoneDeviceItemRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileJarFillable.class, new com.electrifiedded.thaumcraft4.client.tile.TileJarRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileJarFillableVoid.class, new com.electrifiedded.thaumcraft4.client.tile.TileJarRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockJar), new com.electrifiedded.thaumcraft4.client.tile.ItemJarFilledRenderer());
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.hasScribeStuff = com.electrifiedded.thaumcraft4.research.ResearchNotes::hasScribeStuff;
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.researchSlot = com.electrifiedded.thaumcraft4.research.ResearchNotes::getResearchSlot;
         net.minecraftforge.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(

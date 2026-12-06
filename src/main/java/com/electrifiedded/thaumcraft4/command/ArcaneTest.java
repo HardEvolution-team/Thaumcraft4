@@ -93,11 +93,15 @@ final class ArcaneTest {
         BlockPos[] outer = {base.add(3, 0, 0), base.add(-3, 0, 0), base.add(0, 0, 3), base.add(0, 0, -3)};
         for (BlockPos q : outer) w.setBlockState(q, LegacyMetaBlock.state(sd, 1), 3);
         com.electrifiedded.thaumcraft4.api.crafting.InfusionRecipe r = ThaumcraftApi.addInfusionCraftingRecipe("", new ItemStack(net.minecraft.init.Items.DIAMOND),
-                0, new com.electrifiedded.thaumcraft4.api.aspects.AspectList(), new ItemStack(net.minecraft.init.Items.STICK),
+                0, new com.electrifiedded.thaumcraft4.api.aspects.AspectList().add(Aspect.AIR, 3), new ItemStack(net.minecraft.init.Items.STICK),
                 new ItemStack[]{new ItemStack(net.minecraft.init.Blocks.COBBLESTONE), new ItemStack(net.minecraft.init.Blocks.COBBLESTONE)});
         ((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(base)).setInventorySlotContents(0, new ItemStack(net.minecraft.init.Items.STICK));
         ((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(outer[0])).setInventorySlotContents(0, new ItemStack(net.minecraft.init.Blocks.COBBLESTONE));
         ((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(outer[1])).setInventorySlotContents(0, new ItemStack(net.minecraft.init.Blocks.COBBLESTONE));
+        BlockPos jp = base.add(5, 1, 0);
+        w.setBlockState(jp, LegacyMetaBlock.state(ConfigBlocks.blockJar, 0), 3);
+        com.electrifiedded.thaumcraft4.tiles.TileJarFillable jar = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(jp);
+        jar.addToContainer(Aspect.AIR, 10);
         if (!(w.getTileEntity(base.up(2)) instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix m)) return "no matrix tile";
         boolean valid = m.validLocation();
         m.active = true;
@@ -107,7 +111,7 @@ final class ArcaneTest {
         String res = String.valueOf(((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(base)).getStackInSlot(0));
         String o0 = String.valueOf(((com.electrifiedded.thaumcraft4.tiles.TilePedestal) w.getTileEntity(outer[0])).getStackInSlot(0));
         ThaumcraftApi.getCraftingRecipes().remove(r);
-        return "infusion at " + base + ": valid=" + valid + " symmetry=" + m.symmetry + " instability=" + m.instability + " cycles=" + cycles + " crafting=" + m.crafting + " centre=" + res + " outer0=" + o0;
+        return "infusion at " + base + ": valid=" + valid + " symmetry=" + m.symmetry + " instability=" + m.instability + " cycles=" + cycles + " crafting=" + m.crafting + " centre=" + res + " outer0=" + o0 + " jarAir=" + jar.amount;
     }
 
     static String run(EntityPlayer p, String[] a) throws CommandException {

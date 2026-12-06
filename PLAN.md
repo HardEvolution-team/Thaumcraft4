@@ -114,7 +114,7 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 8 — алхимия и трубы эссенции
 
-- [ ] 8.1 Warded Jars (normal/void), Labels, Brain-in-a-jar, Jar of Infinite Essentia(?) + рендер жидкости-эссенции.
+- [~] 8.1 (2026-12-06, 0.0.35; BlockJar metas 0 warded / 3 void (TileJarFillable[Void], IAspectSource+IEssentiaTransport, labels, ItemJarFilled, TESR liquid+label, baked glass); server test: infusion drains 3 essentia from a jar via EssentiaHandler OK; client render unseen; NOT done: meta 1 brain jar + meta 2 node jar (9.x), jar of infinite essentia n/a) Warded Jars (normal/void), Labels, Brain-in-a-jar, Jar of Infinite Essentia(?) + рендер жидкости-эссенции.
 - [ ] 8.2 Essentia Tubes (normal/valve/filtered/buffer/restricted/oneway), всасывание (suction) — `IEssentiaTransport`.
 - [ ] 8.3 Alchemical Furnace + Alembic, Centrifuge, Thaumatorium (+Mnemonic matrix), Crystallizer(?), Essentia Reservoir, Arcane Alembic.
 - [ ] 8.4 Деконструктор, Arcane Bellows, Infernal Furnace (мультиблок), Alchemical construct.

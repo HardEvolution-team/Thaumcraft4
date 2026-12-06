@@ -46,6 +46,7 @@ public class ConfigBlocks {
     public static Block blockTable;
     public static Block blockMetalDevice;
     public static Block blockStoneDevice;
+    public static Block blockJar;
 
     public static void init() {
         blockCustomOre = new BlockCustomOre().setTranslationKey("blockCustomOre");
@@ -151,6 +152,11 @@ public class ConfigBlocks {
         com.electrifiedded.thaumcraft4.items.wands.WandTriggers.infusionMatrix = t -> {
             if (t instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix m) m.active = true;
         };
+
+        blockJar = new BlockJar().setTranslationKey("blockJar");
+        LegacyGameRegistry.registerBlock(blockJar, BlockJarItem.class, "blockJar");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarFillable.class, new ResourceLocation(Reference.MOD_ID, "TileJarFillable"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarFillableVoid.class, new ResourceLocation(Reference.MOD_ID, "TileJarFillableVoid"));
 
         initFluids();
         initTaint();
