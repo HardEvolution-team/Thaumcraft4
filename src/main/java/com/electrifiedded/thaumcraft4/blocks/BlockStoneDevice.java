@@ -10,6 +10,7 @@ import com.electrifiedded.thaumcraft4.network.MsgBlockSparkle;
 import com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix;
 import com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar;
 import com.electrifiedded.thaumcraft4.tiles.TilePedestal;
+import com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -45,6 +46,8 @@ import java.util.Random;
  */
 public class BlockStoneDevice extends LegacyBlock {
     @SideOnly(Side.CLIENT) public IIcon[] iconPedestal;
+    @SideOnly(Side.CLIENT) public IIcon[] iconFurnace;
+    public static final int GUI_ALCHEMY_FURNACE = 9;
 
     public BlockStoneDevice() {
         super(Material.ROCK);
@@ -58,17 +61,48 @@ public class BlockStoneDevice extends LegacyBlock {
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister ir) {
         iconPedestal = new IIcon[]{ir.registerIcon("thaumcraft4:pedestal_side"), ir.registerIcon("thaumcraft4:pedestal_top")};
+        String[] f = {"al_furnace_side", "al_furnace_top", "al_furnace_front_off", "al_furnace_front_on", "al_furnace_top_filled"};
+        iconFurnace = new IIcon[5];
+        for (int i = 0; i < 5; i++) iconFurnace[i] = ir.registerIcon("thaumcraft4:" + f[i]);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public IIcon getIcon(int side, int meta) { return side <= 1 ? iconPedestal[1] : iconPedestal[0]; }
+    public IIcon getIcon(int side, int meta) {
+        if (meta == 0) return side == 1 ? iconFurnace[1] : side > 1 ? iconFurnace[2] : iconFurnace[0];
+        return side <= 1 ? iconPedestal[1] : iconPedestal[0];
+    }
+
+    // key = meta | burning << 4 | filled << 5 (the furnace swaps its front and top icon)
+    @Override protected boolean hasWorldRenderKey() { return true; }
+
+    @Override
+    public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos) {
+        if (!(state instanceof net.minecraftforge.common.property.IExtendedBlockState ext)) return state;
+        int md = meta(state), key = md;
+        if (md == 0 && world.getTileEntity(pos) instanceof TileAlchemyFurnace f) key |= (f.isBurning() ? 16 : 0) | (f.vis > 0 ? 32 : 0);
+        return ext.withProperty(com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.RENDER_KEY, key);
+    }
+
+    @Override public int getArchaicBaseKey(int key) { return key; }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getArchaicIcon(int side, int key) {
+        if ((key & 15) == 0) return side == 1 ? iconFurnace[(key & 32) != 0 ? 4 : 1] : side > 1 ? iconFurnace[(key & 16) != 0 ? 3 : 2] : iconFurnace[0];
+        return getIcon(side, key & 15);
+    }
 
     /** TC4 renderWorldBlock meta 1: base slab, post, cap */
     @Override
     @SideOnly(Side.CLIENT)
     public List<ArchaicRenderPart> getArchaicRenderParts(int key) {
         List<ArchaicRenderPart> parts = new ArrayList<>();
+        if ((key & 15) == 0) {
+            IIcon t = getArchaicIcon(1, key), fr = getArchaicIcon(2, key);
+            parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 1, 1), new IIcon[]{iconFurnace[0], t, fr, fr, fr, fr}));
+            return parts;
+        }
         IIcon[] f = {iconPedestal[1], iconPedestal[1], iconPedestal[0], iconPedestal[0], iconPedestal[0], iconPedestal[0]};
         parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 0.25, 1), f));
         parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0.25, 0.25, 0.25, 0.75, 0.75, 0.75), f));
@@ -78,6 +112,7 @@ public class BlockStoneDevice extends LegacyBlock {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
         list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 2));
     }
@@ -108,7 +143,9 @@ public class BlockStoneDevice extends LegacyBlock {
 
     @Override
     public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
-        return meta(state) == 2 ? 10 : super.getLightValue(state, world, pos);
+        int m = meta(state);
+        if (m == 0) return world.getTileEntity(pos) instanceof TileAlchemyFurnace f && f.isBurning() ? 12 : 0;
+        return m == 2 ? 10 : super.getLightValue(state, world, pos);
     }
 
     /** the pillar halves drop the arcane stone blocks they were made of (cosmetic solid 7 / 6) */
@@ -120,11 +157,12 @@ public class BlockStoneDevice extends LegacyBlock {
         return (meta == 3 || meta == 4) && ConfigBlocks.blockCosmeticSolid != null ? Item.getItemFromBlock(ConfigBlocks.blockCosmeticSolid) : super.getItemDropped(meta, rand, fortune);
     }
 
-    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m >= 1 && m <= 3; }
+    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3; }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
         return switch (meta(state)) {
+            case 0 -> new TileAlchemyFurnace();
             case 1 -> new TilePedestal();
             case 2 -> new TileInfusionMatrix();
             case 3 -> new TileInfusionPillar();
@@ -144,6 +182,7 @@ public class BlockStoneDevice extends LegacyBlock {
         BlockPos pos = new BlockPos(x, y, z);
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof TilePedestal p) p.dropContents();
+        if (te instanceof TileAlchemyFurnace f) net.minecraft.inventory.InventoryHelper.dropInventoryItems(world, pos, f);
         if (te instanceof TileInfusionMatrix m && m.crafting) world.createExplosion(null, x + 0.5, y + 0.5, z + 0.5, 2.0F, true);
     }
 
@@ -168,6 +207,10 @@ public class BlockStoneDevice extends LegacyBlock {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx, float hy, float hz) {
         if (world.isRemote) return true;
         BlockPos pos = new BlockPos(x, y, z);
+        if (meta(world, pos) == 0 && world.getTileEntity(pos) instanceof TileAlchemyFurnace && !player.isSneaking()) {
+            player.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, GUI_ALCHEMY_FURNACE, world, x, y, z);
+            return true;
+        }
         if (meta(world, pos) == 1 && world.getTileEntity(pos) instanceof TilePedestal ped) {
             if (!ped.getStackInSlot(0).isEmpty()) {
                 ItemStack back = ped.getStackInSlot(0);

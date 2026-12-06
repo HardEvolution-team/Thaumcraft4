@@ -21,6 +21,7 @@ public class TC4GuiHandler implements IGuiHandler {
     static {
         SERVER.put(BlockTable.GUI_RESEARCH_TABLE, (p, w, te) -> te instanceof TileResearchTable t ? new ContainerResearchTable(p.inventory, t) : null);
         SERVER.put(BlockTable.GUI_ARCANE_WORKBENCH, (p, w, te) -> te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench t ? new com.electrifiedded.thaumcraft4.container.ContainerArcaneWorkbench(p.inventory, t) : null);
+        SERVER.put(com.electrifiedded.thaumcraft4.blocks.BlockStoneDevice.GUI_ALCHEMY_FURNACE, (p, w, te) -> te instanceof com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace t ? new com.electrifiedded.thaumcraft4.container.ContainerAlchemyFurnace(p.inventory, t) : null);
     }
 
     @Override

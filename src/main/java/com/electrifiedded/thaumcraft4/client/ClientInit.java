@@ -72,6 +72,8 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileJarFillableVoid.class, new com.electrifiedded.thaumcraft4.client.tile.TileJarRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockJar), new com.electrifiedded.thaumcraft4.client.tile.ItemJarFilledRenderer());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockStoneDevice.GUI_ALCHEMY_FURNACE, (p, w, te) ->
+                te instanceof com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace t ? new com.electrifiedded.thaumcraft4.client.gui.GuiAlchemyFurnace(p.inventory, t) : null);
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileAlembic.class, new com.electrifiedded.thaumcraft4.client.tile.TileAlembicRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(

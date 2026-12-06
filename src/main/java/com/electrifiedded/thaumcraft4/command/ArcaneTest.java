@@ -140,6 +140,28 @@ final class ArcaneTest {
                 + " valveFlow=" + ((com.electrifiedded.thaumcraft4.tiles.TileTubeValve) w.getTileEntity(base.add(2, 1, 0))).allowFlow;
     }
 
+
+    /** 8.3: furnace (cobblestone + coal) with an alembic above; `furnace check` reports furnace vis, alembic content */
+    static String furnace(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, -16);
+        boolean check = a.length > 3 && a[3].equals("check");
+        if (!check) {
+            for (int y = -1; y <= 4; y++) for (int x = -1; x <= 1; x++) w.setBlockToAir(base.add(x, y, 0));
+            w.setBlockState(base.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 0), 3);
+            w.setBlockState(base.up(), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 1), 3);
+            com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace f = (com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace) w.getTileEntity(base);
+            f.setInventorySlotContents(0, new ItemStack(net.minecraft.init.Items.IRON_INGOT, 8));
+            f.setInventorySlotContents(1, new ItemStack(net.minecraft.init.Items.COAL, 8));
+            return "furnace built at " + base;
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace f = (com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace) w.getTileEntity(base);
+        com.electrifiedded.thaumcraft4.tiles.TileAlembic al = (com.electrifiedded.thaumcraft4.tiles.TileAlembic) w.getTileEntity(base.up());
+        return "furnace: burn=" + f.furnaceBurnTime + " cook=" + f.furnaceCookTime + "/" + f.smeltTime + " vis=" + f.vis + " iron=" + f.getStackInSlot(0).getCount()
+                + " alembic=" + al.aspect + "x" + al.amount;
+    }
+
     static String run(EntityPlayer p, String[] a) throws CommandException {
         if (a.length < 3) throw new CommandException("arcane list | craft <result item registry name>");
         if (a[2].equals("list")) {
@@ -155,6 +177,7 @@ final class ArcaneTest {
         if (a[2].equals("visnet")) return visnet(p, a);
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
+        if (a[2].equals("furnace")) return furnace(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())

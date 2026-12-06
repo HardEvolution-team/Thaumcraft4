@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.38
+- 8.3b Alchemical furnace (stone device 0): burns items to essentia, feeds alembics above, GUI + container
+
 ## 0.0.37
 - 8.3a Alembic (metal device 1): essentia storage, label filter, jar bottling, wand facing, TESR (alembic.obj + bore nozzles)
 
