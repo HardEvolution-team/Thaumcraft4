@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.57
+- Stage 13.5 bosses: EntityThaumcraftBoss base (aggro table, multiplayer buffs, damage cap/enrage, boss bar), Eldritch Warden (shield + field frenzy), Eldritch Golem (headless phase), Crimson Praetor + Cultist Portal, Taintacle Giant; renders; Outer Lands boss rooms now spawn them
+
 ## 0.0.56
 - 13.4: Outer Lands dimension (WorldProviderOuter, empty ChunkProviderOuter, id -42), labyrinth (MazeGenerator/MazeThread/MazeHandler saved to labyrinth.dat), rooms (portal, boss, key, nest, library, passages) generated via the world generator, boss room builders, TeleporterThaumcraft, /tc4gen maze|outer
 

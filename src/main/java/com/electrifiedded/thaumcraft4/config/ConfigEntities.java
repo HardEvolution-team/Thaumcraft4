@@ -79,6 +79,17 @@ public final class ConfigEntities {
         reg(EntityDart.class, "Dart", 64, 20, true);
         reg(com.electrifiedded.thaumcraft4.entities.EntityAspectOrb.class, "AspectOrb", 64, 20, true);
         reg(com.electrifiedded.thaumcraft4.entities.EntityPermanentItem.class, "PermanentItem", 64, 20, true);
+        reg(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchWarden.class, "EldritchWarden", 64, 3, true);
+        reg(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchGolem.class, "EldritchGolem", 64, 3, true);
+        reg(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader.class, "CultistLeader", 64, 3, true);
+        reg(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal.class, "CultistPortal", 64, 3, false);
+        reg(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityTaintacleGiant.class, "TaintacleGiant", 64, 3, true);
+        EntityCultist.leaderClass = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader.class;
+        com.electrifiedded.thaumcraft4.entities.mods.ChampionEvents.bossClass = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityThaumcraftBoss.class;
+        com.electrifiedded.thaumcraft4.world.dim.BossRooms.bosses.golem = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchGolem::new;
+        com.electrifiedded.thaumcraft4.world.dim.BossRooms.bosses.warden = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchWarden::new;
+        com.electrifiedded.thaumcraft4.world.dim.BossRooms.bosses.cultistPortal = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal::new;
+        com.electrifiedded.thaumcraft4.world.dim.BossRooms.bosses.giant = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityTaintacleGiant::new;
         EntityInhabitedZombie.cultistClass = EntityCultist.class;
         hooks();
     }

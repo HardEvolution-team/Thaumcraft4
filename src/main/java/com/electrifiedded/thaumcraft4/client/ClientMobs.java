@@ -36,6 +36,11 @@ public final class ClientMobs {
         RenderingRegistry.registerEntityRenderingHandler(EntityCultistKnight.class, RenderEldritchMobs.Cultist::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityCultistCleric.class, RenderEldritchMobs.Cultist::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEldritchGuardian.class, RenderEldritchMobs.Guardian::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchWarden.class, RenderEldritchMobs.Warden::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchGolem.class, RenderEldritchMobs.Golem::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal.class, RenderEldritchMobs.Portal::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader.class, RenderEldritchMobs.Leader::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityTaintacleGiant.class, rm -> new RenderTaintMobs.Taintacle(rm, 1.0F, 14));
         RenderingRegistry.registerEntityRenderingHandler(EntityMindSpider.class, RenderEldritchMobs.MindSpider::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityWatcher.class, RenderEldritchMobs.Watcher::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEldritchOrb.class, RenderEldritchOrb::new);

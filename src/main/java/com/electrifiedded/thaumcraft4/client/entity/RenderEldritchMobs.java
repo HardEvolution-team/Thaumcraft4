@@ -87,6 +87,73 @@ public final class RenderEldritchMobs {
         }
     }
 
+    public static class Leader extends RenderBiped<com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader> {
+        private static final ResourceLocation SKIN = tex("cultist");
+        public Leader(RenderManager rm) { super(rm, new ModelBiped(), 0.5F); }
+        @Override protected ResourceLocation getEntityTexture(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader e) { return SKIN; }
+    }
+
+    /** TC4 RenderEldritchGolem: model scaled 2.15 */
+    public static class Golem extends RenderLiving<com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchGolem> {
+        private static final ResourceLocation SKIN = tex("eldritch_golem");
+        public Golem(RenderManager rm) { super(rm, new com.electrifiedded.thaumcraft4.client.model.entity.ModelEldritchGolem(), 0.5F); }
+        @Override protected ResourceLocation getEntityTexture(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchGolem e) { return SKIN; }
+        @Override protected void preRenderCallback(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchGolem e, float pt) { GlStateManager.scale(2.15F, 2.15F, 2.15F); }
+    }
+
+    /** TC4 renders the Warden with the guardian model, 1.5x and its own skin */
+    public static class Warden extends RenderLiving<com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchWarden> {
+        private static final ResourceLocation SKIN = tex("eldritch_warden");
+        public Warden(RenderManager rm) { super(rm, new ModelEldritchGuardian(), 0.6F); }
+        @Override protected ResourceLocation getEntityTexture(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchWarden e) { return SKIN; }
+        @Override protected void preRenderCallback(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchWarden e, float pt) { GlStateManager.scale(1.5F, 1.5F, 1.5F); }
+    }
+
+    /** TC4 RenderCultistPortal: camera-facing animated 16-frame quad */
+    public static class Portal extends net.minecraft.client.renderer.entity.Render<com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal> {
+        private static final ResourceLocation TEX = new ResourceLocation("thaumcraft4", "textures/misc/cultist_portal.png");
+        public Portal(RenderManager rm) { super(rm); }
+        @Override protected ResourceLocation getEntityTexture(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal e) { return TEX; }
+        @Override
+        public void doRender(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal p, double x, double y, double z, float yaw, float pt) {
+            float scaley = 1.5F;
+            int e = (int) Math.min(50.0F, p.ticksExisted + pt);
+            if (p.hurtTime > 0) { double d = Math.sin(p.hurtTime * 72 * Math.PI / 180.0); scaley -= d / 4.0; e += 6.0 * d; }
+            if (p.pulse > 0) { double d = Math.sin(p.pulse * 36 * Math.PI / 180.0); scaley += d / 4.0; e += 12.0 * d; }
+            float scale = e / 50.0F * 1.3F;
+            float m = (1.0F - p.getHealth() / p.getMaxHealth()) / 3.0F;
+            float bob = net.minecraft.util.math.MathHelper.sin(p.ticksExisted / (5.0F - 12.0F * m)) * m + m;
+            float bob2 = net.minecraft.util.math.MathHelper.sin(p.ticksExisted / (6.0F - 15.0F * m)) * m + m;
+            float alpha = 1.0F - bob;
+            scaley -= bob / 4.0F;
+            scale -= bob2 / 3.0F;
+            bindEntityTexture(p);
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(x, y + p.height / 2.0F, z);
+            GlStateManager.rotate(-renderManager.playerViewY, 0, 1, 0);
+            GlStateManager.rotate(renderManager.playerViewX, 1, 0, 0);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFunc(770, 771);
+            GlStateManager.disableLighting();
+            GlStateManager.disableCull();
+            GlStateManager.color(1, 1, 1, alpha);
+            net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
+            int frame = 15 - (int) (System.nanoTime() / 50000000L % 16);
+            float v0 = frame / 16.0F, v1 = v0 + 0.0625F;
+            net.minecraft.client.renderer.BufferBuilder bb = net.minecraft.client.renderer.Tessellator.getInstance().getBuffer();
+            bb.begin(7, net.minecraft.client.renderer.vertex.DefaultVertexFormats.POSITION_TEX);
+            bb.pos(-scale, -scaley, 0).tex(v1, 0).endVertex();
+            bb.pos(-scale, scaley, 0).tex(v1, 1).endVertex();
+            bb.pos(scale, scaley, 0).tex(v0, 1).endVertex();
+            bb.pos(scale, -scaley, 0).tex(v0, 0).endVertex();
+            net.minecraft.client.renderer.Tessellator.getInstance().draw();
+            GlStateManager.enableCull();
+            GlStateManager.enableLighting();
+            GlStateManager.disableBlend();
+            GlStateManager.popMatrix();
+        }
+    }
+
     /** TC4 RenderMindSpider: faint, only the viewer (or everyone if no viewer) sees it. */
     public static class MindSpider extends RenderLiving<EntityMindSpider> {
         private static final ResourceLocation SKIN = tex("taint_spider");

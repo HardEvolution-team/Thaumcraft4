@@ -115,3 +115,4 @@ item.ItemEldritchObject.text.3=Click to study it.
 item.ItemEldritchObject.text.4=It seems to be part of something larger.
 item.ItemEldritchObject.text.5=The very fabric of magic seems 
 item.ItemEldritchObject.text.6=to buckle each time it pulses.
+tc.boss.enrage=is enraged!
