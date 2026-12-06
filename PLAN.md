@@ -150,7 +150,7 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 - [x] 12.1 (2026-12-06, 0.0.48; server: summon/live/kill OK, client untested; old AI in updateAITasks + LegacyMove; Pech GUI via TC4GuiHandler.ENTITY_*; FX vanilla particles → 14.3) Wisp (аспектный), Firebat, Pech (торговля, 3 типа, AI), Thaumic Slime, Brainy Zombie + Giant, Inhabited zombie.
 - [x] 12.2 (2026-12-06, 0.0.48; server summon/kill OK, client untested; renders RenderTaintMobs (vanilla models + TC4 textures, ModelTaintacle/Spore/Sheep copied); spore spawner hooks wired) Taint-мобы: Taint Chicken/Cow/Pig/Sheep/Creeper/Villager/Spider, Taintacle (+small), Taint Spore/Swarmer, Taint Swarm.
 - [x] 12.3 (2026-12-06, 0.0.49; server summon/kill OK, client untested; guardian/watcher models converted; cultist portal event -> 13.1/13.5 (leader/portal are bosses); warp fog packet MiscEvent 2 -> 13.2) Eldritch: Eldritch Crab, Eldritch Guardian, Mind Spider, Watcher, Cultists (cleric/knight) + культистский портал-событие.
-- [ ] 12.4 Champion mods (16 `monster/mods`): усиленные мобы с аурами/иконками.
+- [x] 12.4 (2026-12-06, 0.0.50; ChampionModifier/ChampionEvents; attribute tc4.mobmod; server OK (hunger/spawn spider/hp verified), FX = vanilla motes, shield FX packet -> 14.3; hooks bossClass/dangerousLocation for 13) Champion mods (16 `monster/mods`): усиленные мобы с аурами/иконками.
 - [ ] 12.5 Снаряды (12): Pech blast, Frost shard, Shock orb, Explosive orb, Golem orb, Bottle taint, Alumentum, Eldritch orb, Emitter…
 - [ ] 12.6 Модели/рендеры всех мобов (15 моделей + obj) — `ModelAnim`/`LegacyTechneTESR`.
 

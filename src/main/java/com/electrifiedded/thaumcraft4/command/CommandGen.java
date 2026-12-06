@@ -103,6 +103,36 @@ public class CommandGen extends CommandBase {
             });
             return;
         }
+        if (args.length >= 5 && args[0].equals("champion")) {
+            int id = (int) parseLong(args[1]);
+            BlockPos cp = parseBlockPos(sender, args, 2, false);
+            World cw = sender.getEntityWorld();
+            server.addScheduledTask(() -> {
+                java.util.List<net.minecraft.entity.monster.EntityMob> l = cw.getEntitiesWithinAABB(net.minecraft.entity.monster.EntityMob.class, new net.minecraft.util.math.AxisAlignedBB(cp).grow(4));
+                if (l.isEmpty()) { reply(sender, "[tc4gen] champion: no mob near"); return; }
+                l.removeIf(x -> com.electrifiedded.thaumcraft4.entities.mods.ChampionEvents.isChampion(x) && !x.getCustomNameTag().isEmpty() && x.ticksExisted > 0 && x.getEntityData().getBoolean("tc4done"));
+                net.minecraft.entity.monster.EntityMob m = l.get(0);
+                m.getEntityData().setBoolean("tc4done", true);
+                com.electrifiedded.thaumcraft4.entities.mods.ChampionEvents.makeChampion(m, true);
+                if (id >= 0) {
+                    net.minecraft.entity.ai.attributes.IAttributeInstance a = m.getEntityAttribute(com.electrifiedded.thaumcraft4.entities.mods.ChampionEvents.CHAMPION_MOD);
+                    for (com.electrifiedded.thaumcraft4.entities.mods.ChampionModifier cm : com.electrifiedded.thaumcraft4.entities.mods.ChampionModifier.mods) a.removeModifier(cm.attributeMod);
+                    a.applyModifier(com.electrifiedded.thaumcraft4.entities.mods.ChampionModifier.mods[id].attributeMod);
+                    m.setCustomNameTag(com.electrifiedded.thaumcraft4.entities.mods.ChampionModifier.mods[id].getModNameLocalized() + " " + m.getName());
+                }
+                // attack test: effect on a victim (a second mob / the sender)
+                int t = com.electrifiedded.thaumcraft4.entities.mods.ChampionEvents.getMod(m);
+                net.minecraft.entity.EntityLivingBase victim = l.size() > 1 ? l.get(1) : null; if (victim != null) victim.setHealth(victim.getMaxHealth());
+                String res = "";
+                if (victim != null) {
+                    float before = victim.getHealth();
+                    float out = 0; for (int q = 0; q < 30; q++) out = com.electrifiedded.thaumcraft4.entities.mods.ChampionModifier.mods[t].effect.perform(m, victim, net.minecraft.util.DamageSource.causeMobDamage(m), 4.0F);
+                    res = " effect(4.0)=" + out + " victim hp " + before + "->" + victim.getHealth() + " fire=" + victim.isBurning() + " effects=" + victim.getActivePotionEffects();
+                }
+                reply(sender, "[tc4gen] champion " + t + " name=" + m.getCustomNameTag() + " maxhp=" + m.getMaxHealth() + res);
+            });
+            return;
+        }
         if (args.length < 4) throw new CommandException(getUsage(sender));
         BlockPos p = parseBlockPos(sender, args, 1, false);
         Random r = args.length > 4 ? new Random(parseLong(args[4])) : new Random();

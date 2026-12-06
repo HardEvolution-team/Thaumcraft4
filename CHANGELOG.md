@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.50
+- 12.4: champion mobs (13 modifiers, roll on spawn, effects, loot bag, whitelist, /tc4gen champion)
+
 ## 0.0.49
 - 12.3: Eldritch Guardian, Watcher, Mind Spider, Crimson Knight/Cleric, Eldritch + Golem orbs, renders
 
