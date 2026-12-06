@@ -75,12 +75,12 @@ public class BlockTube extends LegacyBlock {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        for (int m : new int[]{0, 1, 2, 3, 4, 5, 6}) list.add(new ItemStack(item, 1, m));
+        for (int m : new int[]{0, 1, 2, 3, 4, 5, 6, 7}) list.add(new ItemStack(item, 1, m));
     }
 
     @Override
     public net.minecraft.util.EnumBlockRenderType getRenderType(IBlockState state) {
-        return meta(state) == 2 ? net.minecraft.util.EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+        return meta(state) == 2 || meta(state) == 7 ? net.minecraft.util.EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
     }
 
     @Override public boolean isOpaqueCube() { return false; }
@@ -108,6 +108,7 @@ public class BlockTube extends LegacyBlock {
 
     private AxisAlignedBB boundsFor(IBlockAccess world, BlockPos pos, int md) {
         if (md == 2) return new AxisAlignedBB(0.25, 0, 0.25, 0.75, 1, 0.75);
+        if (md == 7) return FULL_BLOCK_AABB;
         if (md == 4) return new AxisAlignedBB(0.25, 0.25, 0.25, 0.75, 0.75, 0.75);
         double minx = W6, maxx = W10, miny = W6, maxy = W10, minz = W6, maxz = W10;
         for (EnumFacing f : EnumFacing.VALUES) {
@@ -129,12 +130,12 @@ public class BlockTube extends LegacyBlock {
 
     @Override
     public void addCollisionBoxToList(IBlockState state, World world, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> list, Entity entity, boolean isActualState) {
-        addCollisionBoxToList(pos, entityBox, list, meta(state) == 2 ? FULL_BLOCK_AABB : boundsFor(world, pos, meta(state)));
+        addCollisionBoxToList(pos, entityBox, list, meta(state) == 2 || meta(state) == 7 ? FULL_BLOCK_AABB : boundsFor(world, pos, meta(state)));
     }
 
     // ---- tiles ------------------------------------------------------------------------------------------------
 
-    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m != 7; }
+    @Override public boolean hasTileEntity(IBlockState state) { return true; }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
@@ -143,6 +144,7 @@ public class BlockTube extends LegacyBlock {
             case 1 -> new TileTubeValve();
             case 2 -> new com.electrifiedded.thaumcraft4.tiles.TileCentrifuge();
             case 3 -> new TileTubeFilter();
+            case 7 -> new com.electrifiedded.thaumcraft4.tiles.TileEssentiaCrystalizer();
             case 4 -> new TileTubeBuffer();
             case 5 -> new TileTubeRestrict();
             case 6 -> new TileTubeOneway();

@@ -16,6 +16,8 @@ public class BlockTubeItem extends ItemBlockMeta {
     @Override
     public boolean placeBlockAt(ItemStack stack, EntityPlayer player, World world, BlockPos pos, EnumFacing side, float hx, float hy, float hz, IBlockState newState) {
         boolean ret = super.placeBlockAt(stack, player, world, pos, side, hx, hy, hz, newState);
+        if (ret && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileEssentiaCrystalizer c) { c.facing = side; c.markDirty(); }
+        if (ret && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileCentrifuge c) { c.facing = side; c.markDirty(); }
         if (ret && world.getTileEntity(pos) instanceof TileTube t) {
             t.facing = side;
             t.markDirty();

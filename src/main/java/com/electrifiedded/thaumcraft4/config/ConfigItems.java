@@ -24,6 +24,7 @@ import net.minecraftforge.oredict.OreDictionary;
 public class ConfigItems {
     public static Item itemResource;
     public static Item itemShard;
+    public static Item itemCrystalEssence;
     public static Item itemNugget;
     public static Item itemNuggetChicken;
     public static Item itemNuggetBeef;
@@ -48,6 +49,7 @@ public class ConfigItems {
 
     public static void init() {
         itemResource = reg(new ItemResource().setTranslationKey("ItemResource"), "ItemResource");
+        itemCrystalEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemCrystalEssence().setTranslationKey("ItemCrystalEssence"), "ItemCrystalEssence");
         itemShard = reg(new ItemShard().setTranslationKey("ItemShard"), "ItemShard");
         itemNugget = reg(new ItemNugget().setTranslationKey("ItemNugget"), "ItemNugget");
         itemNuggetChicken = reg(new ItemNuggetEdible("nuggetchicken").setTranslationKey("ItemNuggetChicken"), "ItemNuggetChicken");

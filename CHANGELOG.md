@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.42
+- 8.3f Essentia crystalliser (tube meta 7) + ItemCrystalEssence
+
 ## 0.0.41
 - 8.3e Thaumatorium (+top, metal device 9/10/11): recipe-picking GUI (id 3), tube-fed crucible recipes, output into inventories; brain-in-a-box upgrades hook
 

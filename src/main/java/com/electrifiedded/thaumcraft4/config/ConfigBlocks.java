@@ -169,7 +169,7 @@ public class ConfigBlocks {
         for (Class<? extends net.minecraft.tileentity.TileEntity> c : java.util.List.of(com.electrifiedded.thaumcraft4.tiles.TileTube.class,
                 com.electrifiedded.thaumcraft4.tiles.TileTubeValve.class, com.electrifiedded.thaumcraft4.tiles.TileTubeFilter.class,
                 com.electrifiedded.thaumcraft4.tiles.TileTubeBuffer.class, com.electrifiedded.thaumcraft4.tiles.TileTubeRestrict.class,
-                com.electrifiedded.thaumcraft4.tiles.TileTubeOneway.class, com.electrifiedded.thaumcraft4.tiles.TileAlembic.class, com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace.class, com.electrifiedded.thaumcraft4.tiles.TileCentrifuge.class, com.electrifiedded.thaumcraft4.tiles.TileThaumatorium.class, com.electrifiedded.thaumcraft4.tiles.TileThaumatoriumTop.class))
+                com.electrifiedded.thaumcraft4.tiles.TileTubeOneway.class, com.electrifiedded.thaumcraft4.tiles.TileAlembic.class, com.electrifiedded.thaumcraft4.tiles.TileAlchemyFurnace.class, com.electrifiedded.thaumcraft4.tiles.TileCentrifuge.class, com.electrifiedded.thaumcraft4.tiles.TileEssentiaCrystalizer.class, com.electrifiedded.thaumcraft4.tiles.TileThaumatorium.class, com.electrifiedded.thaumcraft4.tiles.TileThaumatoriumTop.class))
             GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
 
         initFluids();
