@@ -26,7 +26,7 @@ public class BlockStoneDeviceItemRenderer implements IItemRenderer {
             GlStateManager.rotate(90.0F, 0, 1, 0);
             GlStateManager.translate(-0.5F, -0.5F, -0.5F);
             Minecraft.getMinecraft().getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
-            Minecraft.getMinecraft().getBlockRendererDispatcher().renderBlockBrightness(LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, md), 1.0F);
+            BlockMetalDeviceItemRenderer.renderBakedBlock(LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, md));
         }
         GlStateManager.enableRescaleNormal();
         GlStateManager.popMatrix();

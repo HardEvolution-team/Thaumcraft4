@@ -40,7 +40,7 @@ public class ItemJarFilledRenderer implements IItemRenderer {
         GlStateManager.blendFunc(770, 771);
         GlStateManager.color(1, 1, 1, 1);
         Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-        Minecraft.getMinecraft().getBlockRendererDispatcher().renderBlockBrightness(LegacyMetaBlock.state(ConfigBlocks.blockJar, item.getMetadata()), 1.0F);
+        BlockMetalDeviceItemRenderer.renderBakedBlock(LegacyMetaBlock.state(ConfigBlocks.blockJar, item.getMetadata()));
         GlStateManager.disableBlend();
         GlStateManager.enableRescaleNormal();
         GlStateManager.popMatrix();

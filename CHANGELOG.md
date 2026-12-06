@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.44
+- Fix: wand on the arcane workbench was ~2.4x too large (1.7 in-frame EntityItem path: bob 0.1, scale 0.5, IItemRenderer ENTITY)
+
+## 0.0.43
+- Fix: crucible / alchemical furnace / jar item models were shifted out of the slot/hand (1.12 renderBlockBrightness adds its own 90 deg rotation)
+
 ## 0.0.42
 - 8.3f Essentia crystalliser (tube meta 7) + ItemCrystalEssence
 

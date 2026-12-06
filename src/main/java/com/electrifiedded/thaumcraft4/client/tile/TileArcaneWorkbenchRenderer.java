@@ -59,10 +59,19 @@ public class TileArcaneWorkbenchRenderer extends TileEntitySpecialRenderer<TileA
             GlStateManager.translate((float) x + 0.65F, (float) y + 1.0625F, (float) z + 0.25F);
             GlStateManager.rotate(90.0F, 1, 0, 0);
             GlStateManager.rotate(20.0F, 0, 0, 1);
-            GlStateManager.scale(1.2F, 1.2F, 1.2F);
             ItemStack is = wand.copy();
             is.setCount(1);
-            Minecraft.getMinecraft().getRenderItem().renderItem(is, ItemCameraTransforms.TransformType.FIXED);
+            // 1.7: EntityItem in frame -> RenderItem bob 0.1, Forge renderEntityItem (non-3D) scale 0.5, IItemRenderer ENTITY
+            com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer r =
+                    com.electrifiedded.archaiclib.v1710.client.renderer.ArchaicTEISR.rendererFor(is, com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer.ItemRenderType.ENTITY);
+            if (r != null) {
+                GlStateManager.translate(0.0F, 0.1F, 0.0F);
+                GlStateManager.scale(0.5F, 0.5F, 0.5F);
+                Minecraft.getMinecraft().getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
+                r.renderItem(com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer.ItemRenderType.ENTITY, is, null, null);
+            } else {
+                Minecraft.getMinecraft().getRenderItem().renderItem(is, ItemCameraTransforms.TransformType.FIXED);
+            }
             GlStateManager.popMatrix();
         }
     }
