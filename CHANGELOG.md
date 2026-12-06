@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.49
+- 12.3: Eldritch Guardian, Watcher, Mind Spider, Crimson Knight/Cleric, Eldritch + Golem orbs, renders
+
 ## 0.0.48
 - 12.1: Wisp (aspect zaps, wisp essence), Firebat, Pech (3 types, trade GUI, ranged/magic), Thaumic Slime, Angry/Furious Zombie (zombie brain), Shambling Husk + Eldritch Crab
 - 12.2: tainted chicken/cow/pig/sheep/creeper/villager, tainted crawler, taintacle + tendril, taint spore + swarmer, taint swarm; spore hooks of 4.6 wired

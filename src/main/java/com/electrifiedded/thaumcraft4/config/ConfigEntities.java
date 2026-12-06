@@ -60,6 +60,15 @@ public final class ConfigEntities {
         reg(EntityTaintPig.class, "TaintedPig", 64, 3, true, 16761087, 15702511);
         reg(EntityTaintSheep.class, "TaintedSheep", 64, 3, true, 16761087, 8421504);
         reg(EntityTaintVillager.class, "TaintedVillager", 64, 3, true, 16761087, 65535);
+        // ---- stage 12.3 ----
+        reg(EntityGolemOrb.class, "GolemOrb", 64, 5, true);
+        reg(EntityEldritchOrb.class, "EldritchOrb", 64, 5, true);
+        reg(EntityMindSpider.class, "MindSpider", 64, 3, true, 11184810, 4210752);
+        reg(EntityEldritchGuardian.class, "EldritchGuardian", 64, 3, true, 2236962, 4210752);
+        reg(EntityWatcher.class, "Watcher", 64, 3, true, 2236962, 5570560);
+        reg(EntityCultistKnight.class, "CultistKnight", 64, 3, true, 16732245, 128);
+        reg(EntityCultistCleric.class, "CultistCleric", 64, 3, true, 16732245, 8388608);
+        EntityInhabitedZombie.cultistClass = EntityCultist.class;
         hooks();
     }
 

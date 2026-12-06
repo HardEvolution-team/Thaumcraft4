@@ -33,6 +33,13 @@ public final class ClientMobs {
         RenderingRegistry.registerEntityRenderingHandler(EntityTaintSpore.class, RenderTaintMobs.Spore::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityTaintSporeSwarmer.class, RenderTaintMobs.Swarmer::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityTaintSwarm.class, RenderNothing::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityCultistKnight.class, RenderEldritchMobs.Cultist::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityCultistCleric.class, RenderEldritchMobs.Cultist::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEldritchGuardian.class, RenderEldritchMobs.Guardian::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityMindSpider.class, RenderEldritchMobs.MindSpider::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityWatcher.class, RenderEldritchMobs.Watcher::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityEldritchOrb.class, RenderEldritchOrb::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityGolemOrb.class, RenderNothing::new);
         TC4GuiHandler.ENTITY_CLIENT.put(EntityPech.GUI_PECH, (p, w, e) -> e instanceof EntityPech pech ? new GuiPech(p.inventory, w, pech) : null);
     }
 }
