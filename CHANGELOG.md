@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.34
+- 7.5 JEI categories: Arcane Crafting, Crucible, Infusion Altar (ArchaicJei grid categories)
+
 ## 0.0.33
 - 7.3 Infusion Altar: stone device (pedestal, infusion matrix, altar pillars), EssentiaHandler, instability events, FX
 

@@ -68,6 +68,7 @@ public class Thaumcraft4 {
         com.electrifiedded.thaumcraft4.config.ConfigRecipes.init();
         com.electrifiedded.thaumcraft4.config.ConfigResearch.init();
         com.electrifiedded.thaumcraft4.items.wands.WandTriggers.register();
+        com.electrifiedded.thaumcraft4.compat.TC4Jei.register();
         com.electrifiedded.thaumcraft4.research.ResearchClues.install();
         com.electrifiedded.thaumcraft4.world.TC4Loot.init();
         LOG.info("Registered aspects of {} objects and {} entity tags in {} ms",
