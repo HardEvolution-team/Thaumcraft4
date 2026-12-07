@@ -42,8 +42,6 @@ import java.util.List;
  */
 public class TileNode extends TileThaumcraft implements INode, com.electrifiedded.thaumcraft4.api.wands.IWandable {
     // ---- hooks for later stages ----
-    /** Lock from the block below: 0 none, 1 node stabilizer, 2 advanced stabilizer (blockStoneDevice 9/10, unpowered). */
-    public static LockCheck lockCheck = (w, below) -> (byte) 0;
     /** Unstable node spits an aspect orb (EntityAspectOrb). */
     public static OrbSpawner orbSpawner = (w, x, y, z, a) -> { };
     /** Hard-mode dark node: spawns a giant brainy zombie near players (null until 12.1). */
@@ -55,7 +53,6 @@ public class TileNode extends TileThaumcraft implements INode, com.electrifiedde
     /** Client: hungry node sucks particles off a block. */
     public static HungryFx hungryFx = (w, pos, node, state) -> { };
 
-    public interface LockCheck { byte lock(World world, BlockPos below); }
     public interface OrbSpawner { void spawn(World world, double x, double y, double z, Aspect aspect); }
     public interface FibreSpreader { boolean spread(World world, int x, int y, int z); }
     public interface ZapFx { void zap(World world, float fx, float fy, float fz, float tx, float ty, float tz); }
@@ -644,7 +641,11 @@ public class TileNode extends TileThaumcraft implements INode, com.electrifiedde
         if ((count <= 1 || count % 50 == 0) && yCoord > 0 && isAiry(pos)) {
             byte old = nodeLock;
             BlockPos below = pos.down();
-            nodeLock = world.getRedstonePowerFromNeighbors(below) > 0 ? 0 : lockCheck.lock(world, below);
+            nodeLock = 0;
+            if (world.getBlockState(below).getBlock() == com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockStoneDevice && !world.isBlockPowered(below)) {
+                int md = com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.meta(world, below);
+                nodeLock = (byte) (md == 9 ? 1 : md == 10 ? 2 : 0);
+            }
             if (old != nodeLock) regeneration = -1;
         }
     }
@@ -687,5 +688,11 @@ public class TileNode extends TileThaumcraft implements INode, com.electrifiedde
     @Override
     public void onWandStoppedUsing(net.minecraft.item.ItemStack wand, World w, EntityPlayer player, int count) {
         stopDrain();
+    }
+
+    /** 1.7 Forge refreshed modded tiles on any meta change: node <-> energized node (BlockAiry 0 / 5) must swap tiles. */
+    @Override
+    public boolean shouldRefresh(net.minecraft.world.World world, net.minecraft.util.math.BlockPos pos, net.minecraft.block.state.IBlockState oldState, net.minecraft.block.state.IBlockState newState) {
+        return oldState != newState;
     }
 }

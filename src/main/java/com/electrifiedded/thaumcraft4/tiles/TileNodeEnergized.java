@@ -101,4 +101,10 @@ public class TileNodeEnergized extends TileVisNode implements IAspectContainer {
     @Override public boolean doesContainerContainAmount(Aspect tag, int amount) { return false; }
     @Override public boolean doesContainerContain(AspectList ot) { return false; }
     @Override public int containerContains(Aspect tag) { return 0; }
+
+    /** 1.7 Forge refreshed modded tiles on any meta change: node <-> energized node (BlockAiry 0 / 5) must swap tiles. */
+    @Override
+    public boolean shouldRefresh(net.minecraft.world.World world, net.minecraft.util.math.BlockPos pos, net.minecraft.block.state.IBlockState oldState, net.minecraft.block.state.IBlockState newState) {
+        return oldState != newState;
+    }
 }

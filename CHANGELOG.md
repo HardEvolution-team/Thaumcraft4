@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.64
+- Node Stabilizer, Advanced Node Stabilizer and Node Transducer (energized nodes now stay stable only on a stabilizer under a transducer, like TC4)
+- Node tiles are recreated when a node turns energized/back (1.7 tile refresh rule)
+
 ## 0.0.63
 - Fortress helm Goggles mask dampens warp events (TC4); Oculus (eldritch altar -> portal) wand trigger works; removed dead aspect hook
 

@@ -41,7 +41,7 @@ import java.util.Random;
 
 /**
  * TC4 blockStoneDevice. Ported so far: 1 pedestal, 2 infusion matrix (7.3), 3/4 altar pillar (lower half with the tile / upper half).
- * Later: 0 alchemical furnace (8.3), 5/8 wand pedestal (9.x), 9-11 node stabilizer/transducer/converter (9.x), 12 spa, 13 focal
+ * 9/10 node stabilizer (normal/advanced), 11 node transducer. Later: 5/8 wand pedestal (9.x), 12 spa, 13 focal
  * manipulator (9.4), 14 flux scrubber (8.5).
  */
 public class BlockStoneDevice extends LegacyBlock {
@@ -115,12 +115,15 @@ public class BlockStoneDevice extends LegacyBlock {
         list.add(new ItemStack(item, 1, 0));
         list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 2));
+        list.add(new ItemStack(item, 1, 9));
+        list.add(new ItemStack(item, 1, 10));
+        list.add(new ItemStack(item, 1, 11));
     }
 
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
         int m = meta(state);
-        return m == 2 || m == 3 || m == 4 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+        return m == 2 || m == 3 || m == 4 || (m >= 9 && m <= 11) ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
     }
 
     private static AxisAlignedBB boundsFor(int m) {
@@ -157,7 +160,7 @@ public class BlockStoneDevice extends LegacyBlock {
         return (meta == 3 || meta == 4) && ConfigBlocks.blockCosmeticSolid != null ? Item.getItemFromBlock(ConfigBlocks.blockCosmeticSolid) : super.getItemDropped(meta, rand, fortune);
     }
 
-    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3; }
+    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3 || (m >= 9 && m <= 11); }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
@@ -166,6 +169,8 @@ public class BlockStoneDevice extends LegacyBlock {
             case 1 -> new TilePedestal();
             case 2 -> new TileInfusionMatrix();
             case 3 -> new TileInfusionPillar();
+            case 9, 10 -> new com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer();
+            case 11 -> new com.electrifiedded.thaumcraft4.tiles.TileNodeConverter();
             default -> null;
         };
     }
@@ -190,6 +195,7 @@ public class BlockStoneDevice extends LegacyBlock {
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
         if (world.isRemote) return;
         BlockPos pos = new BlockPos(x, y, z);
+        if (world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileNodeConverter c) { c.checkStatus(); return; }
         int m = meta(world, pos);
         if (m == 1) {
             if (!world.isAirBlock(pos.up()) && world.getTileEntity(pos) instanceof TilePedestal p) p.dropContents();
@@ -252,6 +258,7 @@ public class BlockStoneDevice extends LegacyBlock {
     @Override
     public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
         int m = meta(state);
+        if (m == 11 && side == EnumFacing.UP) return true;
         return m == 2 || m == 4 ? side == EnumFacing.DOWN : false;
     }
 }

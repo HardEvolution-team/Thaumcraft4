@@ -161,6 +161,8 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TilePedestal.class, new ResourceLocation(Reference.MOD_ID, "TilePedestal"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionPillar"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionMatrix"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer.class, new ResourceLocation(Reference.MOD_ID, "TileNodeStabilizer"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNodeConverter.class, new ResourceLocation(Reference.MOD_ID, "TileNodeConverter"));
 
         blockJar = new BlockJar().setTranslationKey("blockJar");
         LegacyGameRegistry.registerBlock(blockJar, BlockJarItem.class, "blockJar");

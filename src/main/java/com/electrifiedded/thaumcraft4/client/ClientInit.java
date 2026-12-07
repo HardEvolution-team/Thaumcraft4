@@ -85,6 +85,10 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar.class, new com.electrifiedded.thaumcraft4.client.tile.TileInfusionPillarRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new com.electrifiedded.thaumcraft4.client.tile.TileInfusionMatrixRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer.class, new com.electrifiedded.thaumcraft4.client.tile.TileNodeStabilizerRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileNodeConverter.class, new com.electrifiedded.thaumcraft4.client.tile.TileNodeStabilizerRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockStoneDevice), new com.electrifiedded.thaumcraft4.client.tile.BlockStoneDeviceItemRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(

@@ -50,12 +50,9 @@ public class BlockAiry extends LegacyBlock {
     static TileEntity tile(int md) {
         return md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized() : null;
     }
-    /** md 5 stays only on a powered-off node stabilizer below and with a node transducer above (6.5). */
-    public static EnergizedCheck energizedCheck = (world, pos) -> false;
     /** Warding stone under a fence: is it powered (fence open)? null = no warding stone (9.1). */
     public static FenceCheck fenceCheck = (world, pos) -> null;
 
-    public interface EnergizedCheck { boolean stable(World world, BlockPos pos); }
     public interface FenceCheck { @Nullable Boolean powered(IBlockAccess world, BlockPos pos); }
 
     @SideOnly(Side.CLIENT)
@@ -248,7 +245,13 @@ public class BlockAiry extends LegacyBlock {
     @Override
     public void onNeighborBlockChange(World world, int x, int y, int z, Block block) {
         BlockPos pos = new BlockPos(x, y, z);
-        if (meta(world, pos) == 5 && !energizedCheck.stable(world, pos)) explodify(world, x, y, z);
+        if (meta(world, pos) == 5 && !energizedStable(world, pos)) explodify(world, x, y, z);
+    }
+
+    /** TC4: an energized node needs an unpowered node stabilizer below and a node transducer above. */
+    private static boolean energizedStable(World world, BlockPos pos) {
+        return !world.isBlockPowered(pos.down()) && world.getTileEntity(pos.down()) instanceof com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer
+                && world.getTileEntity(pos.up()) instanceof com.electrifiedded.thaumcraft4.tiles.TileNodeConverter;
     }
 
     public static void explodify(World world, int x, int y, int z) {

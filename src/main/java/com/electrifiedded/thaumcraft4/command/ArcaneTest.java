@@ -54,12 +54,13 @@ final class ArcaneTest {
             net.minecraft.tileentity.TileEntity wb = w.getTileEntity(base.add(9, 0, 0));
             String wandVis = wb instanceof TileArcaneWorkbench t ? String.valueOf(((ItemWandCasting) t.getStackInSlot(10).getItem()).getVis(t.getStackInSlot(10), Aspect.AIR)) : "no workbench";
             net.minecraft.tileentity.TileEntity r1 = w.getTileEntity(base.add(3, 0, 0)), r2 = w.getTileEntity(base.add(6, 0, 0)), ch = w.getTileEntity(base.add(9, 1, 0));
-            return "visnet drain: air drained near relay1=" + got + " relay1.parent=" + (r1 instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay x && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(x.getParent()))
+            return "visnet drain: node=" + w.getTileEntity(base) + " meta=" + LegacyMetaBlock.meta(w, base) + " air drained near relay1=" + got + " relay1.parent=" + (r1 instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay x && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(x.getParent()))
                     + " relay2.parent=" + (r2 instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay y && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(y.getParent()))
-                    + " charger.parent=" + (ch instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay z && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(z.getParent())) + " wand air vis=" + wandVis;
+                    + " charger.parent=" + (ch instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay z && com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(z.getParent())) + " wand air vis=" + wandVis + " charger.consume=" + (ch instanceof com.electrifiedded.thaumcraft4.tiles.TileVisRelay z2 ? z2.consumeVis(Aspect.AIR, 5) : -1);
         }
-        com.electrifiedded.thaumcraft4.blocks.BlockAiry.energizedCheck = (world, pos) -> true;
         for (int x = 0; x <= 10; x++) w.setBlockState(base.add(x, -1, 0), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(base.down(), LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 9), 3);
+        w.setBlockState(base.up(), LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 11), 3);
         w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockAiry, 5), 3);
         for (int x : new int[]{3, 6}) {
             w.setBlockState(base.add(x, 0, 0), LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 14), 3);
@@ -72,6 +73,30 @@ final class ArcaneTest {
         return "visnet built at " + base + ": node=" + w.getTileEntity(base) + " relay=" + w.getTileEntity(base.add(3, 0, 0)) + " charger=" + w.getTileEntity(base.add(9, 1, 0));
     }
 
+
+    /** 6.5: stabilizer + node + powered transducer; runs 1001 transducer ticks -> energized node; "revert" then unpowers it back to a node */
+    static String transducer(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos n = p.getPosition().add(-6, 1, 8);
+        for (int y = -2; y <= 2; y++) for (int x = -1; x <= 1; x++) w.setBlockToAir(n.add(x, y, 0));
+        w.setBlockState(n.down(), LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 9), 3);
+        com.electrifiedded.thaumcraft4.world.ThaumcraftWorldGenerator.createRandomNodeAt(w, n.getX(), n.getY(), n.getZ(), w.rand, false, false, false);
+        w.setBlockState(n.up(), LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 11), 3);
+        w.setBlockState(n.up().east(), net.minecraft.init.Blocks.REDSTONE_BLOCK.getDefaultState(), 3);
+        if (!(w.getTileEntity(n.up()) instanceof com.electrifiedded.thaumcraft4.tiles.TileNodeConverter c)) return "no transducer tile";
+        c.checkStatus();
+        int status1 = c.status;
+        if (w.getTileEntity(n) instanceof com.electrifiedded.thaumcraft4.tiles.TileNode node) node.checkLock();
+        byte lock = w.getTileEntity(n) instanceof com.electrifiedded.thaumcraft4.tiles.TileNode node ? node.getLock() : -1;
+        for (int i = 0; i < 1002 && w.getTileEntity(n.up()) == c; i++) c.updateEntity();
+        String r = "transducer: status=" + status1 + " lock=" + lock + " -> below meta=" + LegacyMetaBlock.meta(w, n) + " tile=" + w.getTileEntity(n)
+                + " status now=" + c.status + " count=" + c.count;
+        w.neighborChanged(n, net.minecraft.init.Blocks.STONE, n.up());
+        r += " | after neighbour update: " + w.getTileEntity(n);
+        w.setBlockToAir(n.up().east());
+        for (int i = 0; i < 1000; i++) c.updateEntity();
+        return r + " | unpowered -> meta=" + LegacyMetaBlock.meta(w, n) + " tile=" + w.getTileEntity(n) + " status=" + c.status;
+    }
 
     /** 7.3: builds an infusion altar (central pedestal, matrix, 4 pillars, 4 outer pedestals), registers a test recipe stick + 2 cobblestone -> diamond and runs the cycles */
     static String infusion(EntityPlayer p, String[] a) {
@@ -247,6 +272,7 @@ final class ArcaneTest {
         }
         if (a[2].equals("crucible")) return crucible(p, a);
         if (a[2].equals("visnet")) return visnet(p, a);
+        if (a[2].equals("transducer")) return transducer(p, a);
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
         if (a[2].equals("furnace")) return furnace(p, a);
