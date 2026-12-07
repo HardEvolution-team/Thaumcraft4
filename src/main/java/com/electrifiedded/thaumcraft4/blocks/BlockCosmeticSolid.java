@@ -169,7 +169,8 @@ public class BlockCosmeticSolid extends LegacyBlock {
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return LegacyMetaBlock.meta(state) == 8 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : null;
+        int md = LegacyMetaBlock.meta(state);
+        return md == 8 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : md == 3 ? new com.electrifiedded.thaumcraft4.tiles.TileWardingStone() : null;
     }
 
     @Override

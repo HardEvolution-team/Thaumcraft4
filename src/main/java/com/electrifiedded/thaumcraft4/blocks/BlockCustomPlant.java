@@ -35,7 +35,6 @@ import java.util.function.Supplier;
  */
 public class BlockCustomPlant extends LegacyBlockBush {
     /** TileEtherealBloom (purifier, stage 9.x); while null meta 4 has no tile and is hidden from the tab. */
-    public static Supplier<TileEntity> etherealBloomTile = () -> null;
 
     @SideOnly(Side.CLIENT)
     public IIcon[] icon;
@@ -73,17 +72,17 @@ public class BlockCustomPlant extends LegacyBlockBush {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        for (int m = 0; m <= 5; m++) if (m != 4 || etherealBloomTile.get() != null) list.add(new ItemStack(item, 1, m));
+        for (int m = 0; m <= 5; m++) list.add(new ItemStack(item, 1, m));
     }
 
     @Override
     public boolean hasTileEntity(IBlockState state) {
-        return meta(state) == 4 && etherealBloomTile.get() != null;
+        return meta(state) == 4;
     }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return meta(state) == 4 ? etherealBloomTile.get() : null;
+        return meta(state) == 4 ? new com.electrifiedded.thaumcraft4.tiles.TileEtherealBloom() : null;
     }
 
     @Override

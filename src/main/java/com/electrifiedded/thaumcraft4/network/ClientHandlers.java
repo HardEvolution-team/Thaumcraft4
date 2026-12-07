@@ -89,4 +89,22 @@ final class ClientHandlers {
             bolt.finalizeBolt();
         });
     }
+
+    static void visDrain(MsgVisDrain m) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            if (mc.world == null) return;
+            java.util.Random r = mc.world.rand;
+            java.util.List<com.electrifiedded.thaumcraft4.api.aspects.Aspect> prim = com.electrifiedded.thaumcraft4.api.aspects.Aspect.getPrimalAspects();
+            int color = m.color >= 0 && m.color < prim.size() ? prim.get(m.color).getColor() : 0xFFFFFF;
+            com.electrifiedded.thaumcraft4.client.fx.TC4Fx.visSparkle(mc.world,
+                    m.x + m.dx + 0.4 + r.nextFloat() * 0.2F, m.y + m.dy + 0.4 + r.nextFloat() * 0.2F, m.z + m.dz + 0.4 + r.nextFloat() * 0.2F,
+                    m.x + r.nextFloat(), m.y + r.nextFloat(), m.z + r.nextFloat(), color);
+        });
+    }
+
+    static void essentiaSource(MsgEssentiaSource m) {
+        Minecraft.getMinecraft().addScheduledTask(() -> com.electrifiedded.thaumcraft4.client.fx.TC4Fx.essentiaSource(
+                new net.minecraft.util.math.BlockPos(m.x, m.y, m.z), new net.minecraft.util.math.BlockPos(m.x - m.dx, m.y - m.dy, m.z - m.dz), m.color));
+    }
 }

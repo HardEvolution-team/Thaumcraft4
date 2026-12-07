@@ -48,12 +48,15 @@ import java.util.function.Supplier;
 public class BlockAiry extends LegacyBlock {
     /** 0 TileNode, 5 TileNodeEnergized; TC4's 1 TileNitor (FX only) and 4 TileWardingStoneFence are not ported. */
     static TileEntity tile(int md) {
-        return md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized() : null;
+        return md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized()
+                : md == 4 ? new com.electrifiedded.thaumcraft4.tiles.TileWardingStoneFence() : null;
     }
-    /** Warding stone under a fence: is it powered (fence open)? null = no warding stone (9.1). */
-    public static FenceCheck fenceCheck = (world, pos) -> null;
-
-    public interface FenceCheck { @Nullable Boolean powered(IBlockAccess world, BlockPos pos); }
+    /** TC4: warding stone 1-2 blocks under a fence block; the fence is open (passable) while that stone is powered. */
+    private static boolean fencePowered(IBlockAccess access, BlockPos pos) {
+        if (!(access instanceof World world)) return false;
+        int a = world.getBlockState(pos.down()).getBlock() == com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockCosmeticSolid ? 1 : 2;
+        return world.isBlockPowered(pos.down(a));
+    }
 
     @SideOnly(Side.CLIENT)
     public IIcon blankIcon;
@@ -163,8 +166,7 @@ public class BlockAiry extends LegacyBlock {
 
     private boolean fenceBlocks(World world, BlockPos pos, @Nullable Entity entity) {
         if (!(entity instanceof EntityLivingBase) || entity instanceof EntityPlayer) return false;
-        Boolean powered = fenceCheck.powered(world, pos);
-        return powered == null || !powered;
+        return !fencePowered(world, pos);
     }
 
     @Override
@@ -178,8 +180,9 @@ public class BlockAiry extends LegacyBlock {
     @Override
     public boolean isPassable(IBlockAccess world, BlockPos pos) {
         if (meta(world, pos) == 4) {
-            Boolean powered = fenceCheck.powered(world, pos);
-            if (powered != null) return powered;
+            for (int a = 1; a < 3; a++) {
+                if (world.getTileEntity(pos.down(a)) instanceof com.electrifiedded.thaumcraft4.tiles.TileWardingStone ws) return ws.gettingPower();
+            }
         }
         return true;
     }

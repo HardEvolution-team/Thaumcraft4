@@ -1,0 +1,7 @@
+{
+ "parent": "block/door_top",
+ "textures": {
+  "bottom": "thaumcraft4:blocks/adoortop",
+  "top": "thaumcraft4:blocks/adoortop"
+ }
+}

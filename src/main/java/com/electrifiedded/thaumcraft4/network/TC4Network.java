@@ -25,5 +25,7 @@ public final class TC4Network {
         CHANNEL.registerMessage(MsgBlockZap.Handler.class, MsgBlockZap.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgMiscEvent.Handler.class, MsgMiscEvent.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgRunicCharge.Handler.class, MsgRunicCharge.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(MsgVisDrain.Handler.class, MsgVisDrain.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(MsgEssentiaSource.Handler.class, MsgEssentiaSource.class, id++, Side.CLIENT);
     }
 }

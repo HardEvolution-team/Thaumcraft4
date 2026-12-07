@@ -21,8 +21,6 @@ public class EssentiaHandler {
     private static final HashMap<WorldCoordinates, Long> sourcesDelay = new HashMap<>();
 
     /** hook for the essentia FX (14.3): (world, tile, source position, aspect colour) */
-    public interface DrainListener { void drained(World world, TileEntity tile, WorldCoordinates source, Aspect aspect); }
-    public static DrainListener drainListener = (w, t, s, a) -> {};
 
     public static boolean drainEssentia(TileEntity tile, Aspect aspect, EnumFacing direction, int range) {
         return drainEssentia(tile, aspect, direction, range, false);
@@ -39,7 +37,10 @@ public class EssentiaHandler {
             if (!(st instanceof IAspectSource as)) break;
             if (ignoreMirror && st.getClass().getSimpleName().equals("TileMirrorEssentia")) continue;
             if (as.takeFromContainer(aspect, 1)) {
-                drainListener.drained(tile.getWorld(), tile, source, aspect);
+                com.electrifiedded.thaumcraft4.network.TC4Network.CHANNEL.sendToAllAround(new com.electrifiedded.thaumcraft4.network.MsgEssentiaSource(
+                        tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ(), tile.getPos().getX() - source.x, tile.getPos().getY() - source.y,
+                        tile.getPos().getZ() - source.z, aspect.getColor()), new net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint(
+                        tile.getWorld().provider.getDimension(), tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ(), 32.0));
                 return true;
             }
         }

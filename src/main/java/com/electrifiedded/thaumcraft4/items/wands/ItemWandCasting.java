@@ -305,13 +305,20 @@ public class ItemWandCasting extends Item implements IArchitect {
             } else player.swingArm(hand);
             return EnumActionResult.SUCCESS;
         }
-        if (arcaneDoor.test(world, pos, player)) return EnumActionResult.SUCCESS;
+        if (bi == ConfigBlocks.blockArcaneDoor && (!TC4Config.wardedStone || tile instanceof TileOwned to && player.getName().equals(to.owner))) {
+            if (!world.isRemote) {
+                if (tile instanceof TileOwned to) to.safeToRemove = true;
+                BlockPos other = state.getValue(net.minecraft.block.BlockDoor.HALF) == net.minecraft.block.BlockDoor.EnumDoorHalf.LOWER ? pos.up() : pos.down();
+                if (world.getTileEntity(other) instanceof TileOwned to2) to2.safeToRemove = true;
+                if (TC4Config.wardedStone || state.getValue(net.minecraft.block.BlockDoor.HALF) == net.minecraft.block.BlockDoor.EnumDoorHalf.LOWER)
+                    world.spawnEntity(new EntityItem(world, x + 0.5, y + 0.5, z + 0.5, new ItemStack(ConfigItems.itemArcaneDoor)));
+                world.playEvent(2001, pos, Block.getStateId(state));
+                world.setBlockToAir(pos);
+            } else player.swingArm(hand);
+            return EnumActionResult.SUCCESS;
+        }
         return EnumActionResult.PASS;
     }
-
-    /** Stage 9.1 hook: wand pick-up of an owned arcane door (TC4 blockArcaneDoor branch). */
-    public interface DoorHook { boolean test(World world, BlockPos pos, EntityPlayer player); }
-    public static DoorHook arcaneDoor = (w, p, pl) -> false;
 
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {

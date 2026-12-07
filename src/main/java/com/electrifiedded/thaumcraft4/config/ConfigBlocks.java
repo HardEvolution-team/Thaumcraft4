@@ -35,6 +35,7 @@ public class ConfigBlocks {
     public static Block blockManaPod;
     public static Block blockCandle;
     public static Block blockAiry;
+    public static Block blockArcaneDoor;
     public static Block blockCrystal;
     public static Block blockEldritch, blockEldritchPortal, blockEldritchNothing;
     public static Block blockLootUrn;
@@ -116,6 +117,12 @@ public class ConfigBlocks {
         LegacyGameRegistry.registerBlock(blockCandle, ItemBlockMeta.class, "blockCandle");
         blockAiry = new BlockAiry().setTranslationKey("blockAiry");
         LegacyGameRegistry.registerBlock(blockAiry, ItemBlockMeta.class, "blockAiry");
+        blockArcaneDoor = new com.electrifiedded.thaumcraft4.blocks.BlockArcaneDoor().setTranslationKey("blockArcaneDoor");
+        LegacyGameRegistry.registerBlock(blockArcaneDoor, (net.minecraft.item.Item) null, "blockArcaneDoor");
+        for (Class<? extends net.minecraft.tileentity.TileEntity> c : java.util.List.<Class<? extends net.minecraft.tileentity.TileEntity>>of(
+                com.electrifiedded.thaumcraft4.tiles.TileWardingStone.class, com.electrifiedded.thaumcraft4.tiles.TileWardingStoneFence.class,
+                com.electrifiedded.thaumcraft4.tiles.TileEtherealBloom.class))
+            GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
 
         blockCrystal = new BlockCrystal().setTranslationKey("blockCrystal");
         LegacyGameRegistry.registerBlock(blockCrystal, BlockCrystalItem.class, "blockCrystal");

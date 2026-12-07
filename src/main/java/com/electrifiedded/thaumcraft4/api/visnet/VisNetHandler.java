@@ -16,10 +16,14 @@ public class VisNetHandler {
     public static HashMap<Integer, HashMap<WorldCoordinates, WeakReference<TileVisNode>>> sources = new HashMap<>();
     static ArrayList<WorldCoordinates> cache = new ArrayList<>();
     private static final HashMap<WorldCoordinates, ArrayList<WeakReference<TileVisNode>>> nearbyNodes = new HashMap<>();
-    /** FX hook (stage 14.3): (dim, from xyz, to xyz, primal colour index) */
-    public static VisEffect visEffect = (dim, x, y, z, x2, y2, z2, color) -> {};
 
-    public interface VisEffect { void generate(int dim, int x, int y, int z, int x2, int y2, int z2, int color); }
+    /** TC4 generateVisEffect: PacketFXVisDrain to everyone within 32 blocks of the drainer (offsets fit a short). */
+    public static void visEffect(World world, int x, int y, int z, int x2, int y2, int z2, int color) {
+        if (world.isRemote || Math.abs(x2 - x) > 32000 || Math.abs(y2 - y) > 32000 || Math.abs(z2 - z) > 32000) return;
+        com.electrifiedded.thaumcraft4.network.TC4Network.CHANNEL.sendToAllAround(
+                new com.electrifiedded.thaumcraft4.network.MsgVisDrain(x, y, z, x2, y2, z2, color),
+                new net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint(world.provider.getDimension(), x, y, z, 32.0));
+    }
 
     public static int drainVis(World world, int x, int y, int z, Aspect aspect, int amount) {
         int drained = 0;
@@ -35,7 +39,7 @@ public class VisNetHandler {
                 amount -= a;
                 if (a > 0) {
                     BlockPos np = node.getPos();
-                    visEffect.generate(world.provider.getDimension(), x, y, z, np.getX(), np.getY(), np.getZ(), Aspect.getPrimalAspects().indexOf(aspect));
+                    visEffect(world, x, y, z, np.getX(), np.getY(), np.getZ(), Aspect.getPrimalAspects().indexOf(aspect));
                 }
                 if (amount <= 0) break;
             }

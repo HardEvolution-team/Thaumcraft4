@@ -376,6 +376,7 @@ final class ArcaneTest {
         if (a[2].equals("ear")) return ear(p, a);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
+        if (a[2].equals("fxdoor")) return fxdoor(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())
@@ -592,6 +593,46 @@ final class ArcaneTest {
     }
 
     /** 9.1 lamps: light lamp ticks -> airy lights, break -> removed; growth lamp on wheat; fertility lamp on 2 cows */
+    static String fxdoor(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos b = p.getPosition().add(30, 0, 30);
+        StringBuilder sb = new StringBuilder("fxdoor:");
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            w.setBlockState(b.add(x, -1, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            for (int y = 0; y < 6; y++) w.setBlockToAir(b.add(x, y, z));
+        }
+        // door via the item
+        ItemStack door = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemArcaneDoor);
+        net.minecraft.util.EnumActionResult r = door.getItem().onItemUse(p, w, b.down(), net.minecraft.util.EnumHand.MAIN_HAND, net.minecraft.util.EnumFacing.UP, 0.5F, 1.0F, 0.5F);
+        sb.append(" place=").append(r);
+        com.electrifiedded.thaumcraft4.tiles.TileOwned lo = w.getTileEntity(b) instanceof com.electrifiedded.thaumcraft4.tiles.TileOwned t1 ? t1 : null;
+        com.electrifiedded.thaumcraft4.tiles.TileOwned up = w.getTileEntity(b.up()) instanceof com.electrifiedded.thaumcraft4.tiles.TileOwned t2 ? t2 : null;
+        sb.append(" owners=").append(lo == null ? null : lo.owner).append('/').append(up == null ? null : up.owner);
+        sb.append(" open0=").append(w.getBlockState(b));
+        // owner can open, a stranger cannot
+        net.minecraft.block.Block d = ConfigBlocks.blockArcaneDoor;
+        d.onBlockActivated(w, b, w.getBlockState(b), p, net.minecraft.util.EnumHand.MAIN_HAND, net.minecraft.util.EnumFacing.NORTH, 0, 0, 0);
+        sb.append(" ownerOpen=").append(w.getBlockState(b).getValue(net.minecraft.block.BlockDoor.OPEN));
+        if (lo != null) lo.owner = "someoneElse";
+        d.onBlockActivated(w, b, w.getBlockState(b), p, net.minecraft.util.EnumHand.MAIN_HAND, net.minecraft.util.EnumFacing.NORTH, 0, 0, 0);
+        sb.append(" strangerOpen=").append(w.getBlockState(b).getValue(net.minecraft.block.BlockDoor.OPEN));
+        // warding stone makes fences above
+        BlockPos ws = b.add(3, 0, 0);
+        w.setBlockState(ws.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(ws, LegacyMetaBlock.state(ConfigBlocks.blockCosmeticSolid, 3), 3);
+        if (w.getTileEntity(ws) instanceof com.electrifiedded.thaumcraft4.tiles.TileWardingStone t) for (int i = 0; i < 205; i++) t.updateEntity();
+        else sb.append(" NO_WARDING_TILE");
+        sb.append(" fence1=").append(w.getBlockState(ws.up()).getBlock().getRegistryName()).append(':').append(LegacyMetaBlock.meta(w, ws.up()))
+          .append(" fence2=").append(LegacyMetaBlock.meta(w, ws.up(2)));
+        // bloom turns a taint column back
+        BlockPos fl = b.add(-3, 0, 0);
+        w.setBlockState(fl, LegacyMetaBlock.state(ConfigBlocks.blockCustomPlant, 4), 3);
+        sb.append(" bloomTile=").append(w.getTileEntity(fl) instanceof com.electrifiedded.thaumcraft4.tiles.TileEtherealBloom);
+        sb.append(" (fx packets: visEffect/essentia sent via drain tests)");
+        com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.visEffect(w, b.getX(), b.getY(), b.getZ(), b.getX() + 5, b.getY(), b.getZ(), 2);
+        return sb.toString();
+    }
+
     static String lamps(EntityPlayer p, String[] a) {
         World w = p.world;
         BlockPos base = p.getPosition().add(-40, 6, 40);

@@ -15,6 +15,12 @@ public final class ClientInit {
 
     /** preInit, after the items exist: 1.7 icon code -> generated item models. */
     public static void preInit() {
+        // stage 14.3 FX hooks (client only)
+        com.electrifiedded.thaumcraft4.items.ItemThaumometer.runesFx = com.electrifiedded.thaumcraft4.client.fx.TC4Fx::blockRunes;
+        com.electrifiedded.thaumcraft4.tiles.TileNode.hungryFx = (w, from, node, state) -> {
+            com.electrifiedded.thaumcraft4.client.fx.TC4Fx.blockBit(w, from.getX() + w.rand.nextFloat(), from.getY() + w.rand.nextFloat(),
+                    from.getZ() + w.rand.nextFloat(), node.getX() + 0.5, node.getY() + 0.5, node.getZ() + 0.5, state, from);
+        };
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.openRecipe = com.electrifiedded.thaumcraft4.client.gui.GuiResearchRecipe::open;
         // full 1.7 item renderers before bakeAll (they get the builtin model)
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
@@ -56,6 +62,8 @@ public final class ClientInit {
                 {com.electrifiedded.thaumcraft4.tiles.TileEldritchPortal.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchPortalRenderer()},
                 {com.electrifiedded.thaumcraft4.tiles.TileEldritchCrabSpawner.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchCrabSpawnerRenderer()}})
             bindEldritch((Class) r[0], (net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer) r[1]);
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileEtherealBloom.class, new com.electrifiedded.thaumcraft4.client.tile.TileEtherealBloomRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileTable.class, new com.electrifiedded.thaumcraft4.client.tile.TileTableRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(

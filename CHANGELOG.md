@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.72
+- FX: vis net drain sparkles, essentia drain trails, thaumometer scan runes and hungry node block bits (own particle pool on the original particle sheet)
+- Arcane doors (owner/access list, wand pick-up), warding stone + warding fence (fence open when the stone is powered), Ethereal Bloom (cleans taint/eerie/magical biomes, animated TESR)
+
 ## 0.0.71
 - Eldritch obelisk, locking mechanism and void border blocks use the original GL texgen parallax tunnel (16 layers) instead of the flat approximation
 - Aura nodes visibly fight again: the discharge lightning bolt (FXLightningBolt fractal port) is wired to the node transfer

@@ -33,6 +33,7 @@ public class ConfigItems {
     public static Item itemManaBean;
     public static Item itemThaumometer;
     public static Item itemLootbag;
+    public static Item itemArcaneDoor;
     public static Item itemThaumonomicon;
     public static Item itemResearchNotes;
     public static Item itemInkwell;
@@ -68,6 +69,7 @@ public class ConfigItems {
         itemNuggetFish = reg(new ItemNuggetEdible("nuggetfish").setTranslationKey("ItemNuggetFish"), "ItemNuggetFish");
         itemManaBean = reg(new com.electrifiedded.thaumcraft4.items.ItemManaBean().setTranslationKey("ItemManaBean"), "ItemManaBean");
         itemThaumometer = reg(new com.electrifiedded.thaumcraft4.items.ItemThaumometer().setTranslationKey("ItemThaumometer"), "ItemThaumometer");
+        itemArcaneDoor = reg(new com.electrifiedded.thaumcraft4.items.ItemArcaneDoor((com.electrifiedded.thaumcraft4.blocks.BlockArcaneDoor) ConfigBlocks.blockArcaneDoor).setTranslationKey("ItemArcaneDoor"), "ItemArcaneDoor");
         itemLootbag = reg(new com.electrifiedded.thaumcraft4.items.ItemLootBag().setTranslationKey("ItemLootBag"), "ItemLootBag");
         itemThaumonomicon = reg(new com.electrifiedded.thaumcraft4.items.ItemThaumonomicon().setTranslationKey("ItemThaumonomicon"), "ItemThaumonomicon");
         itemResearchNotes = reg(new com.electrifiedded.thaumcraft4.items.ItemResearchNotes().setTranslationKey("ItemResearchNotes"), "ItemResearchNotes");
