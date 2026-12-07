@@ -165,7 +165,22 @@ public class ItemThaumometerRenderer implements IItemRenderer {
                 if (ScanManager.hasBeenScanned(player, scan)) aspects = ScanManager.getScanAspects(scan, player.world);
             }
             if (scan.type == 3 && scan.phenomena.startsWith("NODE") && ScanManager.hasBeenScanned(player, scan)) {
-                aspects = ScanManager.getScanAspects(scan, player.world); // node type line comes with TileNode (4.3)
+                net.minecraft.util.math.RayTraceResult mop = ItemThaumometer.rayTraceFromPlayer(player.world, player, true);
+                if (mop != null && mop.typeOfHit == net.minecraft.util.math.RayTraceResult.Type.BLOCK
+                        && player.world.getTileEntity(mop.getBlockPos()) instanceof com.electrifiedded.thaumcraft4.api.nodes.INode node) {
+                    aspects = node.getAspects();
+                    String t = net.minecraft.client.resources.I18n.format("nodetype." + node.getNodeType() + ".name");
+                    if (node.getNodeModifier() != null) t += ", " + net.minecraft.client.resources.I18n.format("nodemod." + node.getNodeModifier() + ".name");
+                    GlStateManager.pushMatrix();
+                    GlStateManager.enableBlend();
+                    GlStateManager.blendFunc(770, 1);
+                    int sw0 = mc.fontRenderer.getStringWidth(t);
+                    GlStateManager.scale(0.004F, 0.004F, 0.004F);
+                    mc.fontRenderer.drawString(t, -sw0 / 2, -40, 15642134);
+                    GlStateManager.disableBlend();
+                    GlStateManager.blendFunc(770, 771);
+                    GlStateManager.popMatrix();
+                }
             }
             if (stack != null && !stack.isEmpty()) {
                 try {

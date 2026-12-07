@@ -296,7 +296,11 @@ public final class ThaumcraftWorldGenerator implements IWorldGenerator {
                 return true;
             }
         } else if (random.nextInt(66) == 0) {
-            if (ELDRITCH_RING.generate(world, random, chunkX, chunkZ, x, y + 8, z)) return true;
+            if (ELDRITCH_RING.generate(world, random, chunkX, chunkZ, x, y + 8, z)) {
+                // the dark node floating above the altar that the Oculus wand trigger needs
+                createRandomNodeAt(world, x, y + 8 + 2, z, random, false, true, false);
+                return true;
+            }
         } else if (random.nextInt(40) == 0) {
             y += 9;
             if (new WorldGenHilltopStones().generate(world, random, x, y, z)) {

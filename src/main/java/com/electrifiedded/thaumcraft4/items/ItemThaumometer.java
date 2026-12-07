@@ -114,7 +114,11 @@ public class ItemThaumometer extends Item {
         if (mop != null && mop.typeOfHit == RayTraceResult.Type.BLOCK) {
             BlockPos pos = mop.getBlockPos();
             String node = nodeId.apply(world, pos);
-            if (node != null) return new ScanResult((byte) 3, 0, 0, null, "NODE" + node);
+            if (node != null) {
+                IBlockState ns = world.getBlockState(pos);
+                Item ni = Item.getItemFromBlock(ns.getBlock());
+                return new ScanResult((byte) 3, ni != net.minecraft.init.Items.AIR ? Item.getIdFromItem(ni) : 0, LegacyMetaBlock.meta(ns), null, "NODE" + node);
+            }
             IBlockState state = world.getBlockState(pos);
             if (!state.getBlock().isAir(state, world, pos)) {
                 ItemStack is = ItemStack.EMPTY;

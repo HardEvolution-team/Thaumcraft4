@@ -212,7 +212,19 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNode.class, new ResourceLocation(Reference.MOD_ID, "TileNode"));
         com.electrifiedded.thaumcraft4.research.ScanManager.nodeAspects = (w, id) -> {
             com.electrifiedded.thaumcraft4.api.nodes.INode n = com.electrifiedded.thaumcraft4.tiles.TileNode.byId(w, id);
-            return n != null ? n.getAspects() : null;
+            if (n == null) return null;
+            com.electrifiedded.thaumcraft4.api.aspects.AspectList ta = n.getAspects();
+            com.electrifiedded.thaumcraft4.api.aspects.AspectList tags = new com.electrifiedded.thaumcraft4.api.aspects.AspectList();
+            for (com.electrifiedded.thaumcraft4.api.aspects.Aspect a : ta.getAspectsSorted()) tags.merge(a, Math.max(4, ta.getAmount(a) / 10));
+            switch (n.getNodeType()) {
+                case UNSTABLE -> tags.merge(com.electrifiedded.thaumcraft4.api.aspects.Aspect.ENTROPY, 4);
+                case HUNGRY -> tags.merge(com.electrifiedded.thaumcraft4.api.aspects.Aspect.HUNGER, 4);
+                case TAINTED -> tags.merge(com.electrifiedded.thaumcraft4.api.aspects.Aspect.TAINT, 4);
+                case PURE -> { tags.merge(com.electrifiedded.thaumcraft4.api.aspects.Aspect.HEAL, 2); tags.add(com.electrifiedded.thaumcraft4.api.aspects.Aspect.ORDER, 2); }
+                case DARK -> { tags.merge(com.electrifiedded.thaumcraft4.api.aspects.Aspect.DEATH, 2); tags.add(com.electrifiedded.thaumcraft4.api.aspects.Aspect.DARKNESS, 2); }
+                default -> { }
+            }
+            return tags.size() > 0 ? tags : null;
         };
         com.electrifiedded.thaumcraft4.items.ItemThaumometer.nodeId = (w, p) ->
                 w.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.api.nodes.INode n ? n.getId() : null;

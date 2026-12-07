@@ -35,7 +35,16 @@ public final class RenderEldritchMobs {
     public static class Cultist extends RenderBiped<EntityCultist> {
         private static final ResourceLocation SKIN = tex("cultist");
 
-        public Cultist(RenderManager rm) { super(rm, new ModelBiped(), 0.5F); }
+        public Cultist(RenderManager rm) { super(rm, new ModelBiped(), 0.5F); addLayer(armorLayer(this)); }
+        static net.minecraft.client.renderer.entity.layers.LayerBipedArmor armorLayer(RenderBiped<?> r) {
+            return new net.minecraft.client.renderer.entity.layers.LayerBipedArmor(r) {
+                @Override protected void initArmor() {
+                    modelLeggings = new ModelBiped(0.5F);
+                    modelArmor = new ModelBiped(1.0F);
+                }
+            };
+        }
+
 
         @Override protected ResourceLocation getEntityTexture(EntityCultist e) { return SKIN; }
 
@@ -89,7 +98,7 @@ public final class RenderEldritchMobs {
 
     public static class Leader extends RenderBiped<com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader> {
         private static final ResourceLocation SKIN = tex("cultist");
-        public Leader(RenderManager rm) { super(rm, new ModelBiped(), 0.5F); }
+        public Leader(RenderManager rm) { super(rm, new ModelBiped(), 0.5F); addLayer(Cultist.armorLayer(this)); }
         @Override protected ResourceLocation getEntityTexture(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader e) { return SKIN; }
     }
 

@@ -205,6 +205,23 @@ public class BlockAiry extends LegacyBlock {
     }
 
     @Override
+    public void onBlockHarvested(World world, BlockPos pos, IBlockState state, EntityPlayer player) {
+        if (meta(state) == 0 && !world.isRemote && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.api.nodes.INode n
+                && n.getAspects().size() > 0) {
+            for (com.electrifiedded.thaumcraft4.api.aspects.Aspect aspect : n.getAspects().getAspects()) {
+                for (int a = 0; a <= n.getAspects().getAmount(aspect) / 10; a++) {
+                    if (n.getAspects().getAmount(aspect) >= 5) {
+                        ItemStack ess = new ItemStack(ConfigItems.itemWispEssence);
+                        ((com.electrifiedded.thaumcraft4.items.ItemWispEssence) ess.getItem()).setAspects(ess, new com.electrifiedded.thaumcraft4.api.aspects.AspectList().add(aspect, 2));
+                        spawnAsEntity(world, pos, ess);
+                    }
+                }
+            }
+        }
+        super.onBlockHarvested(world, pos, state, player);
+    }
+
+    @Override
     public int damageDropped(int meta) {
         return meta;
     }

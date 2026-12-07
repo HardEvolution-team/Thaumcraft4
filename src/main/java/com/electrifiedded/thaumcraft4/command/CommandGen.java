@@ -93,6 +93,15 @@ public class CommandGen extends CommandBase {
             reply(sender, "[tc4gen] maze cells: " + n);
             return;
         }
+        if (args.length >= 2 && args[0].equals("enter")) {
+            net.minecraft.entity.player.EntityPlayerMP pl = getPlayer(server, sender, args[1]);
+            server.addScheduledTask(() -> {
+                int dim = pl.dimension == com.electrifiedded.thaumcraft4.config.TC4Config.dimensionOuterId ? 0 : com.electrifiedded.thaumcraft4.config.TC4Config.dimensionOuterId;
+                pl.changeDimension(dim, new com.electrifiedded.thaumcraft4.world.dim.TeleporterThaumcraft(server.getWorld(dim)));
+                reply(sender, "[tc4gen] enter dim=" + pl.dimension + " at " + pl.getPosition() + " below=" + pl.world.getBlockState(pl.getPosition().down()).getBlock().getRegistryName());
+            });
+            return;
+        }
         if (args.length >= 5 && args[0].equals("outer")) {
             net.minecraft.entity.player.EntityPlayerMP pl = getPlayer(server, sender, args[1]);
             double ox = Double.parseDouble(args[2]), oy = Double.parseDouble(args[3]), oz = Double.parseDouble(args[4]);
@@ -159,6 +168,7 @@ public class CommandGen extends CommandBase {
         World w = sender.getEntityWorld();
         boolean ok;
         switch (args[0]) {
+            case "ring" -> ok = new com.electrifiedded.thaumcraft4.world.WorldGenEldritchRing().generate(w, r, p.getX() >> 4, p.getZ() >> 4, p.getX(), p.getY(), p.getZ());
             case "greatwood" -> ok = new WorldGenGreatwoodTrees(false).generate(w, r, p.getX(), p.getY(), p.getZ(), false);
             case "greatwood_spiders" -> ok = new WorldGenGreatwoodTrees(false).generate(w, r, p.getX(), p.getY(), p.getZ(), true);
             case "bigtree" -> ok = new com.electrifiedded.thaumcraft4.world.WorldGenBigMagicTree(false).generate(w, r, p.getX(), p.getY(), p.getZ());

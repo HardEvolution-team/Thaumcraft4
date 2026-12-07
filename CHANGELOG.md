@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.70
+- Aura nodes: thaumometer shows the node name, type and the real scan aspects (was '?'); breaking a node drops wisp essences again
+- Cultists and the leader render their armor
+- Eldritch rings start their Outer Lands labyrinth again; the portal teleporter loads the chunks around to find the destination portal (no more void)
+
 ## 0.0.69
 - Essentia phials: fill from jars and alembics, pour into jars; phial recipes are back
 - Crafting warping items gives sticky warp again
