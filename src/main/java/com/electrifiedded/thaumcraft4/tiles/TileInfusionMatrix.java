@@ -255,7 +255,9 @@ public class TileInfusionMatrix extends TileThaumcraft implements IWandable, IAs
     public static InfusionRecipe findRecipe(ArrayList<ItemStack> items, EntityPlayer player, ItemStack input) {
         for (Object r : ThaumcraftApi.getCraftingRecipes())
             if (r instanceof InfusionRecipe ir && ir.matches(items, input, player.world, player)) return ir;
-        return runicAugment.apply(items, input, player);
+        if (input.isEmpty() || !(input.getItem() instanceof com.electrifiedded.thaumcraft4.api.IRunicArmor)) return null;
+        com.electrifiedded.thaumcraft4.crafting.InfusionRunicAugmentRecipe r = new com.electrifiedded.thaumcraft4.crafting.InfusionRunicAugmentRecipe(input);
+        return r.matches(items, input, player.world, player) ? r : null;
     }
 
     private InfusionRecipe findRecipe(ArrayList<ItemStack> items, EntityPlayer player) { return findRecipe(items, player, recipeInput); }
@@ -266,9 +268,6 @@ public class TileInfusionMatrix extends TileThaumcraft implements IWandable, IAs
         return null;
     }
 
-    /** 10.3 hook: InfusionRunicAugmentRecipe lookup (runic shielding upgrades) */
-    @FunctionalInterface public interface RunicAugment { InfusionRecipe apply(List<ItemStack> items, ItemStack input, EntityPlayer player); }
-    public static RunicAugment runicAugment = (i, in, p) -> null;
 
     private static boolean sameForCrafting(ItemStack a, ItemStack b, boolean useNbt) {
         if (a.isEmpty() || b.isEmpty()) return a.isEmpty() && b.isEmpty();

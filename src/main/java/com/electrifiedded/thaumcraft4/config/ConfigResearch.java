@@ -27,7 +27,6 @@ import net.minecraft.util.ResourceLocation;
  *  {@link #recipes} is filled by ConfigRecipes (stage 7.4) before {@link #init()}; missing recipes give empty pages. */
 @SuppressWarnings({"rawtypes", "unchecked", "unused"})
 public class ConfigResearch {
-   public static ItemStack wand = null;
    public static HashMap<String, Object> recipes = new HashMap<>();
 
    public static void init() {
@@ -381,8 +380,23 @@ public class ConfigResearch {
          .setPages(new ResearchPage("tc.research_page.ROD_silverwood.1"), new ResearchPage((InfusionRecipe)recipes.get("WandRodSilverwood")))
          .setParents("ROD_greatwood", "INFUSION")
          .registerResearchItem();
-      List<IArcaneRecipe> scer = ResearchStacks.sceptreRecipes.get(); // stage 6.1: original block in 1.7 ConfigResearch l.386-463
-      ItemStack sceptre3 = ResearchStacks.wand("thaumium", "silverwood", true);
+      List<IArcaneRecipe> scer = new ArrayList<>();
+      ItemStack sceptre3 = null;
+      for (Object[] cr : new Object[][]{{ConfigItems.WAND_CAP_IRON, ConfigItems.WAND_ROD_WOOD}, {ConfigItems.WAND_CAP_GOLD, ConfigItems.WAND_ROD_GREATWOOD},
+              {ConfigItems.WAND_CAP_THAUMIUM, ConfigItems.WAND_ROD_SILVERWOOD}}) {
+         com.electrifiedded.thaumcraft4.api.wands.WandCap cap = (com.electrifiedded.thaumcraft4.api.wands.WandCap) cr[0];
+         com.electrifiedded.thaumcraft4.api.wands.WandRod rod = (com.electrifiedded.thaumcraft4.api.wands.WandRod) cr[1];
+         int cost = (int) (cap.getCraftCost() * rod.getCraftCost() * 1.5F);
+         AspectList al = new AspectList();
+         for (Aspect as : Aspect.getPrimalAspects()) al.add(as, cost);
+         ItemStack sceptre = new ItemStack(ConfigItems.itemWandCasting, 1, cost);
+         ((com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting) sceptre.getItem()).setCap(sceptre, cap);
+         ((com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting) sceptre.getItem()).setRod(sceptre, rod);
+         sceptre.setTagInfo("sceptre", new NBTTagByte((byte) 1));
+         scer.add(new ShapedArcaneRecipe("SCEPTRE", sceptre, al, " TF", " RT", "T  ", 'T', cap.getItem(), 'R', rod.getItem(), 'F',
+               new ItemStack(ConfigItems.itemResource, 1, 15)));
+         sceptre3 = sceptre;
+      }
       new ResearchItem(
             "SCEPTRE", "THAUMATURGY", new AspectList().add(Aspect.TOOL, 6).add(Aspect.CRAFT, 6).add(Aspect.TREE, 6).add(Aspect.MAGIC, 9), 0, 4, 3, sceptre3
          )
@@ -981,7 +995,7 @@ public class ConfigResearch {
             in.setTagInfo("RS.HARDEN", new NBTTagByte((byte)a));
          }
 
-         InfusionRecipe r = ResearchStacks.runicAugment.apply(in);
+         InfusionRecipe r = new com.electrifiedded.thaumcraft4.crafting.InfusionRunicAugmentRecipe(in);
          if (r != null) raug.add(r);
       }
 

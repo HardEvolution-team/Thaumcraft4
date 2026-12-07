@@ -24,11 +24,7 @@ import net.minecraftforge.oredict.OreDictionary;
 public final class ResearchStacks {
     private ResearchStacks() {}
 
-    /** Stage 7.3 hook: builds TC4's InfusionRunicAugmentRecipe for the given armour stack. */
-    public static Function<ItemStack, InfusionRecipe> runicAugment = in -> null;
 
-    /** Stage 6.1 hook: the three SCEPTRE arcane recipes (iron/wood, gold/greatwood, thaumium/silverwood). */
-    public static java.util.function.Supplier<java.util.List<IArcaneRecipe>> sceptreRecipes = java.util.ArrayList::new;
 
     public static Item item(String field) {
         Object o = field(ConfigItems.class, field);
