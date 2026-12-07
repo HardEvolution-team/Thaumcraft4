@@ -27,6 +27,7 @@ import net.minecraft.util.ResourceLocation;
  *  {@link #recipes} is filled by ConfigRecipes (stage 7.4) before {@link #init()}; missing recipes give empty pages. */
 @SuppressWarnings({"rawtypes", "unchecked", "unused"})
 public class ConfigResearch {
+   public static ItemStack wand = null;
    public static HashMap<String, Object> recipes = new HashMap<>();
 
    public static void init() {
