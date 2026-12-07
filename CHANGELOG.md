@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.59
+- 9.1: Arcane Lamp, Lamp of Growth, Lamp of Fertility (BlockMetalDevice 7/8/13, essentia from tubes, CropUtils); nozzle TESR waits for the Arcane Bore
+
+## 0.0.58
+- 9.1a: Arcane Ear (note block listener, redstone 10 ticks, tone by block below, bell model) and Arcane Pressure Plate (owner, 3 trigger modes, warded unbreakable per config), wooden device meta 1/2/3 baked models with world render keys
+
 ## 0.0.57
 - Stage 13.5 bosses: EntityThaumcraftBoss base (aggro table, multiplayer buffs, damage cap/enrage, boss bar), Eldritch Warden (shield + field frenzy), Eldritch Golem (headless phase), Crimson Praetor + Cultist Portal, Taintacle Giant; renders; Outer Lands boss rooms now spawn them
 

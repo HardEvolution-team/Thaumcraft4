@@ -69,7 +69,9 @@ public class BlockMetalDevice extends LegacyBlock {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister ir) {
-        icon = new IIcon[8];
+        icon = new IIcon[20];
+        String[] lamp = {"lamp_side", "lamp_top", "lamp_grow_side", "lamp_grow_top", "lamp_grow_side_off", "lamp_grow_top_off", "lamp_fert_side", "lamp_fert_top", "lamp_fert_side_off", "lamp_fert_top_off"};
+        for (int a = 0; a < lamp.length; a++) icon[8 + a] = ir.registerIcon("thaumcraft4:" + lamp[a]);
         icon[7] = ir.registerIcon("thaumcraft4:alchemyblock");
         icon[0] = ir.registerIcon("thaumcraft4:metalbase");
         for (int a = 1; a <= 6; a++) icon[a] = ir.registerIcon("thaumcraft4:crucible" + a);
@@ -77,13 +79,45 @@ public class BlockMetalDevice extends LegacyBlock {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public IIcon getIcon(int side, int meta) { return meta >= 9 && meta <= 11 ? icon[7] : side == 1 ? icon[1] : side == 0 ? icon[2] : icon[3]; }
+    public IIcon getIcon(int side, int meta) {
+        if (meta == 7 || meta == 8 || meta == 13) return getArchaicIcon(side, meta | 16);
+        return meta >= 9 && meta <= 11 ? icon[7] : side == 1 ? icon[1] : side == 0 ? icon[2] : icon[3]; }
+
+    private static boolean isLamp(int m) { return m == 7 || m == 8 || m == 13; }
+
+    /** render key: meta + 16 when a growth/fertility lamp is charged (TC4 world getIcon) */
+    @Override
+    public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos) {
+        if (!(state instanceof net.minecraftforge.common.property.IExtendedBlockState ext)) return state;
+        int key = meta(state);
+        TileEntity te = world.getTileEntity(pos);
+        if (key == 7 || te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneLampEssentia l && l.charges > 0) key |= 16;
+        return ext.withProperty(com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.RENDER_KEY, key);
+    }
+
+    @Override public int getArchaicBaseKey(int key) { return key; }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getArchaicIcon(int side, int key) {
+        int m = key & 15;
+        boolean top = side <= 1, on = (key & 16) != 0;
+        if (m == 7) return icon[top ? 9 : 8];
+        if (m == 8) return icon[on ? (top ? 11 : 10) : (top ? 13 : 12)];
+        if (m == 13) return icon[on ? (top ? 15 : 14) : (top ? 17 : 16)];
+        return getIcon(side, m);
+    }
 
     /** TC4 renderWorldBlock meta 0 / drawFaces: 4 walls with outer side icon 3 and inner icon 5, floor of icon 6 */
     @Override
     @SideOnly(Side.CLIENT)
     public List<ArchaicRenderPart> getArchaicRenderParts(int key) {
         List<ArchaicRenderPart> parts = new ArrayList<>();
+        if (isLamp(key & 15)) {
+            IIcon t = getArchaicIcon(1, key), sd = getArchaicIcon(2, key);
+            parts.add(ArchaicRenderPart.box(new AxisAlignedBB(W4, W2, W4, W12, W14, W12), new IIcon[]{t, t, sd, sd, sd, sd}));
+            return parts;
+        }
         if ((key & 15) == 9) {
             parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 1, 1), icon[7]));
             return parts;
@@ -104,7 +138,10 @@ public class BlockMetalDevice extends LegacyBlock {
         list.add(new ItemStack(item, 1, 0));
         list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 2));
+        list.add(new ItemStack(item, 1, 7));
+        list.add(new ItemStack(item, 1, 8));
         list.add(new ItemStack(item, 1, 9));
+        list.add(new ItemStack(item, 1, 13));
         list.add(new ItemStack(item, 1, 14));
     }
 
@@ -121,6 +158,7 @@ public class BlockMetalDevice extends LegacyBlock {
     /** TC4 setBlockBoundsBasedOnState: the relay sits on the face opposite to its orientation, the charger is a small post */
     private AxisAlignedBB boundsFor(IBlockState state, IBlockAccess world, BlockPos pos) {
         int m = meta(state);
+        if (isLamp(m)) return new AxisAlignedBB(W4, W2, W4, W12, W14, W12);
         if (m == 2) return new AxisAlignedBB(W5, 0.5F, W5, W11, 1.0F, W11);
         if (m == 10) return new AxisAlignedBB(0, 0, 0, 1, 2, 1);
         if (m == 11) return new AxisAlignedBB(0, -1, 0, 1, 1, 1);
@@ -145,6 +183,9 @@ public class BlockMetalDevice extends LegacyBlock {
 
     @Override
     public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
+        int lm = meta(state);
+        if (lm == 7) return 15;
+        if ((lm == 8 || lm == 13) && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneLampEssentia l) return l.charges > 0 ? 15 : 8;
         if (meta(state) == 14 && world.getTileEntity(pos) instanceof TileVisRelay r)
             return com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.isNodeValid(r.getParent()) ? 10 : 2;
         return super.getLightValue(state, world, pos);
@@ -170,6 +211,9 @@ public class BlockMetalDevice extends LegacyBlock {
             case 2 -> new TileMagicWorkbenchCharger();
             case 10 -> new com.electrifiedded.thaumcraft4.tiles.TileThaumatorium();
             case 11 -> new com.electrifiedded.thaumcraft4.tiles.TileThaumatoriumTop();
+            case 7 -> new com.electrifiedded.thaumcraft4.tiles.TileArcaneLamp();
+            case 8 -> new com.electrifiedded.thaumcraft4.tiles.TileArcaneLampGrowth();
+            case 13 -> new com.electrifiedded.thaumcraft4.tiles.TileArcaneLampFertility();
             case 14 -> new TileVisRelay();
             default -> null;
         };
@@ -252,6 +296,12 @@ public class BlockMetalDevice extends LegacyBlock {
                 dropBlockAsItem(world, pos, world.getBlockState(pos), 0);
                 world.setBlockToAir(pos);
             }
+        } else if (te instanceof com.electrifiedded.thaumcraft4.tiles.ILampFacing l && meta(world, pos) != 13) {
+            // TC4 drops the light/growth lamp (not fertility) when the block it hangs on is gone
+            if (world.isAirBlock(pos.offset(l.getFacing()))) {
+                dropBlockAsItem(world, pos, world.getBlockState(pos), 0);
+                world.setBlockToAir(pos);
+            }
         } else if (te instanceof TileVisRelay r && meta(world, pos) == 14) {
             if (world.isAirBlock(pos.offset(EnumFacing.byIndex(r.orientation).getOpposite()))) {
                 dropBlockAsItem(world, pos, world.getBlockState(pos), 0);
@@ -267,6 +317,7 @@ public class BlockMetalDevice extends LegacyBlock {
         BlockPos pos = new BlockPos(x, y, z);
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof IInventory inv && !(te instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatoriumTop)) InventoryHelper.dropInventoryItems(world, pos, inv);
+        if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneLamp l && !world.isRemote) l.removeLights();
         if (te instanceof TileCrucible c) c.spillRemnants();
         else if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileAlembic a && a.aspectFilter != null && !world.isRemote)
             world.spawnEntity(new net.minecraft.entity.item.EntityItem(world, x + 0.5F, y + 0.5F, z + 0.5F, new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemResource, 1, 13)));

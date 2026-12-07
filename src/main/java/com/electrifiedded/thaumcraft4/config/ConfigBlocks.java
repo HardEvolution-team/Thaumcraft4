@@ -87,6 +87,8 @@ public class ConfigBlocks {
         blockWoodenDevice = new BlockWoodenDevice().setTranslationKey("blockWoodenDevice");
         LegacyGameRegistry.registerBlock(blockWoodenDevice, BlockWoodenDeviceItem.class, "blockWoodenDevice");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileBellows.class, new ResourceLocation(Reference.MOD_ID, "TileBellows"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileSensor.class, new ResourceLocation(Reference.MOD_ID, "TileSensor"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcanePressurePlate.class, new ResourceLocation(Reference.MOD_ID, "TileArcanePressurePlate"));
 
         blockStairsGreatwood = new BlockCosmeticStairs(LegacyMetaBlock.state(blockWoodenDevice, 6)).setTranslationKey("blockStairsGreatwood");
         LegacyGameRegistry.registerBlock(blockStairsGreatwood, "blockStairsGreatwood");
@@ -153,6 +155,9 @@ public class ConfigBlocks {
         blockMetalDevice = new BlockMetalDevice().setTranslationKey("blockMetalDevice");
         LegacyGameRegistry.registerBlock(blockMetalDevice, BlockMetalDeviceItem.class, "blockMetalDevice");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileVisRelay.class, new ResourceLocation(Reference.MOD_ID, "TileVisRelay"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneLamp.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneLamp"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneLampGrowth.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneLampGrowth"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneLampFertility.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneLampFertility"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileMagicWorkbenchCharger.class, new ResourceLocation(Reference.MOD_ID, "TileMagicWorkbenchCharger"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized.class, new ResourceLocation(Reference.MOD_ID, "TileNodeEnergized"));
         {

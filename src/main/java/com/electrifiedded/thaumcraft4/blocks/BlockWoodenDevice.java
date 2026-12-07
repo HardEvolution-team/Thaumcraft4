@@ -1,36 +1,54 @@
 package com.electrifiedded.thaumcraft4.blocks;
 
 import com.electrifiedded.archaiclib.legacy.block.LegacyBlock;
+import com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock;
+import com.electrifiedded.archaiclib.v1710.api.block.ArchaicRenderPart;
 import com.electrifiedded.archaiclib.v1710.api.client.IIcon;
 import com.electrifiedded.archaiclib.v1710.api.client.IIconRegister;
 import com.electrifiedded.thaumcraft4.TC4Tab;
+import com.electrifiedded.thaumcraft4.config.TC4Config;
+import com.electrifiedded.thaumcraft4.tiles.TileArcanePressurePlate;
+import com.electrifiedded.thaumcraft4.tiles.TileOwned;
+import com.electrifiedded.thaumcraft4.tiles.TileSensor;
+import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumBlockRenderType;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.world.World;
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumParticleTypes;
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
- * TC4 blockWoodenDevice. Ported so far: 6 greatwood planks, 7 silverwood planks. Devices come with their stages:
- * 0 arcane bellows, 1 arcane ear, 2/3 arcane pressure plate, 4 bore base, 5 arcane bore (stage 9), 8 banners (9.3).
+ * TC4 blockWoodenDevice. Ported so far: 0 arcane bellows, 1 arcane ear, 2/3 arcane pressure plate (off/on), 6 greatwood planks,
+ * 7 silverwood planks. Still to come: 4 bore base, 5 arcane bore, 8 banners.
  */
 public class BlockWoodenDevice extends LegacyBlock {
     @SideOnly(Side.CLIENT)
     public IIcon iconDefault, iconSilverwood, iconGreatwood;
+    public IIcon[] iconAPPlate = new IIcon[3], iconAEar = new IIcon[7];
 
     public BlockWoodenDevice() {
         super(Material.WOOD);
@@ -46,6 +64,9 @@ public class BlockWoodenDevice extends LegacyBlock {
         iconDefault = ir.registerIcon("thaumcraft4:woodplain");
         iconSilverwood = ir.registerIcon("thaumcraft4:planks_silverwood");
         iconGreatwood = ir.registerIcon("thaumcraft4:planks_greatwood");
+        for (int i = 0; i < 3; i++) iconAPPlate[i] = ir.registerIcon("thaumcraft4:applate" + (i + 1));
+        String[] ear = {"arcaneearsideon", "arcaneearsideoff", "arcaneearbottom", "arcaneeartopon", "arcaneeartopoff", "arcaneearbellside", "arcaneearbelltop"};
+        for (int i = 0; i < 7; i++) iconAEar[i] = ir.registerIcon("thaumcraft4:" + ear[i]);
     }
 
     @Override
@@ -53,22 +74,92 @@ public class BlockWoodenDevice extends LegacyBlock {
     public IIcon getIcon(int side, int meta) {
         if (meta == 6) return iconGreatwood;
         if (meta == 7) return iconSilverwood;
+        if (meta == 2 || meta == 3) return iconAPPlate[0];
+        if (meta == 1) return earIcon(side, 0);
         return iconDefault;
+    }
+
+    /** TC4 getIcon with renderState: 0 = ear off, 1 = ear on, 2 = the bell */
+    @SideOnly(Side.CLIENT)
+    private IIcon earIcon(int side, int state) {
+        if (state == 2) return side <= 1 ? iconAEar[6] : iconAEar[5];
+        if (side == 0) return iconAEar[2];
+        if (side == 1) return iconAEar[state == 1 ? 3 : 4];
+        return iconAEar[0];
+    }
+
+    // ---- render keys: meta | extra << 4 (ear: signal, plate: trigger mode) ---------------------------------------
+
+    @Override protected boolean hasWorldRenderKey() { return true; }
+
+    @Override
+    public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos) {
+        if (!(state instanceof net.minecraftforge.common.property.IExtendedBlockState ext)) return state;
+        int md = meta(state), key = md;
+        TileEntity te = world.getTileEntity(pos);
+        if (md == 1 && te instanceof TileSensor s && s.redstoneSignal > 0) key |= 16;
+        else if ((md == 2 || md == 3) && te instanceof TileArcanePressurePlate p) key |= (p.setting & 3) << 4;
+        return ext.withProperty(LegacyMetaBlock.RENDER_KEY, key);
+    }
+
+    @Override public int getArchaicBaseKey(int key) { return key; }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getArchaicIcon(int side, int key) {
+        int md = key & 15;
+        if (md == 1) return earIcon(side, (key >> 4) & 1);
+        if (md == 2 || md == 3) return iconAPPlate[Math.min(2, (key >> 4) & 3)];
+        return getIcon(side, md);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public List<ArchaicRenderPart> getArchaicRenderParts(int key) {
+        int md = key & 15;
+        List<ArchaicRenderPart> parts = new ArrayList<>();
+        if (md == 2 || md == 3) {
+            parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0.0625, 0, 0.0625, 0.9375, md == 2 ? 0.0625 : 0.03125, 0.9375), getArchaicIcon(1, key)));
+            return parts;
+        }
+        if (md != 1) return null;
+        int on = (key >> 4) & 1;
+        double w1 = 1 / 16.0, w3 = 3 / 16.0, w4 = 4 / 16.0, w5 = 5 / 16.0, w11 = 11 / 16.0, w12 = 12 / 16.0, w13 = 13 / 16.0, w15 = 15 / 16.0;
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, w3, 1), icons(on)));
+        parts.add(ArchaicRenderPart.box(new AxisAlignedBB(w4, w3, w4, w12, 1, w12), icons(on)));
+        IIcon[] bell = icons(2);
+        double[][] b = {{w4, .5, w1, w12, 1, w3}, {w5, .5, w3, w11, w15, w4}, {w1, .5, w4, w3, 1, w12}, {w3, .5, w5, w4, w15, w11},
+                {w4, .5, w13, w12, 1, w15}, {w5, .5, w12, w11, w15, w13}, {w13, .5, w4, w15, 1, w12}, {w12, .5, w5, w13, w15, w11}};
+        for (double[] a : b) parts.add(ArchaicRenderPart.box(new AxisAlignedBB(a[0], a[1], a[2], a[3], a[4], a[5]), bell));
+        return parts;
+    }
+
+    @SideOnly(Side.CLIENT)
+    private IIcon[] icons(int state) {
+        IIcon[] r = new IIcon[6];
+        for (int s = 0; s < 6; s++) r[s] = earIcon(s, state);
+        return r;
     }
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, 0));
-        list.add(new ItemStack(item, 1, 6));
-        list.add(new ItemStack(item, 1, 7));
+        for (int m : new int[]{0, 1, 2, 6, 7}) list.add(new ItemStack(item, 1, m));
     }
 
-    private static final AxisAlignedBB BELLOWS_BOX = new AxisAlignedBB(0.1, 0, 0.1, 0.9, 1, 0.9);
+    private static final int TICK_RATE = 20;
 
-    /** meta 0 = arcane bellows (TESR, thin box, not opaque); every other meta is a plain cube */
-    @Override public boolean isOpaqueCube(IBlockState state) { return meta(state) != 0; }
-    @Override public boolean isFullCube(IBlockState state) { return meta(state) != 0; }
-    @Override public int getLightOpacity(IBlockState state, IBlockAccess world, BlockPos pos) { return meta(state) == 0 ? 0 : 255; }
+    // ---- shape ---------------------------------------------------------------------------------------------------
+
+    private static final AxisAlignedBB BELLOWS_BOX = new AxisAlignedBB(0.1, 0, 0.1, 0.9, 1, 0.9);
+    private static final AxisAlignedBB PLATE_OFF = new AxisAlignedBB(0.0625, 0, 0.0625, 0.9375, 0.0625, 0.9375);
+    private static final AxisAlignedBB PLATE_ON = new AxisAlignedBB(0.0625, 0, 0.0625, 0.9375, 0.03125, 0.9375);
+
+    private static boolean planks(int m) { return m == 6 || m == 7; }
+
+    /** the bellows (TESR), ear and plate are not cubes; only the planks are opaque */
+    @Override public boolean isOpaqueCube(IBlockState state) { return planks(meta(state)); }
+    @Override public boolean isFullCube(IBlockState state) { return planks(meta(state)); }
+    @Override public int getLightOpacity(IBlockState state, IBlockAccess world, BlockPos pos) { return planks(meta(state)) ? 255 : 0; }
 
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
@@ -77,35 +168,239 @@ public class BlockWoodenDevice extends LegacyBlock {
 
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
-        return meta(state) == 0 ? BlockFaceShape.UNDEFINED : BlockFaceShape.SOLID;
+        int m = meta(state);
+        return planks(m) ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
+    }
+
+    private static AxisAlignedBB boundsFor(int m) {
+        return switch (m) {
+            case 0 -> BELLOWS_BOX;
+            case 2 -> PLATE_OFF;
+            case 3 -> PLATE_ON;
+            default -> FULL_BLOCK_AABB;
+        };
+    }
+
+    @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return boundsFor(meta(state)); }
+    @Override public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) { return boundsFor(meta(state)).offset(pos); }
+
+    /** plates and (later) banners can be walked through */
+    @Override
+    public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
+        int m = meta(state);
+        if (m == 2 || m == 3) return NULL_AABB;
+        return m == 0 ? BELLOWS_BOX : FULL_BLOCK_AABB;
     }
 
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
-        return meta(state) == 0 ? BELLOWS_BOX : FULL_BLOCK_AABB;
+    public net.minecraft.block.material.EnumPushReaction getPushReaction(IBlockState state) {
+        int m = meta(state);
+        return m == 2 || m == 3 ? net.minecraft.block.material.EnumPushReaction.DESTROY : super.getPushReaction(state);
     }
+
+    // ---- tiles ---------------------------------------------------------------------------------------------------
 
     @Override
-    public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) {
-        return getBoundingBox(state, world, pos).offset(pos);
+    public boolean hasTileEntity(IBlockState state) {
+        int m = meta(state);
+        return m >= 0 && m <= 3;
     }
-
-    @Override public boolean hasTileEntity(IBlockState state) { return meta(state) == 0; }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return meta(state) == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileBellows() : null;
+        return switch (meta(state)) {
+            case 0 -> new com.electrifiedded.thaumcraft4.tiles.TileBellows();
+            case 1 -> new TileSensor();
+            case 2, 3 -> new TileArcanePressurePlate();
+            default -> null;
+        };
     }
+
+    @Override
+    public void onBlockPlacedBy(World w, int x, int y, int z, EntityLivingBase p, ItemStack s) {
+        TileEntity tile = w.getTileEntity(new BlockPos(x, y, z));
+        if (tile instanceof TileOwned owned && p instanceof EntityPlayer player) {
+            owned.owner = player.getName();
+            tile.markDirty();
+        }
+    }
+
+    @Override
+    public void onBlockAdded(World world, int x, int y, int z) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (meta(world, pos) == 1 && world.getTileEntity(pos) instanceof TileSensor s) {
+            s.updateTone();
+            s.markDirty();
+        }
+    }
+
+    @Override
+    public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
+        BlockPos pos = new BlockPos(x, y, z);
+        if (meta(world, pos) == 1 && world.getTileEntity(pos) instanceof TileSensor s) s.updateTone();
+    }
+
+    // ---- redstone ------------------------------------------------------------------------------------------------
+
+    @Override public boolean canProvidePower(IBlockState state) { return true; }
 
     @Override
     public boolean canConnectRedstone(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
-        return meta(state) != 0 && super.canConnectRedstone(state, world, pos, side);
+        int m = meta(state);
+        if (m == 0) return false;
+        return m >= 1 && m <= 5 || super.canConnectRedstone(state, world, pos, side);
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public int getWeakPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        int m = meta(state);
+        if (m == 1) return world.getTileEntity(pos) instanceof TileSensor s && s.redstoneSignal > 0 ? 15 : 0;
+        return m == 3 ? 15 : 0;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public int getStrongPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        int m = meta(state);
+        if (m == 1) return getWeakPower(state, world, pos, side);
+        return m == 3 && side == EnumFacing.UP ? 15 : 0;
+    }
+
+    // ---- interaction ---------------------------------------------------------------------------------------------
+
+    @Override
+    public boolean onBlockActivated(World w, int x, int y, int z, EntityPlayer p, int side, float hx, float hy, float hz) {
+        BlockPos pos = new BlockPos(x, y, z);
+        int m = meta(w, pos);
+        if (m != 1 && m != 2 && m != 3) return false;
+        if (w.isRemote) return true;
+        TileEntity te = w.getTileEntity(pos);
+        if (m == 1 && te instanceof TileSensor s) {
+            s.changePitch();
+            s.triggerNote(w, pos, true);
+        } else if (te instanceof TileArcanePressurePlate pl && (pl.owner.equals(p.getName()) || pl.accessList.contains("1" + p.getName()))) {
+            pl.setting = (byte) ((pl.setting + 1) % 3);
+            p.sendStatusMessage(new TextComponentString(switch (pl.setting) {
+                case 0 -> "It will now trigger on everything.";
+                case 1 -> "It will now trigger on everything except you.";
+                default -> "It will now trigger on just you.";
+            }), false);
+            w.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK, SoundCategory.BLOCKS, 0.1F, 0.9F);
+            pl.markDirty();
+            IBlockState st = w.getBlockState(pos);
+            w.notifyBlockUpdate(pos, st, st, 3);
+        }
+        return true;
+    }
+
+    /** TC4 block events: id -1..4 = note (tone), param = note 0..24 */
+    @Override
     public boolean onBlockEventReceived(World world, int x, int y, int z, int id, int param) {
-        TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+        BlockPos pos = new BlockPos(x, y, z);
+        if (id >= -1 && id <= 4 && meta(world, pos) == 1) {
+            if (id >= 0) {
+                SoundEvent snd = switch (id) {
+                    case 1 -> SoundEvents.BLOCK_NOTE_BASEDRUM;
+                    case 2 -> SoundEvents.BLOCK_NOTE_SNARE;
+                    case 3 -> SoundEvents.BLOCK_NOTE_HAT;
+                    case 4 -> SoundEvents.BLOCK_NOTE_BASS;
+                    default -> SoundEvents.BLOCK_NOTE_HARP;
+                };
+                world.playSound(null, pos, snd, SoundCategory.BLOCKS, 3.0F, (float) Math.pow(2.0, (param - 12) / 12.0));
+            }
+            world.spawnParticle(EnumParticleTypes.NOTE, x + 0.5, y + 1.2, z + 0.5, param / 24.0, 0.0, 0.0);
+            return true;
+        }
+        TileEntity te = world.getTileEntity(pos);
         return te != null && te.receiveClientEvent(id, param);
+    }
+
+    // ---- pressure plate ------------------------------------------------------------------------------------------
+
+    @Override
+    public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+        if (!world.isRemote && meta(world, new BlockPos(x, y, z)) == 2) checkPlate(world, new BlockPos(x, y, z));
+    }
+
+    @Override
+    public void updateTick(World world, int x, int y, int z, Random rand) {
+        if (!world.isRemote && meta(world, new BlockPos(x, y, z)) == 3) checkPlate(world, new BlockPos(x, y, z));
+    }
+
+    private void checkPlate(World world, BlockPos pos) {
+        boolean wasOn = meta(world, pos) == 3, on = false;
+        byte setting = 0;
+        String owner = "";
+        List<String> access = new ArrayList<>();
+        if (world.getTileEntity(pos) instanceof TileArcanePressurePlate t) {
+            setting = t.setting;
+            owner = t.owner;
+            access = t.accessList;
+        }
+        double e = 0.125;
+        AxisAlignedBB box = new AxisAlignedBB(pos.getX() + e, pos.getY(), pos.getZ() + e, pos.getX() + 1 - e, pos.getY() + 0.25, pos.getZ() + 1 - e);
+        List<? extends Entity> found = setting == 2 ? world.getEntitiesWithinAABB(EntityPlayer.class, box) : world.getEntitiesWithinAABB(Entity.class, box);
+        for (Entity en : found) {
+            if (en.doesEntityNotTriggerPressurePlate()) continue;
+            if (en instanceof EntityPlayer pl && setting != 0) {
+                boolean allowed = pl.getName().equals(owner) || access.contains("0" + pl.getName()) || access.contains("1" + pl.getName());
+                if (setting == 1 && allowed || setting == 2 && !allowed) continue;
+            }
+            on = true;
+            break;
+        }
+        if (on != wasOn) {
+            LegacyMetaBlock.setMeta(world, pos, on ? 3 : 2, 2);
+            world.notifyNeighborsOfStateChange(pos, this, false);
+            world.notifyNeighborsOfStateChange(pos.down(), this, false);
+            world.markBlockRangeForRenderUpdate(pos, pos);
+            world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, SoundEvents.UI_BUTTON_CLICK, SoundCategory.BLOCKS, 0.2F, on ? 0.6F : 0.5F);
+        }
+        if (on) world.scheduleUpdate(pos, this, TICK_RATE);
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        if (meta == 3) {
+            BlockPos pos = new BlockPos(x, y, z);
+            world.notifyNeighborsOfStateChange(pos, this, false);
+            world.notifyNeighborsOfStateChange(pos.down(), this, false);
+        }
+    }
+
+    @Override
+    public boolean canEntityDestroy(IBlockState state, IBlockAccess world, BlockPos pos, Entity entity) {
+        int m = meta(state);
+        return m != 2 && m != 3 && super.canEntityDestroy(state, world, pos, entity);
+    }
+
+    // ---- warded plate / misc -------------------------------------------------------------------------------------
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public float getBlockHardness(IBlockState state, World world, BlockPos pos) {
+        int m = meta(state);
+        if (m == 2 || m == 3) return TC4Config.wardedStone ? -1.0F : 2.0F;
+        return super.getBlockHardness(state, world, pos);
+    }
+
+    @Override
+    public float getExplosionResistance(World world, BlockPos pos, Entity exploder, Explosion explosion) {
+        int m = meta(world, pos);
+        return m == 2 || m == 3 ? 999.0F : super.getExplosionResistance(world, pos, exploder, explosion);
+    }
+
+    @Override
+    public void onBlockExploded(World world, BlockPos pos, Explosion explosion) {
+        int m = meta(world, pos);
+        if (m != 2 && m != 3) super.onBlockExploded(world, pos, explosion);
+    }
+
+    @Override
+    public Item getItemDropped(int meta, Random rand, int fortune) {
+        if (TC4Config.wardedStone && (meta == 2 || meta == 3)) return net.minecraft.init.Items.AIR;
+        return super.getItemDropped(meta, rand, fortune);
     }
 
     @Override
@@ -114,19 +409,18 @@ public class BlockWoodenDevice extends LegacyBlock {
     }
 
     @Override
-    public boolean isSideSolid(net.minecraft.block.state.IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
-        return true;
+    public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        int m = meta(state);
+        return m == 4 || planks(m);
     }
 
     @Override
     public int getFlammability(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        int m = meta(world, pos);
-        return m == 6 || m == 7 ? 20 : 0;
+        return planks(meta(world, pos)) ? 20 : 0;
     }
 
     @Override
     public int getFireSpreadSpeed(IBlockAccess world, BlockPos pos, EnumFacing face) {
-        int m = meta(world, pos);
-        return m == 6 || m == 7 ? 5 : 0;
+        return planks(meta(world, pos)) ? 5 : 0;
     }
 }

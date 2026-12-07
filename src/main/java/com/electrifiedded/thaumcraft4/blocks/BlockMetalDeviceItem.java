@@ -18,6 +18,11 @@ public class BlockMetalDeviceItem extends ItemBlockMeta {
     public boolean placeBlockAt(ItemStack stack, EntityPlayer player, World world, BlockPos pos, EnumFacing side,
                                 float hitX, float hitY, float hitZ, IBlockState newState) {
         boolean placed = super.placeBlockAt(stack, player, world, pos, side, hitX, hitY, hitZ, newState);
+        if (placed && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.ILampFacing l) {
+            l.setFacing(side.getOpposite());
+            world.getTileEntity(pos).markDirty();
+            world.notifyBlockUpdate(pos, newState, newState, 3);
+        }
         if (placed && stack.getMetadata() == 14) {
             TileEntity te = world.getTileEntity(pos);
             if (te instanceof TileVisRelay r) {

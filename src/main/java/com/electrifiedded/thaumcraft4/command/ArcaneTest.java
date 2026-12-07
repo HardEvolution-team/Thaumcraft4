@@ -257,6 +257,9 @@ final class ArcaneTest {
         if (a[2].equals("construct")) return construct(p, a);
         if (a[2].equals("infernal")) return infernal(p, a);
         if (a[2].equals("bellows")) return bellows(p, a);
+        if (a[2].equals("ear")) return ear(p, a);
+        if (a[2].equals("plate")) return plate(p, a);
+        if (a[2].equals("lamps")) return lamps(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
         for (Object o : ThaumcraftApi.getCraftingRecipes())
@@ -419,5 +422,113 @@ final class ArcaneTest {
                 .filter(e -> e.getItem().getItem() == net.minecraft.init.Items.IRON_INGOT).mapToInt(e -> e.getItem().getCount()).sum();
         return "infernal: tile=" + (t != null) + (t != null ? " cook=" + t.furnaceCookTime + "/" + t.furnaceMaxCookTime + " facing=" + t.facingX + "," + t.facingZ : "") + " ingotStacks=" + items + " ingots=" + ingots + " blazes=" + blaze
                 + " corner=" + w.getBlockState(o.add(0, 2, 0)).getBlock().getRegistryName();
+    }
+
+    /** 9.1: arcane ear + note block on stone; `ear trigger` plays the note block, `ear check` reads the ear (signal lasts 10 ticks, so send both in one RCON session) */
+    static String ear(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(4, 0, -44);
+        String mode = a.length > 3 ? a[3] : "trigger";
+        BlockPos ear = base, nb = base.add(6, 0, 0);
+        if (mode.equals("trigger")) {
+            for (BlockPos q : new BlockPos[]{ear, nb}) {
+                w.setBlockState(q.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+                w.setBlockToAir(q.up());
+            }
+            w.setBlockState(ear, LegacyMetaBlock.state(ConfigBlocks.blockWoodenDevice, 1), 3);
+            w.setBlockState(nb, net.minecraft.init.Blocks.NOTEBLOCK.getDefaultState(), 3);
+            com.electrifiedded.thaumcraft4.tiles.TileSensor s = (com.electrifiedded.thaumcraft4.tiles.TileSensor) w.getTileEntity(ear);
+            s.updateTone();
+            s.note = 7;
+            net.minecraft.tileentity.TileEntityNote tn = (net.minecraft.tileentity.TileEntityNote) w.getTileEntity(nb);
+            tn.note = 7;
+            tn.triggerNote(w, nb);
+            return "ear trigger: tone=" + s.tone + " note=" + s.note;
+        }
+        com.electrifiedded.thaumcraft4.tiles.TileSensor s = (com.electrifiedded.thaumcraft4.tiles.TileSensor) w.getTileEntity(ear);
+        int power = w.getStrongPower(ear);
+        return "ear check: signal=" + s.redstoneSignal + " strongPower=" + power + " tone=" + s.tone;
+    }
+
+    /** 9.1: arcane pressure plate with a pig standing on it: modes 0/1/2 (everything / everyone but the owner / only the owner) */
+    static String plate(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos pos = p.getPosition().add(4, 0, -48);
+        w.setBlockState(pos.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(pos, LegacyMetaBlock.state(ConfigBlocks.blockWoodenDevice, 2), 3);
+        com.electrifiedded.thaumcraft4.tiles.TileArcanePressurePlate t = (com.electrifiedded.thaumcraft4.tiles.TileArcanePressurePlate) w.getTileEntity(pos);
+        t.owner = p.getName();
+        net.minecraft.entity.passive.EntityPig pig = new net.minecraft.entity.passive.EntityPig(w);
+        pig.setPosition(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        w.spawnEntity(pig);
+        com.electrifiedded.thaumcraft4.blocks.BlockWoodenDevice b = (com.electrifiedded.thaumcraft4.blocks.BlockWoodenDevice) ConfigBlocks.blockWoodenDevice;
+        StringBuilder sb = new StringBuilder("plate:");
+        for (int mode = 0; mode < 3; mode++) {
+            t.setting = (byte) mode;
+            LegacyMetaBlock.setMeta(w, pos, 2, 2);
+            b.onEntityCollidedWithBlock(w, pos.getX(), pos.getY(), pos.getZ(), pig);
+            int afterStep = LegacyMetaBlock.meta(w, pos), power = w.getStrongPower(pos.down());
+            b.updateTick(w, pos.getX(), pos.getY(), pos.getZ(), w.rand);
+            sb.append(" mode").append(mode).append(" meta=").append(afterStep).append(" power(below)=").append(power);
+        }
+        pig.setDead();
+        return sb.toString() + " (pig on the plate: expect meta 3,3,2)";
+    }
+
+    /** 9.1 lamps: light lamp ticks -> airy lights, break -> removed; growth lamp on wheat; fertility lamp on 2 cows */
+    static String lamps(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos base = p.getPosition().add(-40, 6, 40);
+        StringBuilder sb = new StringBuilder("lamps:");
+        // light lamp hanging under a stone block
+        w.setBlockState(base.up(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(base, LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 7), 3);
+        com.electrifiedded.thaumcraft4.tiles.TileArcaneLamp l = (com.electrifiedded.thaumcraft4.tiles.TileArcaneLamp) w.getTileEntity(base);
+        l.facing = net.minecraft.util.EnumFacing.UP;
+        for (int i = 0; i < 400; i++) l.updateEntity();
+        sb.append(" lights=").append(countLights(w, base)).append(" light=").append(w.getBlockState(base).getLightValue(w, base));
+        w.setBlockToAir(base);
+        sb.append(" afterBreak=").append(countLights(w, base));
+        // growth lamp over farmland wheat
+        BlockPos g = base.add(20, 0, 0);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            w.setBlockState(g.add(x, -3, z), net.minecraft.init.Blocks.FARMLAND.getDefaultState(), 3);
+            w.setBlockState(g.add(x, -2, z), net.minecraft.init.Blocks.WHEAT.getDefaultState(), 3);
+        }
+        w.setBlockState(g.up(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(g, LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 8), 3);
+        com.electrifiedded.thaumcraft4.tiles.TileArcaneLampGrowth gl = (com.electrifiedded.thaumcraft4.tiles.TileArcaneLampGrowth) w.getTileEntity(g);
+        gl.facing = net.minecraft.util.EnumFacing.UP;
+        gl.charges = 100;
+        w.checkLight(g);
+        for (int i = 0; i < 300; i++) gl.updateEntity();
+        int ages = 0;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) ages += w.getBlockState(g.add(x, -2, z)).getValue(net.minecraft.block.BlockCrops.AGE);
+        sb.append(" growth: charges=").append(gl.charges).append(" wheatAgeSum=").append(ages).append("/175 cropLight=").append(w.getLightFromNeighbors(g.add(0, -1, 0))).append(" light=").append(w.getBlockState(g).getLightValue(w, g));
+        // fertility lamp + 2 cows
+        BlockPos f = base.add(-20, 0, 0);
+        w.setBlockState(f.up(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        w.setBlockState(f, LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 13), 3);
+        com.electrifiedded.thaumcraft4.tiles.TileArcaneLampFertility fl = (com.electrifiedded.thaumcraft4.tiles.TileArcaneLampFertility) w.getTileEntity(f);
+        fl.facing = net.minecraft.util.EnumFacing.UP;
+        fl.charges = 4;
+        java.util.List<net.minecraft.entity.passive.EntityCow> cows = new java.util.ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            net.minecraft.entity.passive.EntityCow c = new net.minecraft.entity.passive.EntityCow(w);
+            c.setPosition(f.getX() + 0.5 + i, f.getY() - 2, f.getZ() + 0.5);
+            w.spawnEntity(c);
+            cows.add(c);
+        }
+        fl.updateEntity();
+        sb.append(" fertility: charges=").append(fl.charges).append(" inLove=").append(cows.get(0).isInLove()).append(",").append(cows.get(1).isInLove());
+        cows.forEach(net.minecraft.entity.Entity::setDead);
+        return sb.append(" (expect lights>0, afterBreak=0, light 15, wheat grown, fertility charges=2 both in love)").toString();
+    }
+
+    private static int countLights(World w, BlockPos c) {
+        int n = 0;
+        for (BlockPos q : BlockPos.getAllInBoxMutable(c.add(-15, -15, -15), c.add(15, 15, 15)))
+            if (w.getBlockState(q).getBlock() == ConfigBlocks.blockAiry && LegacyMetaBlock.meta(w, q) == 3) n++;
+        return n;
     }
 }
