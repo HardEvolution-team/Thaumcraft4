@@ -36,6 +36,7 @@ public class BlockEldritchNothing extends LegacyBlock {
         setResistance(6000000.0F);
         setStepSound(SoundType.CLOTH);
         setLightLevel(0.2F);
+        setLightOpacity(255); // 1.12 light engine: translucent emitting blocks filling the whole dimension made every block break recalculate light through the void (freeze)
         setTickRandomly(true);
     }
 

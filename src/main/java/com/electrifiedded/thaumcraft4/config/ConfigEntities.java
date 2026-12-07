@@ -28,11 +28,11 @@ public final class ConfigEntities {
     private static int id = 0;
 
     private static void reg(Class<? extends Entity> c, String name, int range, int freq, boolean vel) {
-        EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, name), c, name, id++, Thaumcraft4.instance, range, freq, vel);
+        EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, name), c, Reference.MOD_ID + "." + name, id++, Thaumcraft4.instance, range, freq, vel);
     }
 
     private static void reg(Class<? extends Entity> c, String name, int range, int freq, boolean vel, int egg1, int egg2) {
-        EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, name), c, name, id++, Thaumcraft4.instance, range, freq, vel, egg1, egg2);
+        EntityRegistry.registerModEntity(new ResourceLocation(Reference.MOD_ID, name), c, Reference.MOD_ID + "." + name, id++, Thaumcraft4.instance, range, freq, vel, egg1, egg2);
     }
 
     public static void init() {

@@ -49,7 +49,7 @@ public class TileNode extends TileThaumcraft implements INode, com.electrifiedde
     /** Hard-mode tainted node: BlockTaintFibres.spreadFibres. */
     public static FibreSpreader fibreSpreader = (w, x, y, z) -> false;
     /** Server: PacketFXBlockZap from (fx,fy,fz) to (tx,ty,tz). */
-    public static ZapFx zapFx = (w, fx, fy, fz, tx, ty, tz) -> { };
+    public static ZapFx zapFx = (w, fx, fy, fz, tx, ty, tz) -> com.electrifiedded.thaumcraft4.network.MsgBlockZap.send(w, fx, fy, fz, tx, ty, tz);
     /** Client: hungry node sucks particles off a block. */
     public static HungryFx hungryFx = (w, pos, node, state) -> { };
 

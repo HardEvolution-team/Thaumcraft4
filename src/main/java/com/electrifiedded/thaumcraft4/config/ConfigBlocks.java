@@ -172,7 +172,7 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarBrain.class, new ResourceLocation(Reference.MOD_ID, "TileJarBrain"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarNode.class, new ResourceLocation(Reference.MOD_ID, "TileJarNode"));
         blockEssentiaReservoir = new BlockEssentiaReservoir().setTranslationKey("blockEssentiaReservoir");
-        LegacyGameRegistry.registerBlock(blockEssentiaReservoir, ItemBlockMeta.class, "blockEssentiaReservoir");
+        LegacyGameRegistry.registerBlock(blockEssentiaReservoir, com.electrifiedded.thaumcraft4.blocks.BlockEssentiaReservoirItem.class, "blockEssentiaReservoir");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir.class, new ResourceLocation(Reference.MOD_ID, "TileEssentiaReservoir"));
         blockTube = new BlockTube().setTranslationKey("blockTube");
         LegacyGameRegistry.registerBlock(blockTube, BlockTubeItem.class, "blockTube");

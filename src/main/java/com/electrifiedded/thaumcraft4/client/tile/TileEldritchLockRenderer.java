@@ -73,6 +73,18 @@ public class TileEldritchLockRenderer extends TileEntitySpecialRenderer<TileEldr
             mc.getRenderItem().renderItem(tablet, ItemCameraTransforms.TransformType.FIXED);
             GlStateManager.popMatrix();
         }
-        if (dir.getIndex() >= 2) EldritchPlanes.draw(dir.getIndex(), x, y, z, 1, 0.5F);
+        EldritchTunnelPlanes tp = EldritchTunnelPlanes.I;
+        tp.inrange = mc.getRenderViewEntity() != null && mc.getRenderViewEntity().getDistanceSq(te.getPos().getX() + 0.5, te.getPos().getY() + 0.5, te.getPos().getZ() + 0.5) < 512.0;
+        GlStateManager.pushMatrix();
+        GlStateManager.disableFog(); GlStateManager.disableCull();
+        switch (dir.getIndex()) {
+            case 2 -> tp.drawPlaneZNeg(x, y, z, pt, 3, 0.5F);
+            case 3 -> tp.drawPlaneZPos(x, y, z, pt, 3, 0.5F);
+            case 4 -> tp.drawPlaneXNeg(x, y, z, pt, 3, 0.5F);
+            case 5 -> tp.drawPlaneXPos(x, y, z, pt, 3, 0.5F);
+            default -> { }
+        }
+        GlStateManager.enableFog(); GlStateManager.enableCull();
+        GlStateManager.popMatrix();
     }
 }

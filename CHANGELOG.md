@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.71
+- Eldritch obelisk, locking mechanism and void border blocks use the original GL texgen parallax tunnel (16 layers) instead of the flat approximation
+- Aura nodes visibly fight again: the discharge lightning bolt (FXLightningBolt fractal port) is wired to the node transfer
+- Essentia reservoir: correct name, glass body, inventory model, tube face points at the clicked block
+- Eldritch portal is drawn again (quad was back-face culled in 1.12; texture is white-tinted like the original)
+- Outer Lands void blocks no longer let light propagate through them (block-break freeze in the dimension)
+- Mod entities use the modid-prefixed entity name, so champion/eldritch mob name tags are localized
+
 ## 0.0.70
 - Aura nodes: thaumometer shows the node name, type and the real scan aspects (was '?'); breaking a node drops wisp essences again
 - Cultists and the leader render their armor

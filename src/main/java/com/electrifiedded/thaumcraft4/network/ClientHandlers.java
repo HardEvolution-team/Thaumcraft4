@@ -77,19 +77,16 @@ final class ClientHandlers {
         });
     }
 
-    /** TC4 nodeBolt: a jagged line of violet sparks (the real bolt renderer is 14.3) */
+    /** TC4 ClientProxy.nodeBolt(world, x, y, z, x2, y2, z2): a violet fractal bolt */
     static void blockZap(MsgBlockZap m) {
         Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(() -> {
             if (mc.world == null) return;
-            java.util.Random r = mc.world.rand;
-            int n = 14;
-            for (int a = 0; a <= n; a++) {
-                float f = a / (float) n;
-                mc.world.spawnParticle(net.minecraft.util.EnumParticleTypes.REDSTONE,
-                        m.x + (m.tx - m.x) * f + (r.nextFloat() - 0.5F) * 0.3F, m.y + (m.ty - m.y) * f + (r.nextFloat() - 0.5F) * 0.3F,
-                        m.z + (m.tz - m.z) * f + (r.nextFloat() - 0.5F) * 0.3F, 0.6F, 0.4F, 1.0F);
-            }
+            com.electrifiedded.thaumcraft4.client.fx.FXLightningBolt bolt = new com.electrifiedded.thaumcraft4.client.fx.FXLightningBolt(
+                    mc.world, m.x, m.y, m.z, m.tx, m.ty, m.tz, mc.world.rand.nextLong(), 10, 4.0F, 5);
+            bolt.defaultFractal();
+            bolt.setType(0);
+            bolt.finalizeBolt();
         });
     }
 }

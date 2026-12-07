@@ -28,7 +28,16 @@ public class TileEldritchObeliskRenderer extends TileEntitySpecialRenderer<TileE
         float count = (mc.getRenderViewEntity() != null ? mc.getRenderViewEntity().ticksExisted : 0) + pt;
         float bob = MathHelper.sin(count / 10.0F) * 0.1F + 0.1F;
         boolean outer = te.getWorld() != null && te.getWorld().provider.getDimension() == TC4Config.dimensionOuterId;
-        for (int f = 2; f < 6; f++) EldritchPlanes.draw(f, x, y + 1.0 + bob, z, 3, 0.99F);
+        EldritchTunnelPlanes tp = EldritchTunnelPlanes.I;
+        tp.inrange = mc.getRenderViewEntity() != null && mc.getRenderViewEntity().getDistanceSq(te.getPos().getX() + 0.5, te.getPos().getY() + 0.5, te.getPos().getZ() + 0.5) < 512.0;
+        GlStateManager.pushMatrix();
+        GlStateManager.disableFog(); GlStateManager.disableCull();
+        tp.drawPlaneZNeg(x, y + 1.0 + bob, z, pt, 3, 0.99F);
+        tp.drawPlaneZPos(x, y + 1.0 + bob, z, pt, 3, 0.99F);
+        tp.drawPlaneXNeg(x, y + 1.0 + bob, z, pt, 3, 0.99F);
+        tp.drawPlaneXPos(x, y + 1.0 + bob, z, pt, 3, 0.99F);
+        GlStateManager.enableFog(); GlStateManager.enableCull();
+        GlStateManager.popMatrix();
         GlStateManager.pushMatrix();
         GlStateManager.enableLighting();
         GlStateManager.color(1, 1, 1, 1);

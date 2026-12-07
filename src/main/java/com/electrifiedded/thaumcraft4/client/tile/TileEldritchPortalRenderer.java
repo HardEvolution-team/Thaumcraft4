@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
-/** TC4 TileEldritchPortalRenderer: a camera-facing animated (16 frames) magenta portal sprite that grows open. */
+/** TC4 TileEldritchPortalRenderer: a camera-facing animated (16 frames) portal sprite (texture is already magenta; TC4's tessellator colour was white) that grows open. */
 public class TileEldritchPortalRenderer extends TileEntitySpecialRenderer<TileEldritchPortal> {
     private static final ResourceLocation TEX = new ResourceLocation("thaumcraft4", "textures/misc/eldritch_portal.png");
 
@@ -23,6 +23,8 @@ public class TileEldritchPortalRenderer extends TileEntitySpecialRenderer<TileEl
         mc.getTextureManager().bindTexture(TEX);
         GlStateManager.pushMatrix();
         GlStateManager.disableLighting();
+        GlStateManager.disableCull();
+        GlStateManager.color(1, 1, 1, 1);
         GlStateManager.depthMask(false);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -35,12 +37,13 @@ public class TileEldritchPortalRenderer extends TileEntitySpecialRenderer<TileEl
         Tessellator t = Tessellator.getInstance();
         BufferBuilder b = t.getBuffer();
         b.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
-        b.pos(-1 * scale, -1 * scaley, 0).tex(f2, 1).color(1.0F, 0.0F, 1.0F, 1.0F).endVertex();
-        b.pos(1 * scale, -1 * scaley, 0).tex(f3, 1).color(1.0F, 0.0F, 1.0F, 1.0F).endVertex();
-        b.pos(1 * scale, 1 * scaley, 0).tex(f3, 0).color(1.0F, 0.0F, 1.0F, 1.0F).endVertex();
-        b.pos(-1 * scale, 1 * scaley, 0).tex(f2, 0).color(1.0F, 0.0F, 1.0F, 1.0F).endVertex();
+        b.pos(-1 * scale, -1 * scaley, 0).tex(f2, 1).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+        b.pos(1 * scale, -1 * scaley, 0).tex(f3, 1).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+        b.pos(1 * scale, 1 * scaley, 0).tex(f3, 0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
+        b.pos(-1 * scale, 1 * scaley, 0).tex(f2, 0).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
         t.draw();
         GlStateManager.disableBlend();
+        GlStateManager.enableCull();
         GlStateManager.depthMask(true);
         GlStateManager.enableLighting();
         GlStateManager.popMatrix();
