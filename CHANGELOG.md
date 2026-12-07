@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.60
+- 10.1 tools: Thaumium, Void (self-repair, weakness), Elemental (3x3 shovel/placing, tree-felling axe, updraft sword, growth hoe, core pick), Crimson Blade, Primal Crusher (3x3), Bone Bow
+- 10.2 armor: Thaumium, Void, Robes (dyeable), Goggles of Revealing, Boots of the Traveller, Fortress, Void Robe, Cultist robe/plate/leader/boots with the TC4 3D armor models (ArchaicLib 1.61.0 LegacyArmor)
+
 ## 0.0.59
 - 9.1: Arcane Lamp, Lamp of Growth, Lamp of Fertility (BlockMetalDevice 7/8/13, essentia from tubes, CropUtils); nozzle TESR waits for the Arcane Bore
 

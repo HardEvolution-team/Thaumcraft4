@@ -521,11 +521,11 @@ public class ConfigAspects {
       );
       // 1.7 registered every potion damage value here; 1.12 has a single potion item (type in NBT)
 
-//[stage3]       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigBlocks.blockTable), new AspectList().add(Aspect.TOOL, 1));
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockTable, 1, 15), new AspectList(new ItemStack(ConfigBlocks.blockTable)).add(Aspect.CRAFT, 4)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockTable, 1, 2), new AspectList(new ItemStack(ConfigBlocks.blockTable)).add(Aspect.MIND, 4));
+      ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigBlocks.blockTable), new AspectList().add(Aspect.TOOL, 1));
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigBlocks.blockTable, 1, 15), new AspectList(new ItemStack(ConfigBlocks.blockTable)).add(Aspect.CRAFT, 4)
+      );
+      ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockTable, 1, 2), new AspectList(new ItemStack(ConfigBlocks.blockTable)).add(Aspect.MIND, 4));
       ThaumcraftApi.registerObjectTag(
          new ItemStack(ConfigItems.itemNugget, 1, 16), new AspectList().add(Aspect.ORDER, 1).add(Aspect.METAL, 6).add(Aspect.EARTH, 1)
       );
@@ -603,9 +603,9 @@ public class ConfigAspects {
       ThaumcraftApi.registerObjectTag(
          new ItemStack(ConfigItems.itemResource, 1, 3), new AspectList().add(Aspect.METAL, 3).add(Aspect.POISON, 1).add(Aspect.EXCHANGE, 2)
       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemZombieBrain), new AspectList().add(Aspect.FLESH, 2).add(Aspect.MIND, 4).add(Aspect.UNDEAD, 2)
-//[stage3]       );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigItems.itemZombieBrain), new AspectList().add(Aspect.FLESH, 2).add(Aspect.MIND, 4).add(Aspect.UNDEAD, 2)
+      );
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemResource, 1, 6), new AspectList().add(Aspect.TRAP, 2).add(Aspect.CRYSTAL, 2));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemResource, 1, 9), new AspectList().add(Aspect.MIND, 8));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemResource, 1, 11), new AspectList().add(Aspect.TAINT, 3).add(Aspect.SLIME, 1));
@@ -644,23 +644,23 @@ public class ConfigAspects {
       ThaumcraftApi.registerObjectTag(
          new ItemStack(ConfigItems.itemResource, 1, 14), new AspectList(new ItemStack(ConfigItems.itemShard, 1, 6)).add(Aspect.MAGIC, 2).remove(Aspect.CRYSTAL)
       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockMetalDevice), new AspectList(new ItemStack(LegacyItems17.item("cauldron"), 1, 32767)).add(Aspect.CRAFT, 4).add(Aspect.MAGIC, 4)
-//[stage3]       );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigBlocks.blockMetalDevice), new AspectList(new ItemStack(LegacyItems17.item("cauldron"), 1, 32767)).add(Aspect.CRAFT, 4).add(Aspect.MAGIC, 4)
+      );
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockCandle), new AspectList().add(Aspect.LIGHT, 2).add(Aspect.FLESH, 1).add(Aspect.MAGIC, 1));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockAiry, 1, 2), new AspectList().add(Aspect.LIGHT, 1));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockAiry, 1, 3), new AspectList().add(Aspect.LIGHT, 1));
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemThaumonomicon, 1, 32767),
-//[stage3]          new AspectList(new ItemStack(LegacyItems17.blockItem("bookshelf"))).add(Aspect.MAGIC, 2).merge(Aspect.MIND, 2)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockAlchemyFurnace, 1, 32767), new AspectList().add(Aspect.MAGIC, 8).add(Aspect.WATER, 8).add(Aspect.CRAFT, 8)
-//[stage3]       );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigItems.itemThaumonomicon, 1, 32767),
+         new AspectList(new ItemStack(LegacyItems17.blockItem("bookshelf"))).add(Aspect.MAGIC, 2).merge(Aspect.MIND, 2)
+      );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigBlocks.blockAlchemyFurnace, 1, 32767), new AspectList().add(Aspect.MAGIC, 8).add(Aspect.WATER, 8).add(Aspect.CRAFT, 8)
+      );
 //[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemEssence, 1, 0), new AspectList().add(Aspect.VOID, 1));
 //[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemEssence, 1, 1), new AspectList());
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemWispEssence, 1, 0), new AspectList().add(Aspect.AURA, 2));
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemCrystalEssence, 1, 0), new AspectList());
+      ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemWispEssence, 1, 0), new AspectList().add(Aspect.AURA, 2));
+      ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemCrystalEssence, 1, 0), new AspectList());
 //[stage3]       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigItems.itemPrimalArrow), new AspectList().add(Aspect.WEAPON, 1));
 //[stage3]       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigItems.itemGoggles, 1, 32767), new AspectList().add(Aspect.SENSES, 4));
       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigBlocks.blockWoodenDevice, 1, 1), new AspectList().add(Aspect.SENSES, 4));
@@ -696,21 +696,21 @@ public class ConfigAspects {
       ThaumcraftApi.registerObjectTag(
          new ItemStack(ConfigBlocks.blockWoodenDevice, 1, 8), new AspectList().add(Aspect.ELDRITCH, 1).add(Aspect.TREE, 2).add(Aspect.CLOTH, 3)
       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemEldritchObject, 1, 0),
-//[stage3]          new AspectList().add(Aspect.ELDRITCH, 5).add(Aspect.AURA, 3).add(Aspect.MAGIC, 3).add(Aspect.SENSES, 3).add(Aspect.SOUL, 3)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemEldritchObject, 1, 1),
-//[stage3]          new AspectList().add(Aspect.MIND, 5).add(Aspect.MAGIC, 3).add(Aspect.ELDRITCH, 3).add(Aspect.SOUL, 3)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemEldritchObject, 1, 2), new AspectList().add(Aspect.TRAP, 4).add(Aspect.MIND, 4).add(Aspect.MECHANISM, 4)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemEldritchObject, 1, 3),
-//[stage3]          new AspectList().add(Aspect.AIR, 16).add(Aspect.EARTH, 16).add(Aspect.FIRE, 16).add(Aspect.WATER, 16).add(Aspect.ORDER, 16).add(Aspect.ENTROPY, 16)
-//[stage3]       );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigItems.itemEldritchObject, 1, 0),
+         new AspectList().add(Aspect.ELDRITCH, 5).add(Aspect.AURA, 3).add(Aspect.MAGIC, 3).add(Aspect.SENSES, 3).add(Aspect.SOUL, 3)
+      );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigItems.itemEldritchObject, 1, 1),
+         new AspectList().add(Aspect.MIND, 5).add(Aspect.MAGIC, 3).add(Aspect.ELDRITCH, 3).add(Aspect.SOUL, 3)
+      );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigItems.itemEldritchObject, 1, 2), new AspectList().add(Aspect.TRAP, 4).add(Aspect.MIND, 4).add(Aspect.MECHANISM, 4)
+      );
+      ThaumcraftApi.registerObjectTag(
+         new ItemStack(ConfigItems.itemEldritchObject, 1, 3),
+         new AspectList().add(Aspect.AIR, 16).add(Aspect.EARTH, 16).add(Aspect.FIRE, 16).add(Aspect.WATER, 16).add(Aspect.ORDER, 16).add(Aspect.ENTROPY, 16)
+      );
 //[stage3]       ThaumcraftApi.registerObjectTag(
 //[stage3]          new ItemStack(ConfigBlocks.blockEldritch, 1, 32767), new AspectList().add(Aspect.VOID, 8).add(Aspect.ELDRITCH, 8).add(Aspect.SENSES, 4)
 //[stage3]       );

@@ -54,6 +54,15 @@ public final class WarpEvents {
 
     @SubscribeEvent
     public static void playerTick(LivingEvent.LivingUpdateEvent e) {
+        // TC4 EventHandlerEntity: give back the step height that Boots of the Traveller raised (client side)
+        if (e.getEntityLiving() instanceof net.minecraft.entity.player.EntityPlayer && e.getEntityLiving().world.isRemote) {
+            net.minecraft.entity.player.EntityPlayer p = (net.minecraft.entity.player.EntityPlayer) e.getEntityLiving();
+            Float prev = com.electrifiedded.thaumcraft4.items.armor.ItemBootsTraveller.prevStep.get(p.getEntityId());
+            if (prev != null && (p.isSneaking() || p.inventory.armorInventory.get(0).getItem() != com.electrifiedded.thaumcraft4.config.ConfigItems.itemBootsTraveller)) {
+                p.stepHeight = prev;
+                com.electrifiedded.thaumcraft4.items.armor.ItemBootsTraveller.prevStep.remove(p.getEntityId());
+            }
+        }
         if (!(e.getEntityLiving() instanceof EntityPlayerMP)) return;
         EntityPlayerMP player = (EntityPlayerMP) e.getEntityLiving();
         if (!TC4Config.wuss && player.ticksExisted > 0 && player.ticksExisted % 2000 == 0 && !player.isPotionActive(TC4Potions.WARP_WARD))

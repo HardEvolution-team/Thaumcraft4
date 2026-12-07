@@ -45,6 +45,9 @@ public class ConfigItems {
     public static Item itemBottleTaint;
     public static Item itemEldritchObject;
 
+    // stage 10.1/10.2 tools and armor
+    public static Item itemGoggles, itemHelmetThaumium, itemChestThaumium, itemLegsThaumium, itemBootsThaumium, itemShovelThaumium, itemPickThaumium, itemAxeThaumium, itemSwordThaumium, itemHoeThaumium, itemBootsTraveller, itemSwordElemental, itemShovelElemental, itemPickElemental, itemAxeElemental, itemHoeElemental, itemChestRobe, itemLegsRobe, itemBootsRobe, itemBowBone, itemHelmetFortress, itemChestFortress, itemLegsFortress, itemHelmetVoid, itemChestVoid, itemLegsVoid, itemBootsVoid, itemShovelVoid, itemPickVoid, itemAxeVoid, itemSwordVoid, itemHoeVoid, itemHelmetVoidRobe, itemChestVoidRobe, itemLegsVoidRobe, itemHelmetCultistRobe, itemChestCultistRobe, itemLegsCultistRobe, itemBootsCultist, itemHelmetCultistPlate, itemChestCultistPlate, itemLegsCultistPlate, itemHelmetCultistLeaderPlate, itemChestCultistLeaderPlate, itemLegsCultistLeaderPlate, itemSwordCrimson, itemPrimalCrusher;
+
     public static WandCap WAND_CAP_IRON, WAND_CAP_COPPER, WAND_CAP_GOLD, WAND_CAP_SILVER, WAND_CAP_THAUMIUM, WAND_CAP_VOID;
     public static WandRod WAND_ROD_WOOD, WAND_ROD_GREATWOOD, WAND_ROD_OBSIDIAN, WAND_ROD_BLAZE, WAND_ROD_ICE, WAND_ROD_QUARTZ,
             WAND_ROD_BONE, WAND_ROD_REED, WAND_ROD_SILVERWOOD;
@@ -75,6 +78,58 @@ public class ConfigItems {
         itemZombieBrain = reg(new com.electrifiedded.thaumcraft4.items.ItemZombieBrain().setTranslationKey("ItemZombieBrain"), "ItemZombieBrain");
         itemBottleTaint = reg(new com.electrifiedded.thaumcraft4.items.ItemBottleTaint().setTranslationKey("ItemBottleTaint"), "ItemBottleTaint");
         initWands();
+        initGear();
+    }
+
+    /** TC4 ConfigItems tools + armor (same unlocalized/registry names). */
+    private static void initGear() {
+        itemGoggles = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemGoggles(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatSpecial, 4, 0).setTranslationKey("ItemGoggles"), "ItemGoggles");
+        itemHelmetThaumium = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemThaumiumArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumium, 2, 0).setTranslationKey("ItemHelmetThaumium"), "ItemHelmetThaumium");
+        itemChestThaumium = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemThaumiumArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumium, 2, 1).setTranslationKey("ItemChestplateThaumium"), "ItemChestplateThaumium");
+        itemLegsThaumium = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemThaumiumArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumium, 2, 2).setTranslationKey("ItemLeggingsThaumium"), "ItemLeggingsThaumium");
+        itemBootsThaumium = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemThaumiumArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumium, 2, 3).setTranslationKey("ItemBootsThaumium"), "ItemBootsThaumium");
+        itemShovelThaumium = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemThaumiumShovel(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatThaumium).setTranslationKey("ItemShovelThaumium"), "ItemShovelThaumium");
+        itemPickThaumium = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemThaumiumPickaxe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatThaumium).setTranslationKey("ItemPickThaumium"), "ItemPickThaumium");
+        itemAxeThaumium = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemThaumiumAxe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatThaumium).setTranslationKey("ItemAxeThaumium"), "ItemAxeThaumium");
+        itemSwordThaumium = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemThaumiumSword(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatThaumium).setTranslationKey("ItemSwordThaumium"), "ItemSwordThaumium");
+        itemHoeThaumium = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemThaumiumHoe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatThaumium).setTranslationKey("ItemHoeThaumium"), "ItemHoeThaumium");
+        itemBootsTraveller = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemBootsTraveller(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatSpecial, 4, 3).setTranslationKey("BootsTraveller"), "BootsTraveller");
+        itemSwordElemental = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemElementalSword(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatElemental).setTranslationKey("ItemSwordElemental"), "ItemSwordElemental");
+        itemShovelElemental = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemElementalShovel(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatElemental).setTranslationKey("ItemShovelElemental"), "ItemShovelElemental");
+        itemPickElemental = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemElementalPickaxe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatElemental).setTranslationKey("ItemPickaxeElemental"), "ItemPickaxeElemental");
+        itemAxeElemental = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemElementalAxe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatElemental).setTranslationKey("ItemAxeElemental"), "ItemAxeElemental");
+        itemHoeElemental = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemElementalHoe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatElemental).setTranslationKey("ItemHoeElemental"), "ItemHoeElemental");
+        itemChestRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemRobeArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatSpecial, 1, 1).setTranslationKey("ItemChestplateRobe"), "ItemChestplateRobe");
+        itemLegsRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemRobeArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatSpecial, 2, 2).setTranslationKey("ItemLeggingsRobe"), "ItemLeggingsRobe");
+        itemBootsRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemRobeArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatSpecial, 1, 3).setTranslationKey("ItemBootsRobe"), "ItemBootsRobe");
+        itemBowBone = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemBowBone().setTranslationKey("ItemBowBone"), "ItemBowBone");
+        itemHelmetFortress = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemFortressArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumiumFortress, 4, 0).setTranslationKey("ItemHelmetFortress"), "ItemHelmetFortress");
+        itemChestFortress = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemFortressArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumiumFortress, 4, 1).setTranslationKey("ItemChestplateFortress"), "ItemChestplateFortress");
+        itemLegsFortress = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemFortressArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumiumFortress, 4, 2).setTranslationKey("ItemLeggingsFortress"), "ItemLeggingsFortress");
+        itemHelmetVoid = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemVoidArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatVoid, 2, 0).setTranslationKey("ItemHelmetVoid"), "ItemHelmetVoid");
+        itemChestVoid = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemVoidArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatVoid, 2, 1).setTranslationKey("ItemChestplateVoid"), "ItemChestplateVoid");
+        itemLegsVoid = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemVoidArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatVoid, 2, 2).setTranslationKey("ItemLeggingsVoid"), "ItemLeggingsVoid");
+        itemBootsVoid = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemVoidArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatVoid, 2, 3).setTranslationKey("ItemBootsVoid"), "ItemBootsVoid");
+        itemShovelVoid = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemVoidShovel(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatVoid).setTranslationKey("ItemShovelVoid"), "ItemShovelVoid");
+        itemPickVoid = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemVoidPickaxe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatVoid).setTranslationKey("ItemPickVoid"), "ItemPickVoid");
+        itemAxeVoid = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemVoidAxe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatVoid).setTranslationKey("ItemAxeVoid"), "ItemAxeVoid");
+        itemSwordVoid = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemVoidSword(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatVoid).setTranslationKey("ItemSwordVoid"), "ItemSwordVoid");
+        itemHoeVoid = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemVoidHoe(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.toolMatVoid).setTranslationKey("ItemHoeVoid"), "ItemHoeVoid");
+        itemHelmetVoidRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemVoidRobeArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatVoid, 4, 0).setTranslationKey("ItemHelmetVoidRobe"), "ItemHelmetVoidFortress");
+        itemChestVoidRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemVoidRobeArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatVoid, 4, 1).setTranslationKey("ItemChestplateVoidRobe"), "ItemChestplateVoidFortress");
+        itemLegsVoidRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemVoidRobeArmor(com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatVoid, 4, 2).setTranslationKey("ItemLeggingsVoidRobe"), "ItemLeggingsVoidFortress");
+        itemHelmetCultistRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.ROBE, net.minecraft.item.ItemArmor.ArmorMaterial.IRON, 4, 0).setTranslationKey("ItemHelmetCultistRobe"), "ItemHelmetCultistRobe");
+        itemChestCultistRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.ROBE, net.minecraft.item.ItemArmor.ArmorMaterial.IRON, 4, 1).setTranslationKey("ItemChestplateCultistRobe"), "ItemChestplateCultistRobe");
+        itemLegsCultistRobe = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.ROBE, net.minecraft.item.ItemArmor.ArmorMaterial.IRON, 4, 2).setTranslationKey("ItemLeggingsCultistRobe"), "ItemLeggingsCultistRobe");
+        itemBootsCultist = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.BOOTS, net.minecraft.item.ItemArmor.ArmorMaterial.IRON, 4, 3).setTranslationKey("ItemBootsCultist"), "ItemBootsCultist");
+        itemHelmetCultistPlate = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.PLATE, net.minecraft.item.ItemArmor.ArmorMaterial.IRON, 4, 0).setTranslationKey("ItemHelmetCultistPlate"), "ItemHelmetCultistPlate");
+        itemChestCultistPlate = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.PLATE, net.minecraft.item.ItemArmor.ArmorMaterial.IRON, 4, 1).setTranslationKey("ItemChestplateCultistPlate"), "ItemChestplateCultistPlate");
+        itemLegsCultistPlate = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.PLATE, net.minecraft.item.ItemArmor.ArmorMaterial.IRON, 4, 2).setTranslationKey("ItemLeggingsCultistPlate"), "ItemLeggingsCultistPlate");
+        itemHelmetCultistLeaderPlate = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.LEADER, com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumiumFortress, 4, 0).setTranslationKey("ItemHelmetCultistLeaderPlate"), "ItemHelmetCultistLeaderPlate");
+        itemChestCultistLeaderPlate = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.LEADER, com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumiumFortress, 4, 1).setTranslationKey("ItemChestplateCultistLeaderPlate"), "ItemChestplateCultistLeaderPlate");
+        itemLegsCultistLeaderPlate = reg(new com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor(com.electrifiedded.thaumcraft4.items.armor.ItemCultistArmor.Kind.LEADER, com.electrifiedded.thaumcraft4.api.ThaumcraftApi.armorMatThaumiumFortress, 4, 2).setTranslationKey("ItemLeggingsCultistLeaderPlate"), "ItemLeggingsCultistLeaderPlate");
+        itemSwordCrimson = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemCrimsonSword().setTranslationKey("ItemSwordCrimson"), "ItemSwordCrimson");
+        itemPrimalCrusher = reg(new com.electrifiedded.thaumcraft4.items.equipment.ItemPrimalCrusher(com.electrifiedded.thaumcraft4.items.equipment.ItemPrimalCrusher.material).setTranslationKey("ItemPrimalCrusher"), "ItemPrimalCrusher");
     }
 
     /** TC4 ConfigItems wand caps/rods (copper/silver caps only when the ingot exists: {@link #postInit()}). */

@@ -294,4 +294,14 @@ public final class ThaumcraftApi {
         if (in instanceof String) { Integer w = warpMap.get(in); return w == null ? 0 : w; }
         return 0;
     }
+
+    // TC4 ThaumcraftApi tool/armor materials (1.7 reduction order: helmet, chest, legs, boots)
+    public static final net.minecraft.item.Item.ToolMaterial toolMatThaumium = net.minecraftforge.common.util.EnumHelper.addToolMaterial("THAUMIUM", 3, 400, 7.0F, 2.0F, 22);
+    public static final net.minecraft.item.Item.ToolMaterial toolMatVoid = net.minecraftforge.common.util.EnumHelper.addToolMaterial("VOID", 4, 150, 8.0F, 3.0F, 10);
+    public static final net.minecraft.item.Item.ToolMaterial toolMatElemental = net.minecraftforge.common.util.EnumHelper.addToolMaterial("THAUMIUM_ELEMENTAL", 3, 1500, 10.0F, 3.0F, 18);
+    public static final net.minecraft.item.ItemArmor.ArmorMaterial armorMatThaumium = com.electrifiedded.archaiclib.legacy.item.LegacyArmor.material("THAUMIUM", "thaumcraft4:thaumium", 25, new int[]{2, 6, 5, 2}, 25);
+    public static final net.minecraft.item.ItemArmor.ArmorMaterial armorMatSpecial = com.electrifiedded.archaiclib.legacy.item.LegacyArmor.material("SPECIAL", "thaumcraft4:special", 25, new int[]{1, 3, 2, 1}, 25);
+    public static final net.minecraft.item.ItemArmor.ArmorMaterial armorMatThaumiumFortress = com.electrifiedded.archaiclib.legacy.item.LegacyArmor.material("FORTRESS", "thaumcraft4:fortress", 40, new int[]{3, 7, 6, 3}, 25);
+    public static final net.minecraft.item.ItemArmor.ArmorMaterial armorMatVoid = com.electrifiedded.archaiclib.legacy.item.LegacyArmor.material("VOID", "thaumcraft4:void", 10, new int[]{3, 7, 6, 3}, 10);
+    public static final net.minecraft.item.ItemArmor.ArmorMaterial armorMatVoidFortress = com.electrifiedded.archaiclib.legacy.item.LegacyArmor.material("VOIDFORTRESS", "thaumcraft4:voidfortress", 18, new int[]{4, 8, 7, 4}, 10);
 }
