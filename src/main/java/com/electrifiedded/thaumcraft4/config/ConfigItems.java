@@ -41,6 +41,7 @@ public class ConfigItems {
     public static Item itemWandCap;
     public static Item itemWandRod;
     public static Item itemWispEssence;
+    public static Item itemEssence;
     public static Item itemZombieBrain;
     public static Item itemBottleTaint;
     public static Item itemEldritchObject;
@@ -77,6 +78,7 @@ public class ConfigItems {
         itemWandCap = reg(new ItemWandCap().setTranslationKey("WandCap"), "WandCap");
         itemWandRod = reg(new ItemWandRod().setTranslationKey("WandRod"), "WandRod");
         itemWispEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemWispEssence().setTranslationKey("ItemWispEssence"), "ItemWispEssence");
+        itemEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemEssence().setTranslationKey("ItemEssence"), "ItemEssence");
         itemZombieBrain = reg(new com.electrifiedded.thaumcraft4.items.ItemZombieBrain().setTranslationKey("ItemZombieBrain"), "ItemZombieBrain");
         itemBottleTaint = reg(new com.electrifiedded.thaumcraft4.items.ItemBottleTaint().setTranslationKey("ItemBottleTaint"), "ItemBottleTaint");
         initWands();

@@ -334,6 +334,25 @@ final class ArcaneTest {
         if (a[2].equals("transducer")) return transducer(p, a);
         if (a[2].equals("wandped")) return wandPedestal(p, a);
         if (a[2].equals("jars")) return jars(p, a);
+        if (a[2].equals("phial")) {
+            World w = p.world;
+            BlockPos j = p.getPosition().add(5, 0, 5);
+            w.setBlockState(j, LegacyMetaBlock.state(ConfigBlocks.blockJar, 0), 3);
+            com.electrifiedded.thaumcraft4.tiles.TileJarFillable jar = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(j);
+            jar.addToContainer(com.electrifiedded.thaumcraft4.api.aspects.Aspect.FIRE, 20);
+            net.minecraft.item.Item ph = com.electrifiedded.thaumcraft4.config.ConfigItems.itemEssence;
+            p.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, new ItemStack(ph, 2, 0));
+            Object r1 = ph.onItemUseFirst(p, w, j, net.minecraft.util.EnumFacing.UP, 0.5F, 1, 0.5F, net.minecraft.util.EnumHand.MAIN_HAND);
+            int after1 = jar.amount;
+            ItemStack full = ItemStack.EMPTY;
+            for (ItemStack s : p.inventory.mainInventory) if (s.getItem() == ph && s.getMetadata() == 1) full = s;
+            String fullS = full + " " + full.getTagCompound();
+            p.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, full.copy());
+            full.setCount(0);
+            Object r2 = ph.onItemUseFirst(p, w, j, net.minecraft.util.EnumFacing.UP, 0.5F, 1, 0.5F, net.minecraft.util.EnumHand.MAIN_HAND);
+            long recipes = net.minecraftforge.fml.common.registry.ForgeRegistries.RECIPES.getValuesCollection().stream().filter(r -> r.getRecipeOutput().getItem() == ph).count();
+            return "phial: take=" + r1 + " jar=" + after1 + " got=" + fullS + " | pour=" + r2 + " jar=" + jar.amount + " | recipes->phial=" + recipes;
+        }
         if (a[2].equals("dye")) {
             net.minecraft.inventory.InventoryCrafting inv = new net.minecraft.inventory.InventoryCrafting(new net.minecraft.inventory.Container() {
                 @Override public boolean canInteractWith(EntityPlayer pl) { return true; }

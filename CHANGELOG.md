@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.69
+- Essentia phials: fill from jars and alembics, pour into jars; phial recipes are back
+- Crafting warping items gives sticky warp again
+
 ## 0.0.68
 - Robes and void robes can be dyed again (TC4 robe dye recipe)
 

@@ -54,6 +54,23 @@ public final class WarpEvents {
 
     private WarpEvents() {}
 
+    /** TC4 EventHandlerWorld.onCrafting: sticky warp for warping recipes; phials survive label inscribing; slot 4 survives metal device 3 */
+    @SubscribeEvent
+    public static void onCrafting(net.minecraftforge.fml.common.gameevent.PlayerEvent.ItemCraftedEvent e) {
+        net.minecraft.item.ItemStack out = e.crafting;
+        int warp = com.electrifiedded.thaumcraft4.api.ThaumcraftApi.getWarp(out);
+        if (!TC4Config.wuss && warp > 0 && !e.player.world.isRemote)
+            com.electrifiedded.thaumcraft4.api.ThaumcraftApiHelper.addStickyWarpToPlayer(e.player, warp);
+        if (out.getItem() == com.electrifiedded.thaumcraft4.config.ConfigItems.itemResource && out.getMetadata() == 13 && out.hasTagCompound())
+            for (int i = 0; i < 9 && i < e.craftMatrix.getSizeInventory(); i++) {
+                net.minecraft.item.ItemStack s = e.craftMatrix.getStackInSlot(i);
+                if (s.getItem() instanceof com.electrifiedded.thaumcraft4.items.ItemEssence) s.grow(1);
+            }
+        if (out.getItem() == net.minecraft.item.Item.getItemFromBlock(com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockMetalDevice) && out.getMetadata() == 3
+                && e.craftMatrix.getSizeInventory() > 4)
+            e.craftMatrix.getStackInSlot(4).grow(1);
+    }
+
     @SubscribeEvent
     public static void playerTick(LivingEvent.LivingUpdateEvent e) {
         // TC4 EventHandlerEntity: give back the step height that Boots of the Traveller raised (client side)
