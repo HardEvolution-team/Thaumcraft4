@@ -44,6 +44,7 @@ public class ConfigItems {
     public static Item itemZombieBrain;
     public static Item itemBottleTaint;
     public static Item itemEldritchObject;
+    public static Item itemBaubleBlanks, itemAmuletVis, itemAmuletRunic, itemRingRunic, itemGirdleRunic, itemGirdleHover;
 
     // stage 10.1/10.2 tools and armor
     public static Item itemGoggles, itemHelmetThaumium, itemChestThaumium, itemLegsThaumium, itemBootsThaumium, itemShovelThaumium, itemPickThaumium, itemAxeThaumium, itemSwordThaumium, itemHoeThaumium, itemBootsTraveller, itemSwordElemental, itemShovelElemental, itemPickElemental, itemAxeElemental, itemHoeElemental, itemChestRobe, itemLegsRobe, itemBootsRobe, itemBowBone, itemHelmetFortress, itemChestFortress, itemLegsFortress, itemHelmetVoid, itemChestVoid, itemLegsVoid, itemBootsVoid, itemShovelVoid, itemPickVoid, itemAxeVoid, itemSwordVoid, itemHoeVoid, itemHelmetVoidRobe, itemChestVoidRobe, itemLegsVoidRobe, itemHelmetCultistRobe, itemChestCultistRobe, itemLegsCultistRobe, itemBootsCultist, itemHelmetCultistPlate, itemChestCultistPlate, itemLegsCultistPlate, itemHelmetCultistLeaderPlate, itemChestCultistLeaderPlate, itemLegsCultistLeaderPlate, itemSwordCrimson, itemPrimalCrusher;
@@ -78,7 +79,25 @@ public class ConfigItems {
         itemZombieBrain = reg(new com.electrifiedded.thaumcraft4.items.ItemZombieBrain().setTranslationKey("ItemZombieBrain"), "ItemZombieBrain");
         itemBottleTaint = reg(new com.electrifiedded.thaumcraft4.items.ItemBottleTaint().setTranslationKey("ItemBottleTaint"), "ItemBottleTaint");
         initWands();
+        initBaubles();
         initGear();
+    }
+
+    /** TC4 ConfigItems baubles (10.3/10.4) + runic augmentation hooks. */
+    private static void initBaubles() {
+        itemBaubleBlanks = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemBaubleBlanks().setTranslationKey("ItemBaubleBlanks"), "ItemBaubleBlanks");
+        itemAmuletVis = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemAmuletVis().setTranslationKey("ItemAmuletVis"), "ItemAmuletVis");
+        itemAmuletRunic = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemAmuletRunic().setTranslationKey("ItemAmuletRunic"), "ItemAmuletRunic");
+        itemRingRunic = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemRingRunic().setTranslationKey("ItemRingRunic"), "ItemRingRunic");
+        itemGirdleRunic = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemGirdleRunic().setTranslationKey("ItemGirdleRunic"), "ItemGirdleRunic");
+        itemGirdleHover = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemGirdleHover().setTranslationKey("ItemGirdleHover"), "ItemGirdleHover");
+        com.electrifiedded.thaumcraft4.items.baubles.ItemAmuletVis.hook();
+        com.electrifiedded.thaumcraft4.research.ResearchStacks.runicAugment = com.electrifiedded.thaumcraft4.crafting.InfusionRunicAugmentRecipe::new;
+        com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.runicAugment = (items, in, p) -> {
+            if (in.isEmpty() || !(in.getItem() instanceof com.electrifiedded.thaumcraft4.api.IRunicArmor)) return null;
+            com.electrifiedded.thaumcraft4.crafting.InfusionRunicAugmentRecipe r = new com.electrifiedded.thaumcraft4.crafting.InfusionRunicAugmentRecipe(in);
+            return r.matches(items, in, p.world, p) ? r : null;
+        };
     }
 
     /** TC4 ConfigItems tools + armor (same unlocalized/registry names). */

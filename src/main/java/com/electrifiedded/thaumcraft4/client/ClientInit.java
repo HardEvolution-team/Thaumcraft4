@@ -34,6 +34,8 @@ public final class ClientInit {
                 ConfigItems.itemJarFilled, new com.electrifiedded.thaumcraft4.client.tile.ItemJarFilledRenderer());
         for (int m : new int[]{0, 3}) model(ConfigItems.itemJarFilled, m, ConfigItems.itemJarFilled.getRegistryName(), "inventory");
         LegacyItemIcons.bakeAll(Reference.MOD_ID);
+        for (int m = 3; m <= 8; m++) // primal rings are crafted only (no creative entry)
+            ArchaicItem.registerMetaTextureLayers(ConfigItems.itemBaubleBlanks, m, Reference.MOD_ID + ":bauble_ring_iron");
         // research notes have no creative tab: bake the metas that occur (unknown 24/42, discovery 64)
         for (int m : new int[]{24, 42, 64}) {
             String base = m < 64 ? "researchnotes" : "discovery";

@@ -20,6 +20,10 @@ final class ClientHandlers {
         });
     }
 
+    static void runicCharge(int id, short amount, int max) {
+        Minecraft.getMinecraft().addScheduledTask(() -> com.electrifiedded.thaumcraft4.client.lib.RunicHud.set(id, amount, max));
+    }
+
     static void miscEvent(short type) {
         Minecraft.getMinecraft().addScheduledTask(() -> com.electrifiedded.thaumcraft4.client.lib.WarpClient.event(type));
     }
