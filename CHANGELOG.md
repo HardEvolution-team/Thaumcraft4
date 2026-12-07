@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.63
+- Fortress helm Goggles mask dampens warp events (TC4); Oculus (eldritch altar -> portal) wand trigger works; removed dead aspect hook
+
 ## 0.0.62
 - Removed stage-ordering hooks: flux goo slimes/taint, table/airy/cosmetic/log tiles, wand triggers, eldritch ring etc. are now direct calls
 - Flux goo now really spawns and feeds thaumic slimes (hook was never wired)

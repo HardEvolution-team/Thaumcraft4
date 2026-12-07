@@ -47,9 +47,6 @@ public final class ScanManager {
     /** research clue from a scan (ResearchManager.createClue, stage 5): (player, clue object, aspects gained) */
     public interface ClueHook { void create(World world, EntityPlayer player, Object clue, AspectList aspects); }
     public static ClueHook clueHook = (w, p, c, a) -> { };
-    /** ResearchManager.completeAspect (aspect-triggered research, stage 5): (player, aspect, pool) */
-    public interface AspectHook { void complete(EntityPlayer player, Aspect aspect, int pool); }
-    public static AspectHook aspectHook = (p, a, n) -> { };
 
     // ---- hashes ----
 
@@ -307,7 +304,6 @@ public final class ScanManager {
         if (rp.getAspectPool(aspect) >= TC4Config.aspectTotalCap) amount = (int) Math.sqrt(amount);
         if (amount > 1 && rp.getAspectPool(aspect) >= TC4Config.aspectTotalCap * 1.25F) amount = 1;
         if (Knowledge.addAspectPool(player, aspect, (short) amount)) save = amount;
-        if (save > 0) aspectHook.complete(player, aspect, rp.getAspectPool(aspect));
         return save;
     }
 

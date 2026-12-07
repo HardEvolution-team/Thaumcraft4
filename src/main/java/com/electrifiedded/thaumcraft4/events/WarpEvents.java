@@ -46,9 +46,11 @@ import java.util.function.Supplier;
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
 public final class WarpEvents {
     /** true while the player wears the Fortress helm with the Goggles of Revealing mask (-2..-5 to the roll); installed with the armor */
-    public static Predicate<EntityPlayer> maskDampens = p -> false;
-    /** Zombie brain item (cure for Unnatural Hunger); installed with the item */
-    public static Supplier<Item> zombieBrain = () -> com.electrifiedded.thaumcraft4.config.ConfigItems.itemZombieBrain;
+    private static boolean maskDampens(EntityPlayer p) {
+        net.minecraft.item.ItemStack helm = p.inventory.armorInventory.get(3);
+        return helm.getItem() instanceof com.electrifiedded.thaumcraft4.items.armor.ItemFortressArmor && helm.hasTagCompound()
+                && helm.getTagCompound().hasKey("mask") && helm.getTagCompound().getInteger("mask") == 0;
+    }
 
     private WarpEvents() {}
 
@@ -102,9 +104,9 @@ public final class WarpEvents {
             counter = (int) (counter - Math.max(5.0, Math.sqrt(counter) * 2.0));
             k.warpCounter = counter;
             int eff = rand.nextInt(warp);
-            if (maskDampens.test(player)) eff -= 2 + rand.nextInt(4);
+            if (maskDampens(player)) eff -= 2 + rand.nextInt(4);
             sendMisc(player, MsgMiscEvent.WARP_EVENT);
-            Item brain = zombieBrain.get();
+            Item brain = com.electrifiedded.thaumcraft4.config.ConfigItems.itemZombieBrain;
             if (eff > 0) {
                 if (eff <= 4) {
                     grantResearch(player, 1);

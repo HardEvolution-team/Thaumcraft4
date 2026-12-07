@@ -50,10 +50,6 @@ public class WandTriggers implements IWandTriggerManager {
     /** 9.x: fill a freshly placed TileJarNode */
     public interface JarNodeFiller { void fill(TileEntity jar, AspectList aspects, NodeType type, NodeModifier mod, String id); }
     public static JarNodeFiller jarNode = (t, a, ty, m, id) -> {};
-    /** 13.x: TileEldritchAltar has 4 eyes, is closed and the maze is there */
-    public static BiPredicate<World, BlockPos> oculusReady = (w, p) -> false;
-    /** 13.x: altar.setOpen(true) + markDirty */
-    public static BiConsumer<World, BlockPos> oculusOpen = (w, p) -> {};
 
     /** TC4 ConfigRecipes.initializeCompoundRecipes trigger registrations; call in postInit after all blocks exist. */
     public static void register() {
@@ -367,13 +363,15 @@ public class WandTriggers implements IWandTriggerManager {
     // ---- 6: eldritch altar + dark node -> portal ----
 
     private static boolean createOculus(ItemStack stack, EntityPlayer player, World world, int x, int y, int z) {
-        Block portal = block("blockEldritchPortal");
-        if (world.isRemote || portal == null) return false;
+        Block portal = ConfigBlocks.blockEldritchPortal;
+        if (world.isRemote) return false;
         BlockPos p = new BlockPos(x, y, z), up = p.up();
-        if (world.getTileEntity(up) instanceof TileNode n && n.getNodeType() == NodeType.DARK && oculusReady.test(world, p)
+        if (world.getTileEntity(up) instanceof TileNode n && n.getNodeType() == NodeType.DARK
+                && world.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.tiles.TileEldritchAltar altar && altar.getEyes() == 4 && !altar.isOpen() && altar.checkForMaze()
                 && ((ItemWandCasting) stack.getItem()).consumeAllVisCrafting(stack, player, primals(100), true)) {
             wandSound(world, x + 0.5, y + 0.5, z + 0.5);
-            oculusOpen.accept(world, p);
+            altar.setOpen(true);
+            altar.markDirty();
             world.setBlockToAir(up);
             world.setBlockState(up, portal.getDefaultState());
             notify(world, p);
