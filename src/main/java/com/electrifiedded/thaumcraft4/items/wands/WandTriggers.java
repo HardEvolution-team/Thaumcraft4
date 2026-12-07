@@ -45,11 +45,6 @@ public class WandTriggers implements IWandTriggerManager {
     public static final WandTriggers INSTANCE = new WandTriggers();
 
     // ---- hooks for later-stage tiles ----
-    /** 9.x: tile is a TileJarNode (already jarred) */
-    public static Predicate<TileEntity> isJarNode = t -> false;
-    /** 9.x: fill a freshly placed TileJarNode */
-    public interface JarNodeFiller { void fill(TileEntity jar, AspectList aspects, NodeType type, NodeModifier mod, String id); }
-    public static JarNodeFiller jarNode = (t, a, ty, m, id) -> {};
 
     /** TC4 ConfigRecipes.initializeCompoundRecipes trigger registrations; call in postInit after all blocks exist. */
     public static void register() {
@@ -229,7 +224,6 @@ public class WandTriggers implements IWandTriggerManager {
     }
 
     public static boolean fitNodeJar(World world, int x, int y, int z) {
-        if (block("blockJar") == null) return false;
         for (int yy = 0; yy < 4; yy++)
             for (int xx = 0; xx < 3; xx++)
                 for (int zz = 0; zz < 3; zz++) {
@@ -240,7 +234,7 @@ public class WandTriggers implements IWandTriggerManager {
                     if (v == 2 && b != Blocks.GLASS) return false;
                     if (v == 3) {
                         TileEntity t = world.getTileEntity(p);
-                        if (!(t instanceof INode) || isJarNode.test(t)) return false;
+                        if (!(t instanceof INode) || t instanceof com.electrifiedded.thaumcraft4.tiles.TileJarNode) return false;
                     }
                 }
         return true;
@@ -248,7 +242,7 @@ public class WandTriggers implements IWandTriggerManager {
 
     public static void replaceNodeJar(World world, int x, int y, int z) {
         if (world.isRemote) return;
-        Block jar = block("blockJar");
+        Block jar = ConfigBlocks.blockJar;
         for (int yy = 0; yy < 4; yy++)
             for (int xx = 0; xx < 3; xx++)
                 for (int zz = 0; zz < 3; zz++) {
@@ -267,7 +261,13 @@ public class WandTriggers implements IWandTriggerManager {
                         node.setAspects(new AspectList());
                         world.removeTileEntity(p);
                         set(world, p, jar, 2, 3);
-                        jarNode.fill(world.getTileEntity(p), na, nt, nm, nid);
+                        if (world.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarNode jn) {
+                            jn.setAspects(na);
+                            jn.setNodeModifier(nm);
+                            jn.setNodeType(nt);
+                            jn.setId(nid);
+                            jn.markDirty();
+                        }
                         world.addBlockEvent(p, jar, 9, 0);
                     } else world.setBlockToAir(p);
                 }

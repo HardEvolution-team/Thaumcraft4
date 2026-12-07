@@ -41,7 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * TC4 blockJar: 0 Warded Jar, 3 Void Jar. Metas 1 (brain in a jar, 9.x) and 2 (jarred node, 9.x) come later. Breaking a jar keeps its
+ * TC4 blockJar: 0 Warded Jar, 1 Brain in a Jar, 2 jarred node, 3 Void Jar. Breaking a jar keeps its
  * content (filled-jar item); a Label right-clicked on the jar locks it to its aspect, a sneak click on the label side removes it.
  */
 public class BlockJar extends LegacyBlock {
@@ -91,14 +91,21 @@ public class BlockJar extends LegacyBlock {
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
         list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 3));
     }
 
-    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m == 0 || m == 3; }
+    @Override public boolean hasTileEntity(IBlockState state) { return meta(state) <= 3; }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return meta(state) == 3 ? new TileJarFillableVoid() : meta(state) == 0 ? new TileJarFillable() : null;
+        return switch (meta(state)) {
+            case 0 -> new TileJarFillable();
+            case 1 -> new com.electrifiedded.thaumcraft4.tiles.TileJarBrain();
+            case 2 -> new com.electrifiedded.thaumcraft4.tiles.TileJarNode();
+            case 3 -> new TileJarFillableVoid();
+            default -> null;
+        };
     }
 
     @Override public boolean isOpaqueCube() { return false; }
@@ -131,6 +138,15 @@ public class BlockJar extends LegacyBlock {
                 drop.getTagCompound().setString("AspectFilter", jar.aspectFilter.getTag());
             }
             drops.add(drop);
+        } else if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileJarNode jn) {
+            if (jn.drop && jn.getAspects() != null) {
+                ItemStack d = new ItemStack(ConfigItems.itemJarNode);
+                ((com.electrifiedded.thaumcraft4.items.ItemJarNode) d.getItem()).setAspects(d, jn.getAspects().copy());
+                ((com.electrifiedded.thaumcraft4.items.ItemJarNode) d.getItem()).setNodeAttributes(d, jn.getNodeType(), jn.getNodeModifier(), jn.getId());
+                drops.add(d);
+            }
+        } else if (metadata == 1) {
+            drops.add(new ItemStack(this, 1, 1));
         }
         return drops;
     }
@@ -154,6 +170,19 @@ public class BlockJar extends LegacyBlock {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hx, float hy, float hz) {
         BlockPos pos = new BlockPos(x, y, z);
+        if (world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarBrain brain) {
+            // TC4: a click squeezes some XP out of the brain
+            brain.eatDelay = 40;
+            if (!world.isRemote) {
+                int n = world.rand.nextInt(Math.min(brain.xp + 1, 64));
+                if (n > 0) {
+                    brain.xp -= n;
+                    spawnXp(world, x + 0.5, y + 0.5, z + 0.5, n);
+                    brain.sync();
+                }
+            } else TC4Sounds.local(world, x + 0.5F, y + 0.5F, z + 0.5F, "jar", 0.2F, 1.0F);
+            return true;
+        }
         if (!(world.getTileEntity(pos) instanceof TileJarFillable jar)) return true;
         ItemStack held = player.getHeldItem(EnumHand.MAIN_HAND);
         if (player.isSneaking() && jar.aspectFilter != null && side == jar.facing) {
@@ -195,11 +224,49 @@ public class BlockJar extends LegacyBlock {
 
     @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return BOX; }
 
+    private static void spawnXp(World world, double x, double y, double z, int xp) {
+        while (xp > 0) {
+            int s = net.minecraft.entity.item.EntityXPOrb.getXPSplit(xp);
+            xp -= s;
+            world.spawnEntity(new net.minecraft.entity.item.EntityXPOrb(world, x, y, z, s));
+        }
+    }
+
+    /** TC4 breakBlock: a broken brain jar spills all its XP */
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        if (!world.isRemote && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarBrain brain) spawnXp(world, pos.getX(), pos.getY(), pos.getZ(), brain.xp);
+        super.breakBlock(world, pos, state);
+    }
+
+    @Override
+    public float getEnchantPowerBonus(World world, BlockPos pos) {
+        return world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarBrain ? 2.0F : super.getEnchantPowerBonus(world, pos);
+    }
+
+    /** TC4: a full brain jar gives off green spell particles */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void randomDisplayTick(IBlockState state, World world, BlockPos pos, java.util.Random rand) {
+        if (world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarBrain b && b.xp >= b.xpMax) {
+            net.minecraft.client.particle.Particle p = net.minecraft.client.Minecraft.getMinecraft().effectRenderer.spawnEffectParticle(
+                    net.minecraft.util.EnumParticleTypes.SPELL.getParticleID(), pos.getX() + 0.3 + rand.nextFloat() * 0.4F, pos.getY() + 0.9, pos.getZ() + 0.3 + rand.nextFloat() * 0.4F, 0, 0, 0);
+            if (p != null) {
+                p.setAlphaF(0.5F);
+                p.setRBGColorF(0.0F, 0.4F + world.rand.nextFloat() * 0.1F, 0.3F + world.rand.nextFloat() * 0.2F);
+            }
+        }
+    }
+
     @Override
     public boolean hasComparatorInputOverride(IBlockState state) { return true; }
 
     @Override
     public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
+        if (world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarBrain b) {
+            float r = (float) b.xp / b.xpMax;
+            return MathHelper.floor(r * 14.0F) + (b.xp > 0 ? 1 : 0);
+        }
         if (world.getTileEntity(pos) instanceof TileJarFillable t) {
             float r = (float) t.amount / t.maxAmount;
             return MathHelper.floor(r * 14.0F) + (t.amount > 0 ? 1 : 0);

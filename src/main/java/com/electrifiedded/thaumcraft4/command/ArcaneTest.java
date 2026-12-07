@@ -119,6 +119,44 @@ final class ArcaneTest {
         return "wandped focus=" + focus + " node before=" + before + " after=" + after + " wand vis: " + vis + " comparator=" + ConfigBlocks.blockStoneDevice.getComparatorInputOverride(w.getBlockState(ped), w, ped);
     }
 
+    /** 8.1: node jar multiblock -> jarred node -> item drop -> placed again -> wand release; brain jar eating XP orbs */
+    static String jars(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos o = p.getPosition().add(-14, 1, 12);
+        for (int x = -1; x <= 4; x++) for (int y = -1; y <= 4; y++) for (int z = -1; z <= 4; z++) w.setBlockToAir(o.add(x, y, z));
+        BlockPos node = o.add(1, 0, 1);
+        for (int yy = 0; yy < 4; yy++) for (int xx = 0; xx < 3; xx++) for (int zz = 0; zz < 3; zz++) {
+            BlockPos q = o.add(xx, 2 - yy, zz);
+            if (yy == 0) w.setBlockState(q, net.minecraft.init.Blocks.WOODEN_SLAB.getDefaultState(), 3);
+            else if (!q.equals(node)) w.setBlockState(q, net.minecraft.init.Blocks.GLASS.getDefaultState(), 3);
+        }
+        com.electrifiedded.thaumcraft4.world.ThaumcraftWorldGenerator.createRandomNodeAt(w, node.getX(), node.getY(), node.getZ(), w.rand, false, false, false);
+        String before = w.getTileEntity(node) instanceof com.electrifiedded.thaumcraft4.api.nodes.INode n ? n.getAspects() + " " + n.getNodeType() : "no node";
+        boolean fit = com.electrifiedded.thaumcraft4.items.wands.WandTriggers.fitNodeJar(w, o.getX(), o.getY(), o.getZ());
+        if (fit) com.electrifiedded.thaumcraft4.items.wands.WandTriggers.replaceNodeJar(w, o.getX(), o.getY(), o.getZ());
+        String jarred = w.getTileEntity(node) + (w.getTileEntity(node) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarNode j ? " " + j.getAspects() + " " + j.getNodeType() + " glassLeft=" + (w.getBlockState(o).getBlock() != net.minecraft.init.Blocks.AIR) : "");
+        java.util.List<ItemStack> drops = ConfigBlocks.blockJar.getDrops(w, node, w.getBlockState(node), 0);
+        String drop = drops.isEmpty() ? "none" : drops.get(0).getItem().getRegistryName() + " " + drops.get(0).getTagCompound();
+        w.setBlockToAir(node);
+        w.setBlockState(node.down(), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+        if (!drops.isEmpty()) p.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, drops.get(0));
+        if (!drops.isEmpty()) drops.get(0).onItemUse(p, w, node.down(), net.minecraft.util.EnumHand.MAIN_HAND, net.minecraft.util.EnumFacing.UP, 0.5F, 1, 0.5F);
+        String replaced = w.getTileEntity(node) + (w.getTileEntity(node) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarNode j3 ? " " + j3.getAspects() : "");
+        String released = "n/a";
+        if (w.getTileEntity(node) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarNode j2) {
+            j2.onWandRightClick(w, ResearchStacks.wand("iron", "wood", false), p, node.getX(), node.getY(), node.getZ(), 1, 2);
+            released = w.getTileEntity(node) instanceof com.electrifiedded.thaumcraft4.tiles.TileNode tn ? "TileNode " + tn.getAspects() : String.valueOf(w.getTileEntity(node));
+        }
+        // brain
+        BlockPos b = o.add(3, 0, 3);
+        w.setBlockState(b, LegacyMetaBlock.state(ConfigBlocks.blockJar, 1), 3);
+        for (int i = 0; i < 5; i++) w.spawnEntity(new net.minecraft.entity.item.EntityXPOrb(w, b.getX() + 0.5, b.getY() + 0.5, b.getZ() + 0.5, 7));
+        int xp = -1;
+        if (w.getTileEntity(b) instanceof com.electrifiedded.thaumcraft4.tiles.TileJarBrain br) { br.updateEntity(); xp = br.xp; }
+        return "jars: fit=" + fit + " node before=" + before + " | jarred=" + jarred + " | drop=" + drop + " | placed=" + replaced + " | released=" + released
+                + " | brain xp=" + xp + " enchantBonus=" + ConfigBlocks.blockJar.getEnchantPowerBonus(w, b) + " comparator=" + ConfigBlocks.blockJar.getComparatorInputOverride(w.getBlockState(b), w, b);
+    }
+
     /** 7.3: builds an infusion altar (central pedestal, matrix, 4 pillars, 4 outer pedestals), registers a test recipe stick + 2 cobblestone -> diamond and runs the cycles */
     static String infusion(EntityPlayer p, String[] a) {
         World w = p.world;
@@ -295,6 +333,7 @@ final class ArcaneTest {
         if (a[2].equals("visnet")) return visnet(p, a);
         if (a[2].equals("transducer")) return transducer(p, a);
         if (a[2].equals("wandped")) return wandPedestal(p, a);
+        if (a[2].equals("jars")) return jars(p, a);
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
         if (a[2].equals("furnace")) return furnace(p, a);

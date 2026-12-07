@@ -33,6 +33,11 @@ public final class ClientInit {
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 ConfigItems.itemJarFilled, new com.electrifiedded.thaumcraft4.client.tile.ItemJarFilledRenderer());
         for (int m : new int[]{0, 3}) model(ConfigItems.itemJarFilled, m, ConfigItems.itemJarFilled.getRegistryName(), "inventory");
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                ConfigItems.itemJarNode, new com.electrifiedded.thaumcraft4.client.tile.ItemJarNodeRenderer());
+        model(ConfigItems.itemJarNode, 0, ConfigItems.itemJarNode.getRegistryName(), "inventory");
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockAiry), new com.electrifiedded.thaumcraft4.client.tile.ItemNodeRenderer());
         LegacyItemIcons.bakeAll(Reference.MOD_ID);
         for (int m = 3; m <= 8; m++) // primal rings are crafted only (no creative entry)
             ArchaicItem.registerMetaTextureLayers(ConfigItems.itemBaubleBlanks, m, Reference.MOD_ID + ":bauble_ring_iron");
@@ -85,6 +90,10 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar.class, new com.electrifiedded.thaumcraft4.client.tile.TileInfusionPillarRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new com.electrifiedded.thaumcraft4.client.tile.TileInfusionMatrixRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileJarBrain.class, new com.electrifiedded.thaumcraft4.client.tile.TileJarBrainRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileJarNode.class, new com.electrifiedded.thaumcraft4.client.tile.TileNodeRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileWandPedestal.class, new com.electrifiedded.thaumcraft4.client.tile.TileWandPedestalRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(

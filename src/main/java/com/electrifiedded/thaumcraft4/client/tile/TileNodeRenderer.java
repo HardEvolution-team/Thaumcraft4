@@ -49,7 +49,13 @@ public class TileNodeRenderer extends TileEntitySpecialRenderer<TileEntity> {
         if (viewer == null) return;
         double viewDistance = 64.0;
         boolean visible = false, depthIgnore = false;
-        if (viewer instanceof EntityPlayer p) {
+        float size = 1.0F;
+        if (tile instanceof com.electrifiedded.thaumcraft4.tiles.TileJarNode) {
+            // TC4: a jarred node is always visible, smaller and a bit lower (TileJarRenderer translate -0.1)
+            visible = true;
+            size = 0.7F;
+            y -= 0.1;
+        } else if (viewer instanceof EntityPlayer p) {
             ItemStack head = p.getItemStackFromSlot(EntityEquipmentSlot.HEAD);
             if (!head.isEmpty() && head.getItem() instanceof IRevealer r && r.showNodes(head, p)) {
                 visible = true;
@@ -61,7 +67,7 @@ public class TileNodeRenderer extends TileEntitySpecialRenderer<TileEntity> {
                 viewDistance = 48.0;
             }
         }
-        renderNode(viewer, viewDistance, visible, depthIgnore, 1.0F, x, y, z, tile.getPos().getX(), node.getAspects(), node.getNodeType(),
+        renderNode(viewer, viewDistance, visible, depthIgnore, size, x, y, z, tile.getPos().getX(), node.getAspects(), node.getNodeType(),
                 node.getNodeModifier(), partialTicks);
         if (tile instanceof com.electrifiedded.thaumcraft4.tiles.TileNode tn && tn.drainEntity != null && tn.drainCollision != null) {
             if (!(tn.drainEntity instanceof EntityPlayer dp) || !dp.isHandActive()) {

@@ -124,7 +124,7 @@ public class TileWandPedestal extends TileThaumcraft implements ISidedInventory,
         boolean wand = held.getItem() instanceof ItemWandCasting;
         for (BlockPos co : nodes) {
             TileEntity te = world.getTileEntity(co);
-            if (!(te instanceof INode node)) continue; // TC4 also skips TileJarNode (jarred nodes)
+            if (!(te instanceof INode node) || te instanceof TileJarNode) continue;
             for (Aspect aspect : room.getAspects()) {
                 if (node.getAspects().getAmount(aspect) > min) {
                     addVis(held, aspect);

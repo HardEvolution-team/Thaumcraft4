@@ -35,6 +35,8 @@ public class ItemJarFilledRenderer implements IItemRenderer {
             t.aspectFilter = ij.getFilter(item);
             t.facing = 5;
             TESR.render(t, 0, 0, 0, 15728880);
+        } else if (item.getMetadata() == 1) {
+            TileJarBrainRenderer.renderBrain(new com.electrifiedded.thaumcraft4.tiles.TileJarBrain(), 0, 0, 0, 0);
         }
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
