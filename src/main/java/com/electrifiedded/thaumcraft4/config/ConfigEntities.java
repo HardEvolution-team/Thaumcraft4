@@ -85,7 +85,6 @@ public final class ConfigEntities {
         reg(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal.class, "CultistPortal", 64, 3, false);
         reg(com.electrifiedded.thaumcraft4.entities.monster.boss.EntityTaintacleGiant.class, "TaintacleGiant", 64, 3, true);
         EntityCultist.leaderClass = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistLeader.class;
-        com.electrifiedded.thaumcraft4.entities.mods.ChampionEvents.bossClass = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityThaumcraftBoss.class;
         com.electrifiedded.thaumcraft4.world.dim.BossRooms.bosses.golem = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchGolem::new;
         com.electrifiedded.thaumcraft4.world.dim.BossRooms.bosses.warden = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityEldritchWarden::new;
         com.electrifiedded.thaumcraft4.world.dim.BossRooms.bosses.cultistPortal = com.electrifiedded.thaumcraft4.entities.monster.boss.EntityCultistPortal::new;

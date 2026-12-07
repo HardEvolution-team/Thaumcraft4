@@ -296,7 +296,7 @@ public final class ThaumcraftWorldGenerator implements IWorldGenerator {
                 return true;
             }
         } else if (random.nextInt(66) == 0) {
-            if (eldritchRing != null && eldritchRing.generate(world, random, chunkX, chunkZ, x, y + 8, z)) return true;
+            if (ELDRITCH_RING.generate(world, random, chunkX, chunkZ, x, y + 8, z)) return true;
         } else if (random.nextInt(40) == 0) {
             y += 9;
             if (new WorldGenHilltopStones().generate(world, random, x, y, z)) {
@@ -307,12 +307,7 @@ public final class ThaumcraftWorldGenerator implements IWorldGenerator {
         return false;
     }
 
-    /** Eldritch ring + maze (TC4 WorldGenEldritchRing/MazeThread) -> stage 13.3/13.4 sets this. */
-    public interface RingGen {
-        boolean generate(World world, Random random, int chunkX, int chunkZ, int x, int y, int z);
-    }
-
-    public static RingGen eldritchRing;
+    private static final WorldGenEldritchRing ELDRITCH_RING = new WorldGenEldritchRing();
 
     private static boolean isTotemGround(net.minecraft.block.Block b) {
         return b == Blocks.GRASS || b == Blocks.SAND || b == Blocks.DIRT || b == Blocks.STONE || b == Blocks.NETHERRACK;

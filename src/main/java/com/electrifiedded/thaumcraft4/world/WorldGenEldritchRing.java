@@ -13,12 +13,11 @@ import net.minecraft.world.World;
 import java.util.Random;
 
 /** TC4 WorldGenEldritchRing: 7x7 obsidian/tile ring with an altar + obelisk in the middle (banners come with 9.3). */
-public class WorldGenEldritchRing implements ThaumcraftWorldGenerator.RingGen {
+public class WorldGenEldritchRing {
     private static final Block[] VALID = {Blocks.STONE, Blocks.SAND, Blocks.PACKED_ICE, Blocks.GRASS, Blocks.GRAVEL, Blocks.DIRT};
 
     private static boolean valid(World w, int i, int j, int k) { return StructureUtil.validSpawn(w, i, j, k, VALID); }
 
-    @Override
     public boolean generate(World world, Random rand, int chunkX, int chunkZ, int i, int j, int k) {
         if (!(valid(world, i - 3, j, k - 3) && valid(world, i, j, k) && valid(world, i + 3, j, k) && valid(world, i + 3, j, k + 3)
                 && valid(world, i, j, k + 3) && !MazeHooks.check.mazesInRange(chunkX, chunkZ, 0, 0))) return false;

@@ -23,22 +23,10 @@ import java.util.Random;
 
 /**
  * TC4 flux goo: finite, slows and vis-exhausts what wades through it, evaporates into flux gas, levels 2-5 / 6+ turn
- * into thaumic slimes (4.7), level 6+ may taint the biome into fibrous taint (4.6). Slime-feeding and the slime itself
- * come through the hooks below.
+ * into thaumic slimes, level 6+ may taint the biome into fibrous taint.
  */
 public class BlockFluxGoo extends BlockFluidFinite {
-    /** Spawn a thaumic slime of that size at pos (stage 4.7); null = not yet. Returns the entity or null. */
-    public static SlimeSpawner slimeSpawner = (world, pos, size) -> null;
-    /** Grows a thaumic slime that touches the goo: returns true if it ate one quanta (stage 4.7). */
-    public static SlimeFeeder slimeFeeder = (world, pos, entity, level) -> false;
-    /** Is this entity a thaumic slime (feeds instead of being slowed) */
-    public static java.util.function.Predicate<Entity> isThaumicSlime = e -> false;
-    /** Set the biome to taint and place fibrous taint (stage 4.6); false = not available yet. */
-    public static Tainter tainter = (world, pos) -> false;
 
-    public interface SlimeSpawner { @Nullable Entity spawn(World world, BlockPos pos, int size); }
-    public interface SlimeFeeder { boolean feed(World world, BlockPos pos, Entity slime, int level); }
-    public interface Tainter { boolean taint(World world, BlockPos pos); }
 
     private SoundType gore;
 
@@ -64,8 +52,9 @@ public class BlockFluxGoo extends BlockFluidFinite {
     @Override
     public void onEntityCollision(World world, BlockPos pos, IBlockState state, Entity entity) {
         int md = state.getValue(LEVEL);
-        if (isThaumicSlime.test(entity)) {
-            if (!world.isRemote && world.rand.nextBoolean() && slimeFeeder.feed(world, pos, entity, md)) {
+        if (entity instanceof com.electrifiedded.thaumcraft4.entities.monster.EntityThaumicSlime slime) {
+            if (!world.isRemote && slime.getSlimeSize() < md && world.rand.nextBoolean()) {
+                slime.setSlimeSize(slime.getSlimeSize() + 1);
                 if (md > 1) world.setBlockState(pos, state.withProperty(LEVEL, md - 1), 3);
                 else world.setBlockToAir(pos);
             }
@@ -92,20 +81,27 @@ public class BlockFluxGoo extends BlockFluidFinite {
             spawnSlime(world, pos, 1);
         } else if (meta >= 6 && airAbove) {
             if (rand.nextInt(25) == 0) spawnSlime(world, pos, 2);
-            else if (TC4Config.taintFromFlux && rand.nextInt(50) == 0) tainter.taint(world, pos);
+            else if (TC4Config.taintFromFlux && rand.nextInt(50) == 0) {
+                com.electrifiedded.thaumcraft4.world.WorldUtils.setBiomeAt(world, pos.getX(), pos.getZ(), com.electrifiedded.thaumcraft4.world.biomes.TC4Biomes.biomeTaint);
+                world.setBlockState(pos, com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.state(com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockTaintFibres, 0), 3);
+                world.addBlockEvent(pos, com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockTaintFibres, 1, 0);
+            }
         } else if (rand.nextInt(30) == 0) {
             if (meta == 0) world.setBlockToAir(pos);
             else {
                 world.setBlockState(pos, state.withProperty(LEVEL, meta - 1), 3);
-                Block gas = BlockAiry.fluxGas.get();
+                Block gas = com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockFluxGas;
                 if (gas != null && rand.nextBoolean() && world.isAirBlock(pos.up())) world.setBlockState(pos.up(), gas.getDefaultState(), 3);
             }
         }
     }
 
     private void spawnSlime(World world, BlockPos pos, int size) {
-        if (slimeSpawner.spawn(world, pos, size) == null) return; // no slime yet (4.7): goo stays
         world.setBlockToAir(pos);
+        com.electrifiedded.thaumcraft4.entities.monster.EntityThaumicSlime slime = new com.electrifiedded.thaumcraft4.entities.monster.EntityThaumicSlime(world);
+        slime.setLocationAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+        slime.setSlimeSize(size);
+        world.spawnEntity(slime);
         SoundEvent s = sound("gore");
         if (s != null) world.playSound(null, pos, s, net.minecraft.util.SoundCategory.HOSTILE, 1.0F, 1.0F);
     }

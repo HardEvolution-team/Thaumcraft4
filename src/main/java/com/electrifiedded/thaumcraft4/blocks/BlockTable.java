@@ -38,10 +38,6 @@ import java.util.function.IntFunction;
  * (facing back + 4), 14 deconstruction table, 15 arcane worktable. Drawn by TESRs only.
  */
 public class BlockTable extends LegacyBlock implements com.electrifiedded.thaumcraft4.api.wands.IWandable {
-    /** Tiles of later stages: meta 14 deconstruction table (7.x), 15 arcane worktable (6.x); null = plain TileTable. */
-    public static IntFunction<TileEntity> extraTiles = md -> null;
-    /** GUI ids opened for metas 14/15 (TC4 8 / 13), -1 = none yet */
-    public static IntFunction<Integer> extraGuis = md -> -1;
     public static final int GUI_RESEARCH_TABLE = 10;
     public static final int GUI_ARCANE_WORKBENCH = 13;
     public static final int GUI_DECONSTRUCTION_TABLE = 8;
@@ -89,8 +85,8 @@ public class BlockTable extends LegacyBlock implements com.electrifiedded.thaumc
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
         list.add(new ItemStack(item, 1, 0));
-        if (extraTiles.apply(14) != null) list.add(new ItemStack(item, 1, 14));
-        if (extraTiles.apply(15) != null) list.add(new ItemStack(item, 1, 15));
+        list.add(new ItemStack(item, 1, 14));
+        list.add(new ItemStack(item, 1, 15));
     }
 
     @Override
@@ -100,10 +96,8 @@ public class BlockTable extends LegacyBlock implements com.electrifiedded.thaumc
     public TileEntity createTileEntity(World world, IBlockState state) {
         int md = meta(state);
         if ((md <= 1 || md >= 6) && md < 14) return new TileTable();
-        if (md >= 14) {
-            TileEntity t = extraTiles.apply(md);
-            return t != null ? t : new TileTable();
-        }
+        if (md == 14) return new com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable();
+        if (md == 15) return new com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench();
         return new TileResearchTable();
     }
 
@@ -174,8 +168,8 @@ public class BlockTable extends LegacyBlock implements com.electrifiedded.thaumc
         if (md <= 1 || te == null || player.isSneaking()) return false;
         if (world.isRemote) return true;
         if (md >= 14) {
-            int gui = extraGuis.apply(md);
-            if (gui >= 0) player.openGui(Thaumcraft4.instance, gui, world, x, y, z);
+            int gui = md == 15 ? GUI_ARCANE_WORKBENCH : GUI_DECONSTRUCTION_TABLE;
+            player.openGui(Thaumcraft4.instance, gui, world, x, y, z);
             return true;
         }
         if (te instanceof TileResearchTable) {
@@ -242,15 +236,11 @@ public class BlockTable extends LegacyBlock implements com.electrifiedded.thaumc
         return false;
     }
 
-    /** 7.1 hook: new TileArcaneWorkbench (null = arcane workbench not ported yet, wand click does nothing) */
-    public static java.util.function.Supplier<TileEntity> arcaneWorkbenchTile = () -> null;
-
     /** TC4: wand on a plain table (md 0/1) -> Arcane Workbench (md 15); a non-staff wand goes into slot 10. */
     @Override
     public int onWandRightClick(World world, ItemStack wandstack, EntityPlayer player, int x, int y, int z, int side, int md) {
         if (md > 1) return -1;
-        TileEntity tawb = arcaneWorkbenchTile.get();
-        if (tawb == null) return -1;
+        TileEntity tawb = new com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench();
         if (world.isRemote) return 0;
         BlockPos pos = new BlockPos(x, y, z);
         world.setBlockState(pos, state(this, 15), 3);

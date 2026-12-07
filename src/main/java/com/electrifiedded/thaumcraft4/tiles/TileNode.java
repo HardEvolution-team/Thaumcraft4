@@ -541,7 +541,7 @@ public class TileNode extends TileThaumcraft implements INode, com.electrifiedde
                 x = xCoord + world.rand.nextInt(5) - world.rand.nextInt(5);
                 z = zCoord + world.rand.nextInt(5) - world.rand.nextInt(5);
                 int y = yCoord + world.rand.nextInt(5) - world.rand.nextInt(5);
-                if (world.isBlockLoaded(new BlockPos(x, y, z))) fibreSpreader.spread(world, x, y, z);
+                if (world.isBlockLoaded(new BlockPos(x, y, z))) com.electrifiedded.thaumcraft4.blocks.BlockTaintFibres.spreadFibres(world, x, y, z);
             }
         } else if (getNodeType() != NodeType.PURE && getNodeType() != NodeType.TAINTED && count % 100 == 0) {
             if (world.getBiome(pos) == taint && world.rand.nextInt(500) == 0) {

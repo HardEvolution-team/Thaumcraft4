@@ -48,9 +48,13 @@ public final class ChampionEvents {
 
     /** class -> level (0 = common ... higher = rarer; TC4 championModWhitelist) */
     public static final Map<Class<?>, Integer> whitelist = new HashMap<>();
-    /** stage 13 hooks: the TC4 boss base class (always champion, never loot-bag), and Outer Lands maze dangerous cells (feature 6 / 8) */
-    public static Class<?> bossClass = null;
-    public static BiPredicate<World, BlockPos> dangerousLocation = (w, p) -> false;
+        /** TC4 isDangerousLocation: Outer Lands maze cells with feature 6 / 8 */
+    private static boolean dangerousLocation(World world, BlockPos pos) {
+        if (world.provider.getDimension() != TC4Config.dimensionOuterId) return false;
+        com.electrifiedded.thaumcraft4.world.dim.Cell c = com.electrifiedded.thaumcraft4.world.dim.MazeHandler.getFromHashMap(
+                new com.electrifiedded.thaumcraft4.world.dim.CellLoc(pos.getX() >> 4, pos.getZ() >> 4));
+        return c != null && (c.feature == 6 || c.feature == 8);
+    }
 
     static {
         whitelist.put(EntityEnderman.class, 0);
@@ -74,7 +78,7 @@ public final class ChampionEvents {
 
     public static boolean isChampion(EntityLivingBase e) { return getMod(e) >= 0; }
 
-    private static boolean isBoss(Entity e) { return bossClass != null && bossClass.isInstance(e); }
+    private static boolean isBoss(Entity e) { return e instanceof com.electrifiedded.thaumcraft4.entities.monster.boss.EntityThaumcraftBoss; }
 
     /** TC4 EntityUtils.makeChampion */
     public static void makeChampion(EntityMob entity, boolean persist) {
@@ -123,7 +127,7 @@ public final class ChampionEvents {
         if (BiomeDictionary.hasType(bg, BiomeDictionary.Type.SPOOKY) || BiomeDictionary.hasType(bg, BiomeDictionary.Type.NETHER)
                 || BiomeDictionary.hasType(bg, BiomeDictionary.Type.END))
             c -= TC4Config.championMobs ? 2 : 1;
-        if (dangerousLocation.test(world, pos)) c -= TC4Config.championMobs ? 10 : 3;
+        if (dangerousLocation(world, pos)) c -= TC4Config.championMobs ? 10 : 3;
         int cc = 0;
         boolean whitelisted = false;
         for (Map.Entry<Class<?>, Integer> en : whitelist.entrySet()) {

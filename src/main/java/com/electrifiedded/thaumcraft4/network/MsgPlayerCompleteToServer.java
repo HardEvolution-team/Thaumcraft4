@@ -26,8 +26,6 @@ import java.util.function.BiPredicate;
  * Unlike TC4 the player is always the sender (no username/dimension from the client) and the pool is checked here.
  */
 public class MsgPlayerCompleteToServer implements IMessage {
-    /** TC4 ResearchManager.createResearchNoteForPlayer (stage 5.5); false if nothing was created */
-    public static BiPredicate<EntityPlayer, String> createNote = (p, key) -> false;
 
     public String key = "";
     public byte type;
@@ -66,7 +64,7 @@ public class MsgPlayerCompleteToServer implements IMessage {
                     if (ResearchCategories.getResearch(sib) != null && !k.isResearchComplete(sib) && Knowledge.hasRequisites(p, sib))
                         Knowledge.completeResearch(p, sib);
         } else if (type == 1) {
-            return createNote.test(p, key);
+            return com.electrifiedded.thaumcraft4.research.ResearchNotes.createNoteHook(p, key);
         } else return false;
         SoundEvent s = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("thaumcraft4", "learn"));
         if (s != null) p.world.playSound(null, p.posX, p.posY, p.posZ, s, SoundCategory.PLAYERS, 0.75F, 1.0F);

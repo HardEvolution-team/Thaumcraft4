@@ -34,8 +34,7 @@ import java.util.function.Supplier;
  */
 public class BlockMagicalLog extends LegacyBlockRotatedPillar {
     public static final String[] woodType = {"greatwood", "silverwood", "silverwoodknot"};
-    /** Knot tile (TileNode, stage 4.3); null until then. */
-    public static Supplier<TileEntity> knotTile = () -> null;
+    
     /** Knot harvest: wisp essence drops from the node aspects (stage 4.3/ItemWispEssence). */
     public static KnotHarvest knotHarvest = (world, pos, tile) -> { };
 
@@ -132,12 +131,12 @@ public class BlockMagicalLog extends LegacyBlockRotatedPillar {
 
     @Override
     public boolean hasTileEntity(IBlockState state) {
-        return limitToValidMetadata(meta(state)) == 2 && knotTile.get() != null;
+        return limitToValidMetadata(meta(state)) == 2;
     }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return limitToValidMetadata(meta(state)) == 2 ? knotTile.get() : null;
+        return limitToValidMetadata(meta(state)) == 2 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : null;
     }
 
     @Override

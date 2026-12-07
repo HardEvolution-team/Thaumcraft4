@@ -35,8 +35,6 @@ import java.util.function.IntFunction;
  * 14 crusted stone, 15 eldritch pillar.
  */
 public class BlockCosmeticSolid extends LegacyBlock {
-    /** Tiles of later stages: 3 TileWardingStone (9.1), 8 TileNode (4.3). */
-    public static IntFunction<TileEntity> tiles = meta -> null;
 
     @SideOnly(Side.CLIENT)
     public IIcon[] icon;
@@ -171,7 +169,7 @@ public class BlockCosmeticSolid extends LegacyBlock {
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return tiles.apply(LegacyMetaBlock.meta(state));
+        return LegacyMetaBlock.meta(state) == 8 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : null;
     }
 
     @Override

@@ -48,7 +48,6 @@ import java.util.function.Supplier;
  */
 public class ItemResource extends Item implements IEssentiaContainerItem {
     /** Late hooks for objects of later stages: Nitor light block (3.5), Alumentum projectile (12.5), aspect orb (12/14). */
-    public static Supplier<Block> airyBlock = () -> null;
     public static Function<World, Function<EntityPlayer, Entity>> alumentum = w -> p -> null;
     public static BiConsumer<Entity, Aspect> aspectOrb = (e, a) -> {};
 
@@ -134,7 +133,7 @@ public class ItemResource extends Item implements IEssentiaContainerItem {
     @Override
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing, float hx, float hy, float hz) {
         ItemStack stack = player.getHeldItem(hand);
-        Block airy = airyBlock.get();
+        Block airy = com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockAiry;
         if (stack.getMetadata() != 1 || airy == null) return EnumActionResult.PASS;
         Block b = world.getBlockState(pos).getBlock();
         if (b == Blocks.SNOW_LAYER && world.getBlockState(pos).getValue(net.minecraft.block.BlockSnow.LAYERS) < 1) {

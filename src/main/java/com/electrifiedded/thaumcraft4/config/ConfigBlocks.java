@@ -116,7 +116,6 @@ public class ConfigBlocks {
         LegacyGameRegistry.registerBlock(blockCandle, ItemBlockMeta.class, "blockCandle");
         blockAiry = new BlockAiry().setTranslationKey("blockAiry");
         LegacyGameRegistry.registerBlock(blockAiry, ItemBlockMeta.class, "blockAiry");
-        com.electrifiedded.thaumcraft4.items.ItemResource.airyBlock = () -> blockAiry;
 
         blockCrystal = new BlockCrystal().setTranslationKey("blockCrystal");
         LegacyGameRegistry.registerBlock(blockCrystal, BlockCrystalItem.class, "blockCrystal");
@@ -135,7 +134,6 @@ public class ConfigBlocks {
                 com.electrifiedded.thaumcraft4.tiles.TileEldritchCrabSpawner.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchTrap.class,
                 com.electrifiedded.thaumcraft4.tiles.TileEldritchPortal.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchNothing.class))
             GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
-        com.electrifiedded.thaumcraft4.world.ThaumcraftWorldGenerator.eldritchRing = new com.electrifiedded.thaumcraft4.world.WorldGenEldritchRing();
 
         blockLootUrn = new BlockLoot(Material.CLAY, "urn", 1).setTranslationKey("blockLootUrn");
         LegacyGameRegistry.registerBlock(blockLootUrn, BlockLootItem.class, "blockLootUrn");
@@ -148,10 +146,6 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileResearchTable.class, new ResourceLocation(Reference.MOD_ID, "TileResearchTable"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneWorkbench"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable.class, new ResourceLocation(Reference.MOD_ID, "TileDeconstructionTable"));
-        BlockTable.extraTiles = md -> md == 15 ? new com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench()
-                : md == 14 ? new com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable() : null;
-        BlockTable.extraGuis = md -> md == 15 ? BlockTable.GUI_ARCANE_WORKBENCH : md == 14 ? BlockTable.GUI_DECONSTRUCTION_TABLE : -1;
-        BlockTable.arcaneWorkbenchTile = com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench::new;
         blockMetalDevice = new BlockMetalDevice().setTranslationKey("blockMetalDevice");
         LegacyGameRegistry.registerBlock(blockMetalDevice, BlockMetalDeviceItem.class, "blockMetalDevice");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileVisRelay.class, new ResourceLocation(Reference.MOD_ID, "TileVisRelay"));
@@ -160,32 +154,18 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneLampFertility.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneLampFertility"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileMagicWorkbenchCharger.class, new ResourceLocation(Reference.MOD_ID, "TileMagicWorkbenchCharger"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized.class, new ResourceLocation(Reference.MOD_ID, "TileNodeEnergized"));
-        {
-            java.util.function.IntFunction<net.minecraft.tileentity.TileEntity> a2 = BlockAiry.tiles;
-            BlockAiry.tiles = md -> md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized() : a2.apply(md);
-        }
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new ResourceLocation(Reference.MOD_ID, "TileCrucible"));
-        com.electrifiedded.thaumcraft4.network.MsgPlayerCompleteToServer.createNote = com.electrifiedded.thaumcraft4.research.ResearchNotes::createNoteHook;
 
         blockStoneDevice = new BlockStoneDevice().setTranslationKey("blockStoneDevice");
         LegacyGameRegistry.registerBlock(blockStoneDevice, ItemBlockMeta.class, "blockStoneDevice");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TilePedestal.class, new ResourceLocation(Reference.MOD_ID, "TilePedestal"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionPillar"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionMatrix"));
-        com.electrifiedded.thaumcraft4.items.wands.WandTriggers.isPedestal = t -> t instanceof com.electrifiedded.thaumcraft4.tiles.TilePedestal;
-        com.electrifiedded.thaumcraft4.items.wands.WandTriggers.infusionPillar = (t, o) -> {
-            if (t instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar p) p.orientation = (byte) (int) o;
-        };
-        com.electrifiedded.thaumcraft4.items.wands.WandTriggers.infusionMatrix = t -> {
-            if (t instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix m) m.active = true;
-        };
 
         blockJar = new BlockJar().setTranslationKey("blockJar");
         LegacyGameRegistry.registerBlock(blockJar, BlockJarItem.class, "blockJar");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarFillable.class, new ResourceLocation(Reference.MOD_ID, "TileJarFillable"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileJarFillableVoid.class, new ResourceLocation(Reference.MOD_ID, "TileJarFillableVoid"));
-
-        com.electrifiedded.thaumcraft4.items.wands.WandTriggers.thaumatoriumFacing = (t, f) -> { if (t instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatorium th) th.facing = f; };
         blockEssentiaReservoir = new BlockEssentiaReservoir().setTranslationKey("blockEssentiaReservoir");
         LegacyGameRegistry.registerBlock(blockEssentiaReservoir, ItemBlockMeta.class, "blockEssentiaReservoir");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir.class, new ResourceLocation(Reference.MOD_ID, "TileEssentiaReservoir"));
@@ -220,27 +200,11 @@ public class ConfigBlocks {
         LegacyGameRegistry.registerBlock(blockTaint, ItemBlockMeta.class, "blockTaint");
         blockTaintFibres = new BlockTaintFibres().setTranslationKey("blockTaintFibres");
         LegacyGameRegistry.registerBlock(blockTaintFibres, ItemBlockMeta.class, "blockTaintFibres");
-        BlockFluxGoo.tainter = (world, pos) -> {
-            com.electrifiedded.thaumcraft4.world.WorldUtils.setBiomeAt(world, pos.getX(), pos.getZ(),
-                    com.electrifiedded.thaumcraft4.world.biomes.TC4Biomes.biomeTaint);
-            world.setBlockState(pos, LegacyMetaBlock.state(blockTaintFibres, 0), 3);
-            world.addBlockEvent(pos, blockTaintFibres, 1, 0);
-            return true;
-        };
-        com.electrifiedded.thaumcraft4.tiles.TileNode.fibreSpreader = BlockTaintFibres::spreadFibres;
-        com.electrifiedded.thaumcraft4.world.biomes.BiomeGenTaint.blobs =
-                new net.minecraft.world.gen.feature.WorldGenBlockBlob(blockTaint, 0); // default state = meta 0 crust
-        com.electrifiedded.thaumcraft4.world.biomes.BiomeGenTaint.fibres = LegacyMetaBlock.state(blockTaintFibres, 0);
     }
 
     /** Aura nodes (4.3): airy md 0, silverwood knot, obsidian totem node (cosmetic solid md 8). */
     private static void initNodes() {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNode.class, new ResourceLocation(Reference.MOD_ID, "TileNode"));
-        java.util.function.IntFunction<net.minecraft.tileentity.TileEntity> airy = BlockAiry.tiles;
-        BlockAiry.tiles = md -> md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : airy.apply(md);
-        com.electrifiedded.thaumcraft4.blocks.BlockMagicalLog.knotTile = com.electrifiedded.thaumcraft4.tiles.TileNode::new;
-        java.util.function.IntFunction<net.minecraft.tileentity.TileEntity> cosm = com.electrifiedded.thaumcraft4.blocks.BlockCosmeticSolid.tiles;
-        com.electrifiedded.thaumcraft4.blocks.BlockCosmeticSolid.tiles = md -> md == 8 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : cosm.apply(md);
         com.electrifiedded.thaumcraft4.research.ScanManager.nodeAspects = (w, id) -> {
             com.electrifiedded.thaumcraft4.api.nodes.INode n = com.electrifiedded.thaumcraft4.tiles.TileNode.byId(w, id);
             return n != null ? n.getAspects() : null;
@@ -265,9 +229,6 @@ public class ConfigBlocks {
         LegacyGameRegistry.registerBlock(blockFluidDeath, "blockFluidDeath");
         for (Block b : new Block[]{blockFluxGoo, blockFluxGas, blockFluidPure, blockFluidDeath})
             com.electrifiedded.archaiclib.legacy.fluid.LegacyFluids.ignoreLevel(b);
-        BlockAiry.fluxGoo = () -> blockFluxGoo;
-        BlockAiry.fluxGas = () -> blockFluxGas;
-        com.electrifiedded.thaumcraft4.potions.TC4Potions.fluxGoo = () -> blockFluxGoo;
     }
 
     private static net.minecraftforge.fluids.Fluid fluid(String name) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.62
+- Removed stage-ordering hooks: flux goo slimes/taint, table/airy/cosmetic/log tiles, wand triggers, eldritch ring etc. are now direct calls
+- Flux goo now really spawns and feeds thaumic slimes (hook was never wired)
+- Champion mobs: Outer Lands dangerous maze cells (TC4 isDangerousLocation) wired
+
 ## 0.0.61
 - 10.3 runic shielding (RunicEvents: armour+bauble charge, aer/terra recharge, kinetic/regen/emergency upgrades, fortress masks, HUD bar, runic augmentation infusion)
 - 10.4 baubles: blanks + primal rings, vis amulets (wand feed, relay charge), runic ring/amulet/girdle, girdle of featherfall

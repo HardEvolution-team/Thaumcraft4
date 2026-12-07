@@ -24,7 +24,6 @@ public final class TC4Potions {
 
     public static Potion FLUX_TAINT, VIS_EXHAUST, INF_VIS_EXHAUST, UNNATURAL_HUNGER, WARP_WARD, DEATH_GAZE, BLURRED_VISION, SUN_SCORNED, THAUMARHIA;
     /** Flux Goo block, set when the fluid blocks exist (stage 3.6); Thaumarhia does nothing until then */
-    public static Supplier<Block> fluxGoo = () -> null;
 
     private TC4Potions() {}
 
@@ -78,8 +77,8 @@ public final class TC4Potions {
         };
         THAUMARHIA = new P("thaumarhia", true, 6702199, 7, 2) {
             @Override public void performEffect(EntityLivingBase t, int amp) {
-                Block goo = fluxGoo.get();
-                if (goo == null || t.world.isRemote || t.world.rand.nextInt(15) != 0) return;
+                Block goo = com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockFluxGoo;
+                if (t.world.isRemote || t.world.rand.nextInt(15) != 0) return;
                 BlockPos p = new BlockPos(t);
                 if (t.world.isAirBlock(p)) t.world.setBlockState(p, goo.getDefaultState());
             }

@@ -46,12 +46,12 @@ import java.util.function.Supplier;
  * 10 energy field (hurts, fades), 11 eldritch field (weakness, slows), 12 barrier (unbreakable).
  */
 public class BlockAiry extends LegacyBlock {
-    /** Tiles of later stages: 0 TileNode (4.3), 1 TileNitor (FX, 14.3), 4 TileWardingStoneFence (9.1), 5 TileNodeEnergized (6.5). */
-    public static IntFunction<TileEntity> tiles = meta -> null;
+    /** 0 TileNode, 5 TileNodeEnergized; TC4's 1 TileNitor (FX only) and 4 TileWardingStoneFence are not ported. */
+    static TileEntity tile(int md) {
+        return md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized() : null;
+    }
     /** md 5 stays only on a powered-off node stabilizer below and with a node transducer above (6.5). */
     public static EnergizedCheck energizedCheck = (world, pos) -> false;
-    /** Flux goo / flux gas spilled by an exploding energized node (stage 3.6). */
-    public static Supplier<Block> fluxGoo = () -> null, fluxGas = () -> null;
     /** Warding stone under a fence: is it powered (fence open)? null = no warding stone (9.1). */
     public static FenceCheck fenceCheck = (world, pos) -> null;
 
@@ -224,7 +224,7 @@ public class BlockAiry extends LegacyBlock {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        if (tiles.apply(0) != null) list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item, 1, 0));
     }
 
     @Override
@@ -237,12 +237,12 @@ public class BlockAiry extends LegacyBlock {
     @Override
     public boolean hasTileEntity(IBlockState state) {
         int md = meta(state);
-        return (md == 0 || md == 1 || md == 4 || md == 5) && tiles.apply(md) != null;
+        return md == 0 || md == 5;
     }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
-        return tiles.apply(meta(state));
+        return tile(meta(state));
     }
 
     @Override
@@ -255,8 +255,7 @@ public class BlockAiry extends LegacyBlock {
         if (world.isRemote) return;
         world.setBlockToAir(new BlockPos(x, y, z));
         world.createExplosion(null, x + 0.5, y + 0.5, z + 0.5, 3.0F, false);
-        Block goo = fluxGoo.get(), gas = fluxGas.get();
-        if (goo == null || gas == null) return;
+        Block goo = com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockFluxGoo, gas = com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockFluxGas;
         for (int a = 0; a < 50; a++) {
             BlockPos p = new BlockPos(x + world.rand.nextInt(8) - world.rand.nextInt(8), y + world.rand.nextInt(8) - world.rand.nextInt(8),
                     z + world.rand.nextInt(8) - world.rand.nextInt(8));

@@ -45,14 +45,6 @@ public class WandTriggers implements IWandTriggerManager {
     public static final WandTriggers INSTANCE = new WandTriggers();
 
     // ---- hooks for later-stage tiles ----
-    /** 7.3: tile is a TilePedestal */
-    public static Predicate<TileEntity> isPedestal = t -> false;
-    /** 7.3: TileInfusionPillar.orientation = value (2..5) */
-    public static BiConsumer<TileEntity, Integer> infusionPillar = (t, o) -> {};
-    /** 7.3: TileInfusionMatrix.active = true */
-    public static Consumer<TileEntity> infusionMatrix = t -> {};
-    /** 8.x: TileThaumatorium.facing */
-    public static BiConsumer<TileEntity, EnumFacing> thaumatoriumFacing = (t, f) -> {};
     /** 9.x: tile is a TileJarNode (already jarred) */
     public static Predicate<TileEntity> isJarNode = t -> false;
     /** 9.x: fill a freshly placed TileJarNode */
@@ -181,7 +173,7 @@ public class WandTriggers implements IWandTriggerManager {
                         case 1: if (world.getBlockState(p).getBlock() != ConfigBlocks.blockCosmeticSolid || LegacyMetaBlock.meta(world, p) != 6) return false; break;
                         case 2: if (world.getBlockState(p).getBlock() != ConfigBlocks.blockCosmeticSolid || LegacyMetaBlock.meta(world, p) != 7) return false; break;
                         case 3: if (!is(world, p, "blockStoneDevice", 2)) return false; break;
-                        case 4: if (!isPedestal.test(world.getTileEntity(p))) return false; break;
+                        case 4: if (!(world.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.tiles.TilePedestal)) return false; break;
                         default:
                     }
                 }
@@ -202,11 +194,11 @@ public class WandTriggers implements IWandTriggerManager {
                         world.addBlockEvent(p, sd, 1, 0);
                     } else if (v < 9) {
                         set(world, p, sd, 3, 3);
-                        infusionPillar.accept(world.getTileEntity(p), v);
+                        if (world.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar ip) ip.orientation = (byte) v;
                         notify(world, p);
                         world.addBlockEvent(p, sd, 1, 0);
                     } else {
-                        infusionMatrix.accept(world.getTileEntity(p));
+                        if (world.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix im) im.active = true;
                         notify(world, p);
                     }
                 }
@@ -301,7 +293,7 @@ public class WandTriggers implements IWandTriggerManager {
         BlockPos p = new BlockPos(x, y, z), up = p.up();
         set(world, p, md, 10, 2);
         set(world, up, md, 11, 2);
-        thaumatoriumFacing.accept(world.getTileEntity(p), EnumFacing.byIndex(side));
+        if (world.getTileEntity(p) instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatorium th) th.facing = EnumFacing.byIndex(side);
         notify(world, p);
         notify(world, up);
         world.notifyNeighborsOfStateChange(p, md, true);
