@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.66
+- Wand Recharge Pedestal + Vis Charge Focus (charges wands and vis amulets from nearby aura nodes, focus breaks compound aspects into primals)
+
 ## 0.0.65
 - Sceptre research page now shows the three TC4 sceptre arcane recipes (was empty)
 - Runic augmentation infusion lookup without indirection

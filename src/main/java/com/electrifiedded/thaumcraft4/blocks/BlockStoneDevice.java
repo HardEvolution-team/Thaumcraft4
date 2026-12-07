@@ -41,12 +41,13 @@ import java.util.Random;
 
 /**
  * TC4 blockStoneDevice. Ported so far: 1 pedestal, 2 infusion matrix (7.3), 3/4 altar pillar (lower half with the tile / upper half).
- * 9/10 node stabilizer (normal/advanced), 11 node transducer. Later: 5/8 wand pedestal (9.x), 12 spa, 13 focal
+ * 5 wand pedestal + 8 its vis focus, 9/10 node stabilizer (normal/advanced), 11 node transducer. Later: 12 spa, 13 focal
  * manipulator (9.4), 14 flux scrubber (8.5).
  */
 public class BlockStoneDevice extends LegacyBlock {
     @SideOnly(Side.CLIENT) public IIcon[] iconPedestal;
     @SideOnly(Side.CLIENT) public IIcon[] iconFurnace;
+    @SideOnly(Side.CLIENT) public IIcon[] iconWandPedestal, iconWandPedestalFocus;
     public static final int GUI_ALCHEMY_FURNACE = 9;
 
     public BlockStoneDevice() {
@@ -64,12 +65,17 @@ public class BlockStoneDevice extends LegacyBlock {
         String[] f = {"al_furnace_side", "al_furnace_top", "al_furnace_front_off", "al_furnace_front_on", "al_furnace_top_filled"};
         iconFurnace = new IIcon[5];
         for (int i = 0; i < 5; i++) iconFurnace[i] = ir.registerIcon("thaumcraft4:" + f[i]);
+        iconWandPedestal = new IIcon[]{ir.registerIcon("thaumcraft4:wandpedestal_side"), ir.registerIcon("thaumcraft4:wandpedestal_top")};
+        iconWandPedestalFocus = new IIcon[]{ir.registerIcon("thaumcraft4:wandpedestal_focus_side"), ir.registerIcon("thaumcraft4:wandpedestal_focus_top"),
+                ir.registerIcon("thaumcraft4:wandpedestal_focus_bot")};
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
         if (meta == 0) return side == 1 ? iconFurnace[1] : side > 1 ? iconFurnace[2] : iconFurnace[0];
+        if (meta == 5) return side == 0 ? iconPedestal[1] : side == 1 ? iconWandPedestal[1] : iconWandPedestal[0];
+        if (meta == 8) return side == 0 ? iconWandPedestalFocus[2] : side == 1 ? iconWandPedestalFocus[1] : iconWandPedestalFocus[0];
         return side <= 1 ? iconPedestal[1] : iconPedestal[0];
     }
 
@@ -103,6 +109,24 @@ public class BlockStoneDevice extends LegacyBlock {
             parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 1, 1), new IIcon[]{iconFurnace[0], t, fr, fr, fr, fr}));
             return parts;
         }
+        int md = key & 15;
+        if (md == 5) {
+            // TC4 BlockStoneDeviceRenderer meta 5: base, middle, column
+            IIcon[] w = {iconPedestal[1], iconWandPedestal[1], iconWandPedestal[0], iconWandPedestal[0], iconWandPedestal[0], iconWandPedestal[0]};
+            parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 0.25, 1), w));
+            parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0.125, 0.25, 0.125, 0.875, 0.5, 0.875), w));
+            parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0.25, 0.5, 0.25, 0.75, 1, 0.75), w));
+            return parts;
+        }
+        if (md == 8) {
+            // TC4 meta 8: centre plate, 4 feet and 4 uprights holding the top ring
+            IIcon[] w = {iconWandPedestalFocus[2], iconWandPedestalFocus[1], iconWandPedestalFocus[0], iconWandPedestalFocus[0], iconWandPedestalFocus[0], iconWandPedestalFocus[0]};
+            double w1 = 1 / 16.0, w3 = 3 / 16.0, w5 = 5 / 16.0, w7 = 7 / 16.0, w9 = 9 / 16.0, w11 = 11 / 16.0, w13 = 13 / 16.0, w15 = 15 / 16.0;
+            double[][] boxes = {{w5, 0, w5, w11, w1, w11}, {w1, 0, w7, w5, w1, w9}, {w11, 0, w7, w15, w1, w9}, {w7, 0, w1, w9, w1, w5}, {w7, 0, w11, w9, w1, w15},
+                    {w1, w1, w7, w3, w7, w9}, {w7, w1, w1, w9, w7, w3}, {w13, w1, w7, w15, w7, w9}, {w7, w1, w13, w9, w7, w15}};
+            for (double[] b : boxes) parts.add(ArchaicRenderPart.box(new AxisAlignedBB(b[0], b[1], b[2], b[3], b[4], b[5]), w));
+            return parts;
+        }
         IIcon[] f = {iconPedestal[1], iconPedestal[1], iconPedestal[0], iconPedestal[0], iconPedestal[0], iconPedestal[0]};
         parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0, 0, 0, 1, 0.25, 1), f));
         parts.add(ArchaicRenderPart.box(new AxisAlignedBB(0.25, 0.25, 0.25, 0.75, 0.75, 0.75), f));
@@ -115,6 +139,8 @@ public class BlockStoneDevice extends LegacyBlock {
         list.add(new ItemStack(item, 1, 0));
         list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 2));
+        list.add(new ItemStack(item, 1, 5));
+        list.add(new ItemStack(item, 1, 8));
         list.add(new ItemStack(item, 1, 9));
         list.add(new ItemStack(item, 1, 10));
         list.add(new ItemStack(item, 1, 11));
@@ -129,6 +155,8 @@ public class BlockStoneDevice extends LegacyBlock {
     private static AxisAlignedBB boundsFor(int m) {
         return switch (m) {
             case 1 -> new AxisAlignedBB(0.25, 0, 0.25, 0.75, 0.99, 0.75);
+            case 5 -> new AxisAlignedBB(0.25, 0, 0.25, 0.75, 1, 0.75);
+            case 8 -> new AxisAlignedBB(0.0625, 0, 0.0625, 0.9375, 0.4375, 0.9375);
             case 3 -> new AxisAlignedBB(0, 0, 0, 1, 0.5, 1);
             case 4 -> new AxisAlignedBB(0, -1, 0, 1, -0.5, 1);
             default -> FULL_BLOCK_AABB;
@@ -160,7 +188,7 @@ public class BlockStoneDevice extends LegacyBlock {
         return (meta == 3 || meta == 4) && ConfigBlocks.blockCosmeticSolid != null ? Item.getItemFromBlock(ConfigBlocks.blockCosmeticSolid) : super.getItemDropped(meta, rand, fortune);
     }
 
-    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3 || (m >= 9 && m <= 11); }
+    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3 || m == 5 || (m >= 9 && m <= 11); }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
@@ -169,6 +197,7 @@ public class BlockStoneDevice extends LegacyBlock {
             case 1 -> new TilePedestal();
             case 2 -> new TileInfusionMatrix();
             case 3 -> new TileInfusionPillar();
+            case 5 -> new com.electrifiedded.thaumcraft4.tiles.TileWandPedestal();
             case 9, 10 -> new com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer();
             case 11 -> new com.electrifiedded.thaumcraft4.tiles.TileNodeConverter();
             default -> null;
@@ -179,7 +208,19 @@ public class BlockStoneDevice extends LegacyBlock {
 
     @Override
     public int getComparatorInputOverride(IBlockState state, World world, BlockPos pos) {
-        return world.getTileEntity(pos) instanceof TilePedestal p ? net.minecraft.inventory.Container.calcRedstoneFromInventory(p) : 0;
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof TilePedestal p) return net.minecraft.inventory.Container.calcRedstoneFromInventory(p);
+        if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal wp) {
+            // TC4 InventoryUtils.calcRedstoneFromInventory-like: wand/amulet vis fill level
+            ItemStack s = wp.getStackInSlot(0);
+            if (s.getItem() instanceof com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting w) {
+                float r = 0; int n = 0;
+                for (com.electrifiedded.thaumcraft4.api.aspects.Aspect a : com.electrifiedded.thaumcraft4.api.aspects.Aspect.getPrimalAspects()) { r += w.getVis(s, a) / (float) w.getMaxVis(s); n++; }
+                return net.minecraft.util.math.MathHelper.floor(r / n * 14.0F) + 1;
+            }
+            return s.isEmpty() ? 0 : 1;
+        }
+        return 0;
     }
 
     @Override
@@ -187,6 +228,7 @@ public class BlockStoneDevice extends LegacyBlock {
         BlockPos pos = new BlockPos(x, y, z);
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof TilePedestal p) p.dropContents();
+        if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal wp) wp.dropContents();
         if (te instanceof TileAlchemyFurnace f) net.minecraft.inventory.InventoryHelper.dropInventoryItems(world, pos, f);
         if (te instanceof TileInfusionMatrix m && m.crafting) world.createExplosion(null, x + 0.5, y + 0.5, z + 0.5, 2.0F, true);
     }
@@ -199,6 +241,8 @@ public class BlockStoneDevice extends LegacyBlock {
         int m = meta(world, pos);
         if (m == 1) {
             if (!world.isAirBlock(pos.up()) && world.getTileEntity(pos) instanceof TilePedestal p) p.dropContents();
+        } else if (m == 5) {
+            if (!world.isAirBlock(pos.up()) && !isDevice(world, pos.up(), 8) && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal wp) wp.dropContents();
         } else if (m == 3) {
             if (!isDevice(world, pos.up(), 4)) { dropBlockAsItem(world, pos, world.getBlockState(pos), 0); world.setBlockToAir(pos); }
         } else if (m == 4) {
@@ -216,6 +260,29 @@ public class BlockStoneDevice extends LegacyBlock {
         if (meta(world, pos) == 0 && world.getTileEntity(pos) instanceof TileAlchemyFurnace && !player.isSneaking()) {
             player.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, GUI_ALCHEMY_FURNACE, world, x, y, z);
             return true;
+        }
+        if (meta(world, pos) == 8 && isDevice(world, pos.down(), 5)) pos = pos.down();
+        if (meta(world, pos) == 5 && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal wp) {
+            ItemStack held = player.getHeldItem(EnumHand.MAIN_HAND);
+            if (held.getItem() == Item.getItemFromBlock(this) && held.getMetadata() == 8) return false; // placing the focus on top
+            if (!wp.getStackInSlot(0).isEmpty()) {
+                ItemStack back = wp.getStackInSlot(0);
+                wp.setInventorySlotContents(0, ItemStack.EMPTY);
+                if (!player.inventory.addItemStackToInventory(back)) InventoryHelper.spawnItemStack(world, player.posX, player.posY + 0.5, player.posZ, back);
+                player.inventoryContainer.detectAndSendChanges();
+                world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.2F, ((world.rand.nextFloat() - world.rand.nextFloat()) * 0.7F + 1.0F) * 1.5F);
+                return true;
+            }
+            if (com.electrifiedded.thaumcraft4.tiles.TileWandPedestal.accepts(held)) {
+                ItemStack one = held.copy();
+                one.setCount(1);
+                wp.setInventorySlotContents(0, one);
+                held.shrink(1);
+                player.inventory.markDirty();
+                world.playSound(null, pos, SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.BLOCKS, 0.2F, ((world.rand.nextFloat() - world.rand.nextFloat()) * 0.7F + 1.0F) * 1.6F);
+                return true;
+            }
+            return false;
         }
         if (meta(world, pos) == 1 && world.getTileEntity(pos) instanceof TilePedestal ped) {
             if (!ped.getStackInSlot(0).isEmpty()) {

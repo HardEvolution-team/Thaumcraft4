@@ -98,6 +98,27 @@ final class ArcaneTest {
         return r + " | unpowered -> meta=" + LegacyMetaBlock.meta(w, n) + " tile=" + w.getTileEntity(n) + " status=" + c.status;
     }
 
+    /** 6.6: node + wand pedestal (+ focus) with an empty wand; ticks the pedestal 100 times and reports the wand's vis */
+    static String wandPedestal(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos n = p.getPosition().add(-10, 1, 8), ped = n.add(3, -1, 0);
+        for (int x = -1; x <= 4; x++) for (int y = -1; y <= 2; y++) w.setBlockToAir(n.add(x, y, 0));
+        com.electrifiedded.thaumcraft4.world.ThaumcraftWorldGenerator.createRandomNodeAt(w, n.getX(), n.getY(), n.getZ(), w.rand, false, false, false);
+        w.setBlockState(ped, LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 5), 3);
+        boolean focus = a.length > 3 && a[3].equals("focus");
+        if (focus) w.setBlockState(ped.up(), LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 8), 3);
+        if (!(w.getTileEntity(ped) instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal t)) return "no wand pedestal tile";
+        ItemStack wand = ResearchStacks.wand("gold", "greatwood", false);
+        t.setInventorySlotContents(0, wand);
+        String before = w.getTileEntity(n) instanceof com.electrifiedded.thaumcraft4.api.nodes.INode nd ? nd.getAspects().toString() : "no node";
+        for (int i = 0; i < 100; i++) t.updateEntity();
+        ItemStack s = t.getStackInSlot(0);
+        StringBuilder vis = new StringBuilder();
+        for (Aspect as : Aspect.getPrimalAspects()) vis.append(as.getTag()).append('=').append(((ItemWandCasting) s.getItem()).getVis(s, as)).append(' ');
+        String after = w.getTileEntity(n) instanceof com.electrifiedded.thaumcraft4.api.nodes.INode nd2 ? nd2.getAspects().toString() : "no node";
+        return "wandped focus=" + focus + " node before=" + before + " after=" + after + " wand vis: " + vis + " comparator=" + ConfigBlocks.blockStoneDevice.getComparatorInputOverride(w.getBlockState(ped), w, ped);
+    }
+
     /** 7.3: builds an infusion altar (central pedestal, matrix, 4 pillars, 4 outer pedestals), registers a test recipe stick + 2 cobblestone -> diamond and runs the cycles */
     static String infusion(EntityPlayer p, String[] a) {
         World w = p.world;
@@ -273,6 +294,7 @@ final class ArcaneTest {
         if (a[2].equals("crucible")) return crucible(p, a);
         if (a[2].equals("visnet")) return visnet(p, a);
         if (a[2].equals("transducer")) return transducer(p, a);
+        if (a[2].equals("wandped")) return wandPedestal(p, a);
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
         if (a[2].equals("furnace")) return furnace(p, a);
