@@ -63,10 +63,10 @@ public class Thaumcraft4 {
         com.electrifiedded.thaumcraft4.crafting.AspectGenerator.install();
         com.electrifiedded.thaumcraft4.crafting.AspectGenerator.addOwnEnchantments();
         com.electrifiedded.thaumcraft4.config.ConfigItems.postInit();
-        com.electrifiedded.thaumcraft4.events.EnchantmentEvents.consumeVisFromInventory =
-                com.electrifiedded.thaumcraft4.items.wands.WandManager::consumeVisFromInventory;
         com.electrifiedded.thaumcraft4.config.ConfigAspects.init();
         com.electrifiedded.thaumcraft4.config.ConfigRecipes.init();
+        // TC4 ConfigRecipes l.1777/3623: robe + void robe dyeing (special IRecipe, not in the generated file)
+        com.electrifiedded.archaiclib.legacy.registry.LegacyRecipes.addRecipe(new com.electrifiedded.thaumcraft4.crafting.RecipesRobeArmorDyes().setRegistryName(new net.minecraft.util.ResourceLocation("thaumcraft4", "robearmordye")));
         com.electrifiedded.thaumcraft4.config.ConfigResearch.init();
         com.electrifiedded.thaumcraft4.items.wands.WandTriggers.register();
         com.electrifiedded.thaumcraft4.compat.TC4Jei.register();

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.68
+- Robes and void robes can be dyed again (TC4 robe dye recipe)
+
 ## 0.0.67
 - Brain in a Jar (eats XP orbs, gives XP back on click, enchanting bonus) and jarred aura nodes (node in a jar item, wand release)
 - Aura node items render as animated nodes

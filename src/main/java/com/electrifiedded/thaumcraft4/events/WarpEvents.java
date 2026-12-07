@@ -45,7 +45,7 @@ import java.util.function.Supplier;
 /** TC4 WarpEvents + the warp parts of EventHandlerEntity: every 2000 ticks a random warp event; Death Gaze tick. */
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
 public final class WarpEvents {
-    /** true while the player wears the Fortress helm with the Goggles of Revealing mask (-2..-5 to the roll); installed with the armor */
+    /** TC4: the Grinning Devil mask (mask 0) on a Fortress helm dampens warp events (-2..-5 to the roll) */
     private static boolean maskDampens(EntityPlayer p) {
         net.minecraft.item.ItemStack helm = p.inventory.armorInventory.get(3);
         return helm.getItem() instanceof com.electrifiedded.thaumcraft4.items.armor.ItemFortressArmor && helm.hasTagCompound()

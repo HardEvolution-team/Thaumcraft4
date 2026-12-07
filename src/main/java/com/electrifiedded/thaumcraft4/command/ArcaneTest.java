@@ -334,6 +334,16 @@ final class ArcaneTest {
         if (a[2].equals("transducer")) return transducer(p, a);
         if (a[2].equals("wandped")) return wandPedestal(p, a);
         if (a[2].equals("jars")) return jars(p, a);
+        if (a[2].equals("dye")) {
+            net.minecraft.inventory.InventoryCrafting inv = new net.minecraft.inventory.InventoryCrafting(new net.minecraft.inventory.Container() {
+                @Override public boolean canInteractWith(EntityPlayer pl) { return true; }
+            }, 3, 3);
+            inv.setInventorySlotContents(0, new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemChestRobe));
+            inv.setInventorySlotContents(1, new ItemStack(net.minecraft.init.Items.DYE, 1, 1));
+            net.minecraft.item.crafting.IRecipe r = net.minecraft.item.crafting.CraftingManager.findMatchingRecipe(inv, p.world);
+            ItemStack out = r == null ? ItemStack.EMPTY : r.getCraftingResult(inv);
+            return "dye: recipe=" + (r == null ? null : r.getRegistryName()) + " out=" + out + " nbt=" + out.getTagCompound();
+        }
         if (a[2].equals("infusion")) return infusion(p, a);
         if (a[2].equals("tubes")) return tubes(p, a);
         if (a[2].equals("furnace")) return furnace(p, a);

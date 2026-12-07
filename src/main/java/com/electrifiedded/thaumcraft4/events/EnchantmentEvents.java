@@ -21,8 +21,6 @@ import java.util.function.BiPredicate;
 /** Player tick parts of TC4 EventHandlerEntity for the enchantments: Haste speed and Repair mending. */
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID)
 public final class EnchantmentEvents {
-    /** takes vis (primal aspects, centivis as TC4) from wands in the inventory; installed in stage 6 */
-    public static BiPredicate<EntityPlayer, AspectList> consumeVisFromInventory = (p, cost) -> false;
     /** items that must not be repaired by the tick (TC4: the hover harness) */
     public static java.util.function.Predicate<ItemStack> repairExcluded = s -> false;
 
@@ -53,9 +51,9 @@ public final class EnchantmentEvents {
         AspectList finalCost = new AspectList();
         for (Aspect a : cost.getAspects()) finalCost.merge(a, (int) Math.sqrt(cost.getAmount(a) * 2) * level);
         if (is.getItem() instanceof IRepairableExtended) {
-            if (((IRepairableExtended) is.getItem()).doRepair(is, player, level) && consumeVisFromInventory.test(player, finalCost))
+            if (((IRepairableExtended) is.getItem()).doRepair(is, player, level) && com.electrifiedded.thaumcraft4.items.wands.WandManager.consumeVisFromInventory(player, finalCost))
                 is.damageItem(-level, player);
-        } else if (consumeVisFromInventory.test(player, finalCost)) {
+        } else if (com.electrifiedded.thaumcraft4.items.wands.WandManager.consumeVisFromInventory(player, finalCost)) {
             is.damageItem(-level, player);
         }
     }
