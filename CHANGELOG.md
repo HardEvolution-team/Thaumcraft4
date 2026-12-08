@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.78
+- Portable Hole focus + BlockHole/TileHole/TileMemory
+
 ## 0.0.77
 - Excavation focus (channelled mining, silk touch/fortune/enlarge)
 

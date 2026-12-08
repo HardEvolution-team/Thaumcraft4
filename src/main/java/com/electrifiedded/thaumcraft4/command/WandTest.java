@@ -35,7 +35,7 @@ final class WandTest {
                 if (args.length < 4) throw new CommandException("wand focus <name> [upgradeId...]");
                 net.minecraft.item.Item fi = switch (args[3]) {
                     case "fire" -> ConfigItems.itemFocusFire; case "frost" -> ConfigItems.itemFocusFrost; case "pech" -> ConfigItems.itemFocusPech;
-                    case "primal" -> ConfigItems.itemFocusPrimal; case "shock" -> ConfigItems.itemFocusShock; case "excavation" -> ConfigItems.itemFocusExcavation; case "hellbat" -> ConfigItems.itemFocusHellbat;
+                    case "primal" -> ConfigItems.itemFocusPrimal; case "shock" -> ConfigItems.itemFocusShock; case "excavation" -> ConfigItems.itemFocusExcavation; case "hole" -> ConfigItems.itemFocusPortableHole; case "hellbat" -> ConfigItems.itemFocusHellbat;
                     default -> throw new CommandException("unknown focus");
                 };
                 ItemStack wand = make("thaumium", "silverwood", true);
@@ -62,12 +62,28 @@ final class WandTest {
                     p.world.setBlockState(stone, net.minecraft.init.Blocks.STONE.getDefaultState());
                     ticks = 60;
                 }
+                if (fi == ConfigItems.itemFocusPortableHole) { // stone slab 5x5x8 ahead; the hole tunnels through it over the next ticks
+                    int ey = (int) (p.posY + p.getEyeHeight());
+                    for (int dx = -2; dx <= 2; dx++) for (int dy = -2; dy <= 2; dy++) for (int dz = 2; dz <= 9; dz++)
+                        p.world.setBlockState(new net.minecraft.util.math.BlockPos(p.posX + dx, ey + dy, p.posZ + dz), net.minecraft.init.Blocks.STONE.getDefaultState());
+                    ticks = 0;
+                    WandManager.setCooldown(p, 0);
+                    w.onItemRightClick(p.world, p, net.minecraft.util.EnumHand.MAIN_HAND);
+                }
                 for (int i = 0; i < ticks; i++) { WandManager.setCooldown(p, 0); fb.onUsingFocusTick(wand, p, i); }
                 String extra = stone == null ? "" : " stone->" + p.world.getBlockState(stone).getBlock().getRegistryName();
                 StringBuilder ents = new StringBuilder();
                 for (net.minecraft.entity.Entity e : p.world.getEntitiesWithinAABB(net.minecraft.entity.Entity.class, p.getEntityBoundingBox().grow(12)))
                     if (e != p && e != z) ents.append(' ').append(e.getClass().getSimpleName());
                 return "focus " + args[3] + " cost=" + describe(fb.getVisCost(fs)) + " vis-left=" + describe(w.getAllVis(wand)) + " zombie hp " + hp0 + "->" + z.getHealth() + " spawned:" + ents + extra;
+            }
+            case "holes": { // count BlockHole / stone in the slab built by `wand focus hole`
+                int ey = (int) (p.posY + p.getEyeHeight()), holes = 0, stone = 0;
+                for (int dx = -2; dx <= 2; dx++) for (int dy = -2; dy <= 2; dy++) for (int dz = 2; dz <= 9; dz++) {
+                    net.minecraft.block.Block b = p.world.getBlockState(new net.minecraft.util.math.BlockPos(p.posX + dx, ey + dy, p.posZ + dz)).getBlock();
+                    if (b == com.electrifiedded.thaumcraft4.config.ConfigBlocks.blockHole) holes++; else if (b == net.minecraft.init.Blocks.STONE) stone++;
+                }
+                return "holes=" + holes + " stone=" + stone;
             }
             case "info": {
                 ItemStack s = p.getHeldItemMainhand();

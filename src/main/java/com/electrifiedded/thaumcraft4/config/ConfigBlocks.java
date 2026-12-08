@@ -37,7 +37,7 @@ public class ConfigBlocks {
     public static Block blockAiry;
     public static Block blockArcaneDoor;
     public static Block blockCrystal;
-    public static Block blockEldritch, blockEldritchPortal, blockEldritchNothing;
+    public static Block blockEldritch, blockEldritchPortal, blockEldritchNothing, blockHole;
     public static Block blockLootUrn;
     public static Block blockLootCrate;
     public static net.minecraftforge.fluids.Fluid FLUXGOO, FLUXGAS, FLUIDPURE, FLUIDDEATH;
@@ -141,6 +141,10 @@ public class ConfigBlocks {
                 com.electrifiedded.thaumcraft4.tiles.TileEldritchCrabSpawner.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchTrap.class,
                 com.electrifiedded.thaumcraft4.tiles.TileEldritchPortal.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchNothing.class))
             GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
+
+        blockHole = new com.electrifiedded.thaumcraft4.blocks.BlockHole().setTranslationKey("blockHole");
+        LegacyGameRegistry.registerBlock(blockHole, (net.minecraft.item.Item) null, "blockHole");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileHole.class, new ResourceLocation(Reference.MOD_ID, "TileHole"));
 
         blockLootUrn = new BlockLoot(Material.CLAY, "urn", 1).setTranslationKey("blockLootUrn");
         LegacyGameRegistry.registerBlock(blockLootUrn, BlockLootItem.class, "blockLootUrn");
