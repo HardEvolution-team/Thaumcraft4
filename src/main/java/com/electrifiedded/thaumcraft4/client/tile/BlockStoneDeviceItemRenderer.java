@@ -25,6 +25,9 @@ public class BlockStoneDeviceItemRenderer implements IItemRenderer {
         } else if (md == 9 || md == 10) {
             GlStateManager.translate(-0.5F, -0.5F, -0.5F);
             TileNodeStabilizerRenderer.renderStabilizer(new com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer(md), 0, 0, 0, 0);
+        } else if (md == 13) {
+            GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+            TileArcaneWorkbenchRenderer.renderTable(0, 0, 0, TileFocalManipulatorRenderer.TEX);
         } else if (md == 11) {
             GlStateManager.translate(-0.5F, -0.5F, -0.5F);
             TileNodeStabilizerRenderer.renderConverter(new com.electrifiedded.thaumcraft4.tiles.TileNodeConverter(), 0, 0, 0);

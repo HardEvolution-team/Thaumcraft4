@@ -124,6 +124,10 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir.class, new com.electrifiedded.thaumcraft4.client.tile.TileEssentiaReservoirRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockEssentiaReservoir), new com.electrifiedded.thaumcraft4.client.tile.ReservoirItemRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator.class, new com.electrifiedded.thaumcraft4.client.tile.TileFocalManipulatorRenderer());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockStoneDevice.GUI_FOCAL_MANIPULATOR, (p, w, te) ->
+                te instanceof com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator t ? new com.electrifiedded.thaumcraft4.client.gui.GuiFocalManipulator(p.inventory, t) : null);
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockMetalDevice.GUI_THAUMATORIUM, (p, w, te) ->
                 te instanceof com.electrifiedded.thaumcraft4.tiles.TileThaumatorium t ? new com.electrifiedded.thaumcraft4.client.gui.GuiThaumatorium(p.inventory, t) : null);
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(

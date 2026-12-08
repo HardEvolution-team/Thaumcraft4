@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.84
+- Focal manipulator: finish logic as in TC4 (two independent checks)
+
+## 0.0.83
+- tc4research arcane focal test command
+
+## 0.0.82
+- 9.4 Focal Manipulator (stone device 13): tile, container, GUI, TESR, focus upgrade flow (vis + XP)
+
 ## 0.0.81
 - Fix wand focus render: ornament/depth icons were name-only lib icons (UV 0..1 = whole atlas); now resolved from the atlas and stitched
 

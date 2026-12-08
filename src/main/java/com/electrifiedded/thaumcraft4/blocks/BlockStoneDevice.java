@@ -48,7 +48,7 @@ public class BlockStoneDevice extends LegacyBlock {
     @SideOnly(Side.CLIENT) public IIcon[] iconPedestal;
     @SideOnly(Side.CLIENT) public IIcon[] iconFurnace;
     @SideOnly(Side.CLIENT) public IIcon[] iconWandPedestal, iconWandPedestalFocus;
-    public static final int GUI_ALCHEMY_FURNACE = 9;
+    public static final int GUI_ALCHEMY_FURNACE = 9, GUI_FOCAL_MANIPULATOR = 20;
 
     public BlockStoneDevice() {
         super(Material.ROCK);
@@ -144,12 +144,13 @@ public class BlockStoneDevice extends LegacyBlock {
         list.add(new ItemStack(item, 1, 9));
         list.add(new ItemStack(item, 1, 10));
         list.add(new ItemStack(item, 1, 11));
+        list.add(new ItemStack(item, 1, 13));
     }
 
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
         int m = meta(state);
-        return m == 2 || m == 3 || m == 4 || (m >= 9 && m <= 11) ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+        return m == 2 || m == 3 || m == 4 || (m >= 9 && m <= 11) || m == 13 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
     }
 
     private static AxisAlignedBB boundsFor(int m) {
@@ -188,7 +189,7 @@ public class BlockStoneDevice extends LegacyBlock {
         return (meta == 3 || meta == 4) && ConfigBlocks.blockCosmeticSolid != null ? Item.getItemFromBlock(ConfigBlocks.blockCosmeticSolid) : super.getItemDropped(meta, rand, fortune);
     }
 
-    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3 || m == 5 || (m >= 9 && m <= 11); }
+    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3 || m == 5 || (m >= 9 && m <= 11) || m == 13; }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
@@ -200,6 +201,7 @@ public class BlockStoneDevice extends LegacyBlock {
             case 5 -> new com.electrifiedded.thaumcraft4.tiles.TileWandPedestal();
             case 9, 10 -> new com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer();
             case 11 -> new com.electrifiedded.thaumcraft4.tiles.TileNodeConverter();
+            case 13 -> new com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator();
             default -> null;
         };
     }
@@ -228,6 +230,7 @@ public class BlockStoneDevice extends LegacyBlock {
         BlockPos pos = new BlockPos(x, y, z);
         TileEntity te = world.getTileEntity(pos);
         if (te instanceof TilePedestal p) p.dropContents();
+        if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator fm) InventoryHelper.dropInventoryItems(world, pos, fm);
         if (te instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal wp) wp.dropContents();
         if (te instanceof TileAlchemyFurnace f) net.minecraft.inventory.InventoryHelper.dropInventoryItems(world, pos, f);
         if (te instanceof TileInfusionMatrix m && m.crafting) world.createExplosion(null, x + 0.5, y + 0.5, z + 0.5, 2.0F, true);
@@ -259,6 +262,12 @@ public class BlockStoneDevice extends LegacyBlock {
         BlockPos pos = new BlockPos(x, y, z);
         if (meta(world, pos) == 0 && world.getTileEntity(pos) instanceof TileAlchemyFurnace && !player.isSneaking()) {
             player.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, GUI_ALCHEMY_FURNACE, world, x, y, z);
+            return true;
+        }
+        if (meta(world, pos) == 13 && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator && !player.isSneaking()) {
+            if (com.electrifiedded.thaumcraft4.api.ThaumcraftApiHelper.isResearchComplete(player, "FOCALMANIPULATION"))
+                player.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, GUI_FOCAL_MANIPULATOR, world, x, y, z);
+            else player.sendMessage(new net.minecraft.util.text.TextComponentTranslation("tc.researchmissing").setStyle(new net.minecraft.util.text.Style().setColor(net.minecraft.util.text.TextFormatting.RED)));
             return true;
         }
         if (meta(world, pos) == 8 && isDevice(world, pos.down(), 5)) pos = pos.down();

@@ -376,6 +376,7 @@ final class ArcaneTest {
         if (a[2].equals("ear")) return ear(p, a);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
+        if (a[2].equals("focal")) return focal(p, a);
         if (a[2].equals("fxdoor")) return fxdoor(p, a);
         if (!a[2].equals("craft") || a.length < 4) throw new CommandException("arcane craft <result registry name>");
         ShapedArcaneRecipe rec = null;
@@ -631,6 +632,26 @@ final class ArcaneTest {
         sb.append(" (fx packets: visEffect/essentia sent via drain tests)");
         com.electrifiedded.thaumcraft4.api.visnet.VisNetHandler.visEffect(w, b.getX(), b.getY(), b.getZ(), b.getX() + 5, b.getY(), b.getZ(), 2);
         return sb.toString();
+    }
+
+    static String focal(EntityPlayer p, String[] a) {
+        net.minecraft.world.World w = p.world;
+        BlockPos b = p.getPosition().add(0, 0, 6);
+        w.setBlockState(b, LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 13), 3);
+        if (!(w.getTileEntity(b) instanceof com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator t)) return "no focal tile";
+        net.minecraft.item.Item f = com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusFire;
+        if (f == null) return "no focus item";
+        t.setInventorySlotContents(0, new net.minecraft.item.ItemStack(f));
+        p.experienceLevel = 0;
+        boolean noXp = t.startCraft(com.electrifiedded.thaumcraft4.api.wands.FocusUpgradeType.frugal.id, p);
+        p.experienceLevel = 40;
+        boolean ok = t.startCraft(com.electrifiedded.thaumcraft4.api.wands.FocusUpgradeType.frugal.id, p);
+        String r = "focal: noXp=" + noXp + " ok=" + ok + " size=" + t.size + " levels=" + p.experienceLevel + " aspects=" + t.aspects.visSize();
+        t.aspects = new com.electrifiedded.thaumcraft4.api.aspects.AspectList();
+        t.size = 1;
+        for (int i = 0; i < 5; i++) t.updateEntity();
+        com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic fb = (com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic) f;
+        return r + " | after finish: upgrades=" + java.util.Arrays.toString(fb.getAppliedUpgrades(t.getStackInSlot(0))) + " size=" + t.size;
     }
 
     static String lamps(EntityPlayer p, String[] a) {
