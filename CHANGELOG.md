@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.91
+- 9.1: Arcane Spa (stone device 12): tank + bath salts, GUI, bucket interaction, pure fluid sources
+
 ## 0.0.90
 - 9.1: Hungry Chest (27 slots, eats item entities, lid animation TESR + inventory render)
 

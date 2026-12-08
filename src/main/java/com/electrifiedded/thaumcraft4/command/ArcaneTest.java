@@ -376,6 +376,7 @@ final class ArcaneTest {
         if (a[2].equals("ear")) return ear(p, a);
         if (a[2].equals("mirrors")) return mirrors(p, a);
         if (a[2].equals("hungry")) return hungry(p);
+        if (a[2].equals("spa")) return spa(p);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
         if (a[2].equals("focal")) return focal(p, a);
@@ -713,6 +714,23 @@ final class ArcaneTest {
     }
 
     /** 9.2: linked item mirror pair (A -> B, item thrown into A comes out of B) + linked essentia mirror pair with a fire-filled jar in front of B; `mirrors check` */
+    static String spa(EntityPlayer p) {
+        World w = p.world;
+        BlockPos pos = p.getPosition().add(6, 0, 6);
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+            w.setBlockState(pos.add(x, -1, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            for (int y = 0; y <= 2; y++) w.setBlockToAir(pos.add(x, y, z));
+        }
+        w.setBlockState(pos, com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 12), 3);
+        if (!(w.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileSpa t)) return "spa: no tile";
+        t.tank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER, 5000), true);
+        t.setInventorySlotContents(0, new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemBathSalts, 3));
+        BlockPos up = pos.up();
+        for (int i = 0; i < 3 * 40 + 1; i++) t.updateEntity();
+        t.updateEntity();
+        return "spa: above=" + w.getBlockState(up).getBlock().getRegistryName() + " tank=" + t.tank.getFluidAmount() + " salts=" + t.getStackInSlot(0).getCount();
+    }
+
     static String hungry(EntityPlayer p) {
         World w = p.world;
         BlockPos pos = p.getPosition().add(4, 0, 4);

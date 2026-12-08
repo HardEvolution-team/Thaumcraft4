@@ -130,6 +130,8 @@ public final class ClientInit {
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockChestHungry), new com.electrifiedded.thaumcraft4.client.tile.TileChestHungryRenderer.ItemRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator.class, new com.electrifiedded.thaumcraft4.client.tile.TileFocalManipulatorRenderer());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockStoneDevice.GUI_SPA, (p, w, te) ->
+                te instanceof com.electrifiedded.thaumcraft4.tiles.TileSpa t ? new com.electrifiedded.thaumcraft4.client.gui.GuiSpa(p.inventory, t) : null);
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockStoneDevice.GUI_FOCAL_MANIPULATOR, (p, w, te) ->
                 te instanceof com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator t ? new com.electrifiedded.thaumcraft4.client.gui.GuiFocalManipulator(p.inventory, t) : null);
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockMetalDevice.GUI_THAUMATORIUM, (p, w, te) ->
