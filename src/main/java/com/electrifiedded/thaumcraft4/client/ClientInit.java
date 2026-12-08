@@ -125,6 +125,10 @@ public final class ClientInit {
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockEssentiaReservoir), new com.electrifiedded.thaumcraft4.client.tile.ReservoirItemRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileChestHungry.class, new com.electrifiedded.thaumcraft4.client.tile.TileChestHungryRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockChestHungry), new com.electrifiedded.thaumcraft4.client.tile.TileChestHungryRenderer.ItemRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator.class, new com.electrifiedded.thaumcraft4.client.tile.TileFocalManipulatorRenderer());
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockStoneDevice.GUI_FOCAL_MANIPULATOR, (p, w, te) ->
                 te instanceof com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator t ? new com.electrifiedded.thaumcraft4.client.gui.GuiFocalManipulator(p.inventory, t) : null);

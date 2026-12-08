@@ -375,6 +375,7 @@ final class ArcaneTest {
         if (a[2].equals("bellows")) return bellows(p, a);
         if (a[2].equals("ear")) return ear(p, a);
         if (a[2].equals("mirrors")) return mirrors(p, a);
+        if (a[2].equals("hungry")) return hungry(p);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
         if (a[2].equals("focal")) return focal(p, a);
@@ -712,6 +713,20 @@ final class ArcaneTest {
     }
 
     /** 9.2: linked item mirror pair (A -> B, item thrown into A comes out of B) + linked essentia mirror pair with a fire-filled jar in front of B; `mirrors check` */
+    static String hungry(EntityPlayer p) {
+        World w = p.world;
+        BlockPos pos = p.getPosition().add(4, 0, 4);
+        w.setBlockState(pos, ConfigBlocks.blockChestHungry.getDefaultState(), 3);
+        if (!(w.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileChestHungry t)) return "hungry: no tile";
+        net.minecraft.entity.item.EntityItem e = new net.minecraft.entity.item.EntityItem(w, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, new ItemStack(net.minecraft.init.Items.APPLE, 5));
+        w.spawnEntity(e);
+        ((com.electrifiedded.archaiclib.legacy.block.LegacyBlock) ConfigBlocks.blockChestHungry).onEntityCollidedWithBlock(w, pos.getX(), pos.getY(), pos.getZ(), e);
+        net.minecraft.nbt.NBTTagCompound tag = t.writeToNBT(new net.minecraft.nbt.NBTTagCompound());
+        com.electrifiedded.thaumcraft4.tiles.TileChestHungry t2 = new com.electrifiedded.thaumcraft4.tiles.TileChestHungry();
+        t2.readFromNBT(tag);
+        return "hungry: slot0=" + t.getStackInSlot(0) + " itemDead=" + e.isDead + " reloaded=" + t2.getStackInSlot(0) + " comparator=" + w.getBlockState(pos).getComparatorInputOverride(w, pos);
+    }
+
     static String mirrors(EntityPlayer p, String[] a) {
         World w = p.world;
         BlockPos o = p.getPosition().add(8, 0, -34);

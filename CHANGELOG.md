@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.90
+- 9.1: Hungry Chest (27 slots, eats item entities, lid animation TESR + inventory render)
+
 ## 0.0.89
 - 10.6 relics: Sanity Soap, Bath Salts, Triple Meat Treat.
 
