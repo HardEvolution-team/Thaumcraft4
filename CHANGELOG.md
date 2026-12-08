@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.74
+- Stage 4.7: mob spawns (brainy zombies, pechs, wisps, fire bats, taintacles, eerie/eldritch biome lists)
+
 ## 0.0.73
 - Eldritch obelisk: tunnel planes on all 4 sides (north/west planes were drawn on the far face, causing one-sided shader and bleed-through)
 

@@ -72,6 +72,7 @@ public class Thaumcraft4 {
         com.electrifiedded.thaumcraft4.compat.TC4Jei.register();
         com.electrifiedded.thaumcraft4.research.ResearchClues.install();
         com.electrifiedded.thaumcraft4.world.TC4Loot.init();
+        com.electrifiedded.thaumcraft4.world.TC4Spawns.init();
         LOG.info("Registered aspects of {} objects and {} entity tags in {} ms",
                 com.electrifiedded.thaumcraft4.api.ThaumcraftApi.objectTags.size(),
                 com.electrifiedded.thaumcraft4.api.ThaumcraftApi.scanEntities.size(), (System.nanoTime() - t) / 1000000);
