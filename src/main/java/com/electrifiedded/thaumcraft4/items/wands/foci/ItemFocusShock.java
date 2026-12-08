@@ -87,7 +87,7 @@ public class ItemFocusShock extends ItemFocusBasic {
         int potency = wand.getFocusPotency(stack);
         Entity pointed = com.electrifiedded.thaumcraft4.items.ItemThaumometer.getPointedEntity(world, p, 0.0, 20.0, 1.1F, false);
         if (world.isRemote) {
-            RayTraceResult mop = p.rayTrace(20.0, 1.0F);
+            RayTraceResult mop = trace(p, 20.0);
             Vec3d v = p.getLook(2.0F);
             double px = p.posX + v.x * 10.0, py = p.posY + v.y * 10.0, pz = p.posZ + v.z * 10.0;
             if (mop != null && mop.hitVec != null) {

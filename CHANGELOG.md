@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.77
+- Excavation focus (channelled mining, silk touch/fortune/enlarge)
+
 ## 0.0.76
 - Wand foci: Fire (stream/fireball/beam), Frost, Pech, Primal, Shock (bolt/chain/earthshock), Hellbat
 

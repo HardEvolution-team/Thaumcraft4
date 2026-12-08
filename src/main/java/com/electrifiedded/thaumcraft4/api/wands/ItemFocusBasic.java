@@ -149,6 +149,12 @@ public class ItemFocusBasic extends Item {
         super.onUpdate(stack, world, entity, slot, selected);
     }
 
+    /** TC4 BlockUtils.getTargetBlock (server-safe: Entity.rayTrace is client-only in 1.12) */
+    public static RayTraceResult trace(EntityPlayer p, double dist) {
+        net.minecraft.util.math.Vec3d eye = p.getPositionEyes(1.0F), look = p.getLook(1.0F);
+        return p.world.rayTraceBlocks(eye, eye.add(look.x * dist, look.y * dist, look.z * dist), false, false, true);
+    }
+
     /** 1.7 p.setItemInUse(wand, MAX): channel the wand in whichever hand holds it. */
     protected static void startUsing(EntityPlayer p, ItemStack wand) {
         p.setActiveHand(p.getHeldItemMainhand() == wand ? net.minecraft.util.EnumHand.MAIN_HAND : net.minecraft.util.EnumHand.OFF_HAND);

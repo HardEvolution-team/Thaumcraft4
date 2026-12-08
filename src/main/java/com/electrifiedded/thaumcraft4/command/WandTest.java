@@ -35,7 +35,7 @@ final class WandTest {
                 if (args.length < 4) throw new CommandException("wand focus <name> [upgradeId...]");
                 net.minecraft.item.Item fi = switch (args[3]) {
                     case "fire" -> ConfigItems.itemFocusFire; case "frost" -> ConfigItems.itemFocusFrost; case "pech" -> ConfigItems.itemFocusPech;
-                    case "primal" -> ConfigItems.itemFocusPrimal; case "shock" -> ConfigItems.itemFocusShock; case "hellbat" -> ConfigItems.itemFocusHellbat;
+                    case "primal" -> ConfigItems.itemFocusPrimal; case "shock" -> ConfigItems.itemFocusShock; case "excavation" -> ConfigItems.itemFocusExcavation; case "hellbat" -> ConfigItems.itemFocusHellbat;
                     default -> throw new CommandException("unknown focus");
                 };
                 ItemStack wand = make("thaumium", "silverwood", true);
@@ -55,11 +55,19 @@ final class WandTest {
                 float hp0 = z.getHealth();
                 WandManager.setCooldown(p, 0);
                 w.onItemRightClick(p.world, p, net.minecraft.util.EnumHand.MAIN_HAND);
-                for (int i = 0; i < 3; i++) { WandManager.setCooldown(p, 0); fb.onUsingFocusTick(wand, p, i); }
+                int ticks = 3;
+                net.minecraft.util.math.BlockPos stone = null;
+                if (fi == ConfigItems.itemFocusExcavation) { // stone 2 blocks ahead at eye height, channel until it breaks
+                    stone = new net.minecraft.util.math.BlockPos(p.posX, p.posY + p.getEyeHeight(), p.posZ + 2);
+                    p.world.setBlockState(stone, net.minecraft.init.Blocks.STONE.getDefaultState());
+                    ticks = 60;
+                }
+                for (int i = 0; i < ticks; i++) { WandManager.setCooldown(p, 0); fb.onUsingFocusTick(wand, p, i); }
+                String extra = stone == null ? "" : " stone->" + p.world.getBlockState(stone).getBlock().getRegistryName();
                 StringBuilder ents = new StringBuilder();
                 for (net.minecraft.entity.Entity e : p.world.getEntitiesWithinAABB(net.minecraft.entity.Entity.class, p.getEntityBoundingBox().grow(12)))
                     if (e != p && e != z) ents.append(' ').append(e.getClass().getSimpleName());
-                return "focus " + args[3] + " cost=" + describe(fb.getVisCost(fs)) + " vis-left=" + describe(w.getAllVis(wand)) + " zombie hp " + hp0 + "->" + z.getHealth() + " spawned:" + ents;
+                return "focus " + args[3] + " cost=" + describe(fb.getVisCost(fs)) + " vis-left=" + describe(w.getAllVis(wand)) + " zombie hp " + hp0 + "->" + z.getHealth() + " spawned:" + ents + extra;
             }
             case "info": {
                 ItemStack s = p.getHeldItemMainhand();
