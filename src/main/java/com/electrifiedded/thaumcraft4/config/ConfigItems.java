@@ -41,6 +41,7 @@ public class ConfigItems {
     public static Item itemWandCasting;
     public static Item itemWandCap;
     public static Item itemWandRod;
+    public static Item itemFocusFire, itemFocusFrost, itemFocusPech, itemFocusPrimal, itemFocusShock, itemFocusHellbat;
     public static Item itemWispEssence;
     public static Item itemEssence;
     public static Item itemZombieBrain;
@@ -91,6 +92,12 @@ public class ConfigItems {
         itemGolemDecoration = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemDecoration().setTranslationKey("ItemGolemDecoration"), "ItemGolemDecoration");
         itemBottleTaint = reg(new com.electrifiedded.thaumcraft4.items.ItemBottleTaint().setTranslationKey("ItemBottleTaint"), "ItemBottleTaint");
         initWands();
+        itemFocusFire = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusFire().setTranslationKey("FocusFire"), "FocusFire");
+        itemFocusFrost = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusFrost().setTranslationKey("FocusFrost"), "FocusFrost");
+        itemFocusPech = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusPech().setTranslationKey("FocusPech"), "FocusPech");
+        itemFocusPrimal = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusPrimal().setTranslationKey("FocusPrimal"), "FocusPrimal");
+        itemFocusShock = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusShock().setTranslationKey("FocusShock"), "FocusShock");
+        itemFocusHellbat = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusHellbat().setTranslationKey("FocusHellbat"), "FocusHellbat");
         initBaubles();
         initGear();
     }

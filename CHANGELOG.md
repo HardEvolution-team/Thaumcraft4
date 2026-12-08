@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.76
+- Wand foci: Fire (stream/fireball/beam), Frost, Pech, Primal, Shock (bolt/chain/earthshock), Hellbat
+
 ## 0.0.75
 - Stage 11: golems — EntityGolemBase (8 materials, upgrades, decorations, 12 cores), all golem AI tasks, bell markers, sorting, home
 - Golem GUI, golem/trunk/bobber renderers and models (client untested)

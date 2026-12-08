@@ -149,5 +149,10 @@ public class ItemFocusBasic extends Item {
         super.onUpdate(stack, world, entity, slot, selected);
     }
 
+    /** 1.7 p.setItemInUse(wand, MAX): channel the wand in whichever hand holds it. */
+    protected static void startUsing(EntityPlayer p, ItemStack wand) {
+        p.setActiveHand(p.getHeldItemMainhand() == wand ? net.minecraft.util.EnumHand.MAIN_HAND : net.minecraft.util.EnumHand.OFF_HAND);
+    }
+
     public enum WandFocusAnimation { WAVE, CHARGE }
 }

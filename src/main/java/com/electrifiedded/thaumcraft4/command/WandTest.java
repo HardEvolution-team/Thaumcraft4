@@ -31,6 +31,36 @@ final class WandTest {
                 return "click " + pos + " " + before + " -> " + res + " now=" + p.world.getBlockState(pos) + " te=" + p.world.getTileEntity(pos) + " entities:" + ents
                         + " held=" + p.getHeldItemMainhand().getDisplayName();
             }
+            case "focus": { // 10.5: wand focus <fire|frost|pech|primal|shock|hellbat> [upgradeId...] -> right click (+3 channel ticks), report spawned entities + target hp
+                if (args.length < 4) throw new CommandException("wand focus <name> [upgradeId...]");
+                net.minecraft.item.Item fi = switch (args[3]) {
+                    case "fire" -> ConfigItems.itemFocusFire; case "frost" -> ConfigItems.itemFocusFrost; case "pech" -> ConfigItems.itemFocusPech;
+                    case "primal" -> ConfigItems.itemFocusPrimal; case "shock" -> ConfigItems.itemFocusShock; case "hellbat" -> ConfigItems.itemFocusHellbat;
+                    default -> throw new CommandException("unknown focus");
+                };
+                ItemStack wand = make("thaumium", "silverwood", true);
+                AspectList full = new AspectList();
+                for (Aspect a : Aspect.getPrimalAspects()) full.add(a, 10000);
+                w.storeAllVis(wand, full);
+                ItemStack fs = new ItemStack(fi);
+                com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic fb = (com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic) fi;
+                for (int i = 4, rank = 1; i < args.length; i++, rank++)
+                    fb.applyUpgrade(fs, com.electrifiedded.thaumcraft4.api.wands.FocusUpgradeType.types[Integer.parseInt(args[i])], rank);
+                w.setFocus(wand, fs);
+                p.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, wand);
+                p.setPositionAndRotation(p.posX, p.posY, p.posZ, 0, 0);
+                net.minecraft.entity.monster.EntityZombie z = new net.minecraft.entity.monster.EntityZombie(p.world);
+                z.setPosition(p.posX, p.posY, p.posZ + 4);
+                p.world.spawnEntity(z);
+                float hp0 = z.getHealth();
+                WandManager.setCooldown(p, 0);
+                w.onItemRightClick(p.world, p, net.minecraft.util.EnumHand.MAIN_HAND);
+                for (int i = 0; i < 3; i++) { WandManager.setCooldown(p, 0); fb.onUsingFocusTick(wand, p, i); }
+                StringBuilder ents = new StringBuilder();
+                for (net.minecraft.entity.Entity e : p.world.getEntitiesWithinAABB(net.minecraft.entity.Entity.class, p.getEntityBoundingBox().grow(12)))
+                    if (e != p && e != z) ents.append(' ').append(e.getClass().getSimpleName());
+                return "focus " + args[3] + " cost=" + describe(fb.getVisCost(fs)) + " vis-left=" + describe(w.getAllVis(wand)) + " zombie hp " + hp0 + "->" + z.getHealth() + " spawned:" + ents;
+            }
             case "info": {
                 ItemStack s = p.getHeldItemMainhand();
                 if (!(s.getItem() instanceof ItemWandCasting)) return "not holding a wand";
