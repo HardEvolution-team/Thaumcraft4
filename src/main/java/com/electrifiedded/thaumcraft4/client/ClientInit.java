@@ -159,6 +159,14 @@ public final class ClientInit {
                 com.electrifiedded.thaumcraft4.tiles.TileEldritchCrystal.class, new com.electrifiedded.thaumcraft4.client.tile.TileEldritchCrystalRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockCrystal), new com.electrifiedded.thaumcraft4.client.tile.BlockCrystalItemRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileMirror.class, new com.electrifiedded.thaumcraft4.client.tile.TileMirrorRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileMirrorEssentia.class, new com.electrifiedded.thaumcraft4.client.tile.TileMirrorRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockMirror), new com.electrifiedded.thaumcraft4.client.tile.BlockMirrorItemRenderer());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.items.ItemHandMirror.GUI_HAND_MIRROR, (p, w, te) ->
+                new com.electrifiedded.thaumcraft4.client.gui.GuiHandMirror(p.inventory, w));
         com.electrifiedded.thaumcraft4.items.ItemThaumonomicon.openBook = () ->
                 net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(new com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser());
         com.electrifiedded.thaumcraft4.items.ItemThaumometer.isLocalPlayer = p -> p == net.minecraft.client.Minecraft.getMinecraft().player;

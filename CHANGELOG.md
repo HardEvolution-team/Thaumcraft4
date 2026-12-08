@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.88
+- mirror renderer: plane orientation fix, flat gui icon
+
+## 0.0.87
+- mirror test: pending counter
+
+## 0.0.86
+- test cmd /tc4research <p> arcane mirrors [check]
+
+## 0.0.85
+- 9.2 mirrors: Magic Mirror (item) + Essentia Mirror (linked pairs, instability, hopper input), Hand Mirror + GUI, animated tunnel pane renderer (MirrorPlanes via conv_planes.py)
+
 ## 0.0.84
 - Focal manipulator: finish logic as in TC4 (two independent checks)
 

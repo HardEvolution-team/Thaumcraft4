@@ -30,6 +30,7 @@ public class TC4GuiHandler implements IGuiHandler {
                 e instanceof com.electrifiedded.thaumcraft4.entities.golems.EntityTravelingTrunk t ? new com.electrifiedded.thaumcraft4.entities.golems.ContainerTravelingTrunk(p.inventory, w, t) : null);
         ENTITY_SERVER.put(com.electrifiedded.thaumcraft4.entities.monster.EntityPech.GUI_PECH, (p, w, e) ->
                 e instanceof com.electrifiedded.thaumcraft4.entities.monster.EntityPech pech ? new com.electrifiedded.thaumcraft4.container.ContainerPech(p.inventory, w, pech) : null);
+        SERVER.put(com.electrifiedded.thaumcraft4.items.ItemHandMirror.GUI_HAND_MIRROR, (p, w, te) -> new com.electrifiedded.thaumcraft4.container.ContainerHandMirror(p.inventory, w));
         SERVER.put(BlockTable.GUI_RESEARCH_TABLE, (p, w, te) -> te instanceof TileResearchTable t ? new ContainerResearchTable(p.inventory, t) : null);
         SERVER.put(BlockTable.GUI_ARCANE_WORKBENCH, (p, w, te) -> te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneWorkbench t ? new com.electrifiedded.thaumcraft4.container.ContainerArcaneWorkbench(p.inventory, t) : null);
         SERVER.put(BlockTable.GUI_DECONSTRUCTION_TABLE, (p, w, te) -> te instanceof com.electrifiedded.thaumcraft4.tiles.TileDeconstructionTable t ? new com.electrifiedded.thaumcraft4.container.ContainerDeconstructionTable(p.inventory, t) : null);

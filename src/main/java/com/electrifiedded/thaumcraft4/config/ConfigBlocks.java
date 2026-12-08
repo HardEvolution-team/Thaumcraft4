@@ -37,7 +37,7 @@ public class ConfigBlocks {
     public static Block blockAiry;
     public static Block blockArcaneDoor;
     public static Block blockCrystal;
-    public static Block blockEldritch, blockEldritchPortal, blockEldritchNothing, blockHole, blockWarded;
+    public static Block blockEldritch, blockEldritchPortal, blockEldritchNothing, blockHole, blockWarded, blockMirror;
     public static Block blockLootUrn;
     public static Block blockLootCrate;
     public static net.minecraftforge.fluids.Fluid FLUXGOO, FLUXGAS, FLUIDPURE, FLUIDDEATH;
@@ -142,6 +142,10 @@ public class ConfigBlocks {
                 com.electrifiedded.thaumcraft4.tiles.TileEldritchPortal.class, com.electrifiedded.thaumcraft4.tiles.TileEldritchNothing.class))
             GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
 
+        blockMirror = new com.electrifiedded.thaumcraft4.blocks.BlockMirror().setTranslationKey("blockMirror");
+        LegacyGameRegistry.registerBlock(blockMirror, com.electrifiedded.thaumcraft4.blocks.BlockMirrorItem.class, "blockMirror");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileMirror.class, new ResourceLocation(Reference.MOD_ID, "TileMirror"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileMirrorEssentia.class, new ResourceLocation(Reference.MOD_ID, "TileMirrorEssentia"));
         blockHole = new com.electrifiedded.thaumcraft4.blocks.BlockHole().setTranslationKey("blockHole");
         LegacyGameRegistry.registerBlock(blockHole, (net.minecraft.item.Item) null, "blockHole");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileHole.class, new ResourceLocation(Reference.MOD_ID, "TileHole"));

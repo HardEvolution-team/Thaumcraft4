@@ -374,6 +374,7 @@ final class ArcaneTest {
         if (a[2].equals("infernal")) return infernal(p, a);
         if (a[2].equals("bellows")) return bellows(p, a);
         if (a[2].equals("ear")) return ear(p, a);
+        if (a[2].equals("mirrors")) return mirrors(p, a);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
         if (a[2].equals("focal")) return focal(p, a);
@@ -708,5 +709,59 @@ final class ArcaneTest {
         for (BlockPos q : BlockPos.getAllInBoxMutable(c.add(-15, -15, -15), c.add(15, 15, 15)))
             if (w.getBlockState(q).getBlock() == ConfigBlocks.blockAiry && LegacyMetaBlock.meta(w, q) == 3) n++;
         return n;
+    }
+
+    /** 9.2: linked item mirror pair (A -> B, item thrown into A comes out of B) + linked essentia mirror pair with a fire-filled jar in front of B; `mirrors check` */
+    static String mirrors(EntityPlayer p, String[] a) {
+        World w = p.world;
+        BlockPos o = p.getPosition().add(8, 0, -34);
+        boolean check = a.length > 3 && a[3].equals("check");
+        net.minecraft.util.EnumHand h = net.minecraft.util.EnumHand.MAIN_HAND;
+        if (!check) {
+            for (int x = -1; x <= 11; x++) for (int y = 0; y <= 3; y++) for (int z = -2; z <= 8; z++) w.setBlockToAir(o.add(x, y, z));
+            for (int x = 0; x <= 10; x += 10) for (int z : new int[]{1, 7}) w.setBlockState(o.add(x, 0, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            String[] r = new String[2];
+            p.inventory.clear();
+            for (int k = 0; k < 2; k++) {
+                int zz = k * 6, base = k * 6;
+                // blank mirror placed against the wall (clicking the north face of the wall block)
+                p.setHeldItem(h, new ItemStack(ConfigBlocks.blockMirror, 1, base));
+                p.getHeldItem(h).onItemUse(p, w, o.add(0, 0, zz + 1), h, net.minecraft.util.EnumFacing.NORTH, 0.5F, 0.5F, 1.0F);
+                BlockPos pa = o.add(0, 0, zz);
+                // use a blank on the placed one -> linked copy goes to the inventory, then place that at B
+                p.setHeldItem(h, new ItemStack(ConfigBlocks.blockMirror, 1, base));
+                ((com.electrifiedded.thaumcraft4.blocks.BlockMirrorItem) p.getHeldItem(h).getItem()).onItemUseFirst(p, w, pa, net.minecraft.util.EnumFacing.NORTH, 0.5F, 0.5F, 0.5F, h);
+                ItemStack linked = ItemStack.EMPTY;
+                for (ItemStack s : p.inventory.mainInventory) if (s.getItem() == net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockMirror) && s.hasTagCompound()) { linked = s; break; }
+                p.inventory.clear();
+                if (linked.isEmpty()) { r[k] = "no linked item (A=" + w.getTileEntity(pa) + ")"; continue; }
+                p.setHeldItem(h, linked.copy());
+                p.getHeldItem(h).onItemUse(p, w, o.add(10, 0, zz + 1), h, net.minecraft.util.EnumFacing.NORTH, 0.5F, 0.5F, 1.0F);
+                BlockPos pb = o.add(10, 0, zz);
+                r[k] = "k" + k + " metaA=" + LegacyMetaBlock.meta(w, pa) + " metaB=" + LegacyMetaBlock.meta(w, pb) + " tile=" + w.getTileEntity(pa).getClass().getSimpleName()
+                        + " linkedA=" + ((com.electrifiedded.thaumcraft4.tiles.TileMirrorLink) w.getTileEntity(pa)).linked + " linkedB=" + ((com.electrifiedded.thaumcraft4.tiles.TileMirrorLink) w.getTileEntity(pb)).linked
+                        + " itemTag=" + linked.getTagCompound();
+            }
+            // essentia jar in front of B2 (north of it), item thrown into A1
+            w.setBlockState(o.add(10, 0, 5), LegacyMetaBlock.state(ConfigBlocks.blockJar, 0), 3);
+            w.setBlockState(o.add(10, -1, 5), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
+            ((com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(o.add(10, 0, 5))).addToContainer(Aspect.FIRE, 5);
+            net.minecraft.entity.item.EntityItem ei = new net.minecraft.entity.item.EntityItem(w, o.getX() + 0.5, o.getY() + 0.5, o.getZ() + 0.5, new ItemStack(net.minecraft.init.Items.DIAMOND, 3));
+            w.spawnEntity(ei);
+            ((com.electrifiedded.thaumcraft4.tiles.TileMirror) w.getTileEntity(o)).transport(ei);
+            return r[0] + " | " + r[1];
+        }
+        BlockPos a1 = o, b1 = o.add(10, 0, 0), a2 = o.add(0, 0, 6), b2 = o.add(10, 0, 6);
+        com.electrifiedded.thaumcraft4.tiles.TileMirror ta = (com.electrifiedded.thaumcraft4.tiles.TileMirror) w.getTileEntity(a1);
+        int found = 0;
+        for (net.minecraft.entity.item.EntityItem e : w.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new net.minecraft.util.math.AxisAlignedBB(b1).grow(3))) found += e.getItem().getCount();
+        com.electrifiedded.thaumcraft4.tiles.TileMirrorEssentia ea = (com.electrifiedded.thaumcraft4.tiles.TileMirrorEssentia) w.getTileEntity(a2);
+        com.electrifiedded.thaumcraft4.tiles.TileJarFillable jar = (com.electrifiedded.thaumcraft4.tiles.TileJarFillable) w.getTileEntity(o.add(10, 0, 5));
+        boolean got = ea.takeFromContainer(Aspect.FIRE, 1);
+        // break A1: the dropped item must carry the link and B1 must unlink
+        java.util.List<ItemStack> drops = ConfigBlocks.blockMirror.getDrops(w, a1, w.getBlockState(a1), 0);
+        com.electrifiedded.thaumcraft4.tiles.TileMirror tb = (com.electrifiedded.thaumcraft4.tiles.TileMirror) w.getTileEntity(b1);
+        return "itemsAtB=" + found + " pendingB=" + tb.pending() + " pendingA=" + ta.pending() + " instabilityA=" + ta.instability + " essentia took=" + got + " jarLeft=" + jar.amount + " dropsA=" + drops.size() + (drops.isEmpty() ? "" : " dmg=" + drops.get(0).getMetadata())
+                + " linkedB1=" + ((com.electrifiedded.thaumcraft4.tiles.TileMirrorLink) w.getTileEntity(b1)).linked + " B2valid=" + ((com.electrifiedded.thaumcraft4.tiles.TileMirrorLink) w.getTileEntity(b2)).isLinkValid();
     }
 }

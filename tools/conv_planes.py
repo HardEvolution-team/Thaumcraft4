@@ -84,9 +84,10 @@ def build(cls, ms):
 
 obe = open(SRC + 'TileEldritchObeliskRenderer.java', encoding='utf8').read()
 nothing = open(SRC + 'TileEldritchNothingRenderer.java', encoding='utf8').read()
-cls_src = {'EldritchTunnelPlanes': 'TileEldritchObeliskRenderer/LockRenderer', 'EldritchVoidPlanes': 'TileEldritchNothingRenderer'}
-for cls, txt, po in (('EldritchTunnelPlanes', obe, True), ('EldritchVoidPlanes', nothing, False)):
-    ms = [port(m, po) for m in methods(txt)]
+mirror = open(SRC + 'TileMirrorRenderer.java', encoding='utf8').read()
+cls_src = {'EldritchTunnelPlanes': 'TileEldritchObeliskRenderer/LockRenderer', 'EldritchVoidPlanes': 'TileEldritchNothingRenderer', 'MirrorPlanes': 'TileMirrorRenderer'}
+for cls, txt, po in (('EldritchTunnelPlanes', obe, True), ('EldritchVoidPlanes', nothing, False), ('MirrorPlanes', mirror, False)):
+    ms = [port(m, po).replace('TileEntity tileentityendportal, ', '') for m in methods(txt)]
     src = build(cls, ms).replace('    public void', '    void')
     open(DST + cls + '.java', 'w', encoding='utf8').write(src)
     print(cls, len(ms), 'methods')

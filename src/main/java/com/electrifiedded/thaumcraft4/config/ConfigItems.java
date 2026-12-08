@@ -36,7 +36,7 @@ public class ConfigItems {
     public static Item itemArcaneDoor;
     public static Item itemThaumonomicon;
     public static Item itemResearchNotes;
-    public static Item itemInkwell;
+    public static Item itemInkwell, itemHandMirror;
     public static Item itemJarFilled, itemJarNode;
     public static Item itemWandCasting;
     public static Item itemWandCap;
@@ -75,6 +75,7 @@ public class ConfigItems {
         itemLootbag = reg(new com.electrifiedded.thaumcraft4.items.ItemLootBag().setTranslationKey("ItemLootBag"), "ItemLootBag");
         itemThaumonomicon = reg(new com.electrifiedded.thaumcraft4.items.ItemThaumonomicon().setTranslationKey("ItemThaumonomicon"), "ItemThaumonomicon");
         itemResearchNotes = reg(new com.electrifiedded.thaumcraft4.items.ItemResearchNotes().setTranslationKey("ItemResearchNotes"), "ItemResearchNotes");
+        itemHandMirror = reg(new com.electrifiedded.thaumcraft4.items.ItemHandMirror().setTranslationKey("HandMirror"), "HandMirror");
         itemInkwell = reg(new com.electrifiedded.thaumcraft4.items.ItemInkwell().setTranslationKey("ItemInkwell"), "ItemInkwell");
         itemJarFilled = reg(new com.electrifiedded.thaumcraft4.items.ItemJarFilled().setTranslationKey("ItemJarFilled"), "ItemJarFilled");
         itemJarNode = reg(new com.electrifiedded.thaumcraft4.items.ItemJarNode().setTranslationKey("BlockJarNodeItem"), "BlockJarNodeItem");
