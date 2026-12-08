@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.93
+- 9.1: Arcane Bore + Bore Base (dig spiral, focus+pickaxe GUI, output inventory, lamp light, vis/entropy speed, repair), special mining (clusters via elemental pickaxe/crusher/dowsing/bore)
+
 ## 0.0.92
 - 9.3: banners (wooden device 8): colour, aspect emblem, wall/pole placement, TESR
 

@@ -125,6 +125,12 @@ public final class ClientInit {
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockEssentiaReservoir), new com.electrifiedded.thaumcraft4.client.tile.ReservoirItemRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileArcaneBore.class, new com.electrifiedded.thaumcraft4.client.tile.TileArcaneBoreRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileArcaneBoreBase.class, new com.electrifiedded.thaumcraft4.client.tile.TileArcaneBoreRenderer.Base());
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.blocks.BlockWoodenDevice.GUI_BORE, (p, w, te) ->
+                te instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneBore t ? new com.electrifiedded.thaumcraft4.client.gui.GuiArcaneBore(p.inventory, t) : null);
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileBanner.class, new com.electrifiedded.thaumcraft4.client.tile.TileBannerRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileChestHungry.class, new com.electrifiedded.thaumcraft4.client.tile.TileChestHungryRenderer());

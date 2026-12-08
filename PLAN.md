@@ -122,11 +122,11 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 9 — артефакты (Artifice/Thaumaturgy устройства)
 
-- [~] 9.1 (2026-12-06, 0.0.58; DONE: Arcane Ear + Arcane Pressure Plate; 0.0.59 Arcane Lamp/Growth/Fertility (BlockMetalDevice 7/8/13, util/CropUtils, test `arcane lamps`, server OK; nozzle TESR toward bore base not done — with bore), server tested via /tc4research fake arcane ear|plate, client render untested; 0.0.90 Hungry Chest (server test `arcane hungry` OK, client render unseen); TODO: bore+base, warding, spa) Arcane Lamp (light/growth/fertility), Arcane Bore + base, Arcane Ear, Arcane Pressure Plate, Warding (Arcane Door/Locks/Warded Glass/Owners), Hungry Chest, Arcane Spa.
+- [x] 9.1 (2026-12-08, 0.0.93 DONE: Hungry Chest 0.0.90, Spa 0.0.91 (arcane spa test), Arcane Bore+Base 0.0.93 (test `arcane bore`: 14 blocks into chest); warding stone/fence done earlier; bore beams/dig FX simplified -> 14.3; client unseen) (2026-12-06, 0.0.58; DONE: Arcane Ear + Arcane Pressure Plate; 0.0.59 Arcane Lamp/Growth/Fertility (BlockMetalDevice 7/8/13, util/CropUtils, test `arcane lamps`, server OK; nozzle TESR toward bore base not done — with bore), server tested via /tc4research fake arcane ear|plate, client render untested; 0.0.90 Hungry Chest (server test `arcane hungry` OK, client render unseen); TODO: bore+base, warding, spa) Arcane Lamp (light/growth/fertility), Arcane Bore + base, Arcane Ear, Arcane Pressure Plate, Warding (Arcane Door/Locks/Warded Glass/Owners), Hungry Chest, Arcane Spa.
 - [x] 9.2 (2026-12-08, 0.0.88; 2026-12-08, 0.0.88; TileMirror/TileMirrorEssentia (shared TileMirrorLink), BlockMirror+item, ItemHandMirror+GUI 16, TESR MirrorPlanes (conv_planes.py); server test 'arcane mirrors' OK (item transfer, essentia drain, link in drops); client panes/icons seen, Hand Mirror GUI untested) Mirrors (item/essentia) + Hand mirror — межмировая телепортация предметов.
-- [ ] 9.3 Banners (культистские + цветные), Tables, Pedestal, Lamp of Growth и т.п. мелочь из `BlockWoodenDevice/StoneDevice/MetalDevice`.
+- [x] 9.3 (2026-12-08, 0.0.92 banners; tables/pedestal/lamps were done earlier) Banners (культистские + цветные), Tables, Pedestal, Lamp of Growth и т.п. мелочь из `BlockWoodenDevice/StoneDevice/MetalDevice`.
 - [x] 9.4 (2026-12-08, 0.0.84; server test arcane focal OK (start, XP, apply); client untested; GUI sparkles -> 14.3) Focal Manipulator, Wand Focus upgrades (focus upgrade tree, XP-стоимость).
-- [ ] 9.5 Eldritch Altar / obelisk / portal / lock (часть этапа 13).
+- [x] 9.5 (done in 13.3) Eldritch Altar / obelisk / portal / lock (часть этапа 13).
 
 ## Этап 10 — снаряжение
 

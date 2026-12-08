@@ -50,6 +50,13 @@ final class ClientHandlers {
         });
     }
 
+    static void boreDig(MsgBoreDig m) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            if (mc.world != null && mc.world.getTileEntity(new net.minecraft.util.math.BlockPos(m.x, m.y, m.z)) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneBore b) b.getDigEvent(m.c);
+        });
+    }
+
     /** TC4 proxy.blockSparkle(..., 7): generic sparkle particles -> coloured reddust until the TC4 particle sheet FX (14.3). */
     static void blockSparkle(MsgBlockSparkle m) {
         Minecraft mc = Minecraft.getMinecraft();

@@ -378,6 +378,7 @@ final class ArcaneTest {
         if (a[2].equals("hungry")) return hungry(p);
         if (a[2].equals("spa")) return spa(p);
         if (a[2].equals("banner")) return banner(p);
+        if (a[2].equals("bore")) return bore(p);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
         if (a[2].equals("focal")) return focal(p, a);
@@ -715,6 +716,34 @@ final class ArcaneTest {
     }
 
     /** 9.2: linked item mirror pair (A -> B, item thrown into A comes out of B) + linked essentia mirror pair with a fire-filled jar in front of B; `mirrors check` */
+    static String bore(EntityPlayer p) {
+        World w = p.world;
+        BlockPos o = p.getPosition().add(-10, 0, 10);
+        for (int x = -4; x <= 4; x++) for (int z = -12; z <= 4; z++) for (int y = -1; y <= 6; y++)
+            w.setBlockState(o.add(x, y, z), y <= -1 || (z <= -4 && y <= 5) ? net.minecraft.init.Blocks.STONE.getDefaultState() : net.minecraft.init.Blocks.AIR.getDefaultState(), 2);
+        BlockPos base = o.add(0, 0, 0), bp = base.up();
+        net.minecraft.block.state.IBlockState d4 = LegacyMetaBlock.state(ConfigBlocks.blockWoodenDevice, 4), d5 = LegacyMetaBlock.state(ConfigBlocks.blockWoodenDevice, 5);
+        w.setBlockState(base, d4, 3);
+        w.setBlockState(bp, d5, 3);
+        w.setBlockState(base.east(), net.minecraft.init.Blocks.CHEST.getDefaultState(), 3);
+        if (!(w.getTileEntity(base) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneBoreBase tb) || !(w.getTileEntity(bp) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneBore bore)) return "bore: no tiles";
+        tb.orientation = net.minecraft.util.EnumFacing.EAST;
+        bore.baseOrientation = net.minecraft.util.EnumFacing.UP;
+        bore.setOrientation(net.minecraft.util.EnumFacing.NORTH, true);
+        ItemStack focus = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusExcavation);
+        bore.setInventorySlotContents(0, focus);
+        bore.setInventorySlotContents(1, new ItemStack(net.minecraft.init.Items.IRON_PICKAXE));
+        w.setBlockState(bp.up(), net.minecraft.init.Blocks.REDSTONE_BLOCK.getDefaultState(), 3);
+        int dmg0 = bore.getStackInSlot(1).getItemDamage();
+        for (int i = 0; i < 600; i++) bore.updateEntity();
+        net.minecraft.tileentity.TileEntityChest chest = (net.minecraft.tileentity.TileEntityChest) w.getTileEntity(base.east());
+        int items = 0;
+        for (int i = 0; i < chest.getSizeInventory(); i++) items += chest.getStackInSlot(i).getCount();
+        int air = 0;
+        for (int z = -5; z >= -12; z--) for (int x = -2; x <= 2; x++) if (w.isAirBlock(o.add(x, 1, z))) air++;
+        return "bore: powered=" + bore.gettingPower() + " focus=" + bore.hasFocus + " pick=" + bore.hasPickaxe + " chestItems=" + items + " airBlocksDug=" + air + " pickDamage=" + (bore.getStackInSlot(1).getItemDamage() - dmg0);
+    }
+
     static String banner(EntityPlayer p) {
         World w = p.world;
         BlockPos pos = p.getPosition().add(5, 0, 5);

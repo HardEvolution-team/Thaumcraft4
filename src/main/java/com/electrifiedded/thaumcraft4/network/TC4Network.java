@@ -27,5 +27,6 @@ public final class TC4Network {
         CHANNEL.registerMessage(MsgRunicCharge.Handler.class, MsgRunicCharge.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgVisDrain.Handler.class, MsgVisDrain.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgEssentiaSource.Handler.class, MsgEssentiaSource.class, id++, Side.CLIENT);
+        CHANNEL.registerMessage(MsgBoreDig.Handler.class, MsgBoreDig.class, id++, Side.CLIENT);
     }
 }

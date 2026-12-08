@@ -21,6 +21,14 @@ public class BlockWoodenDeviceItem extends ItemBlockMeta {
                 ? super.getTranslationKey(stack) + "." + stack.getTagCompound().getByte("color") : super.getTranslationKey(stack);
     }
 
+    /** TC4 func_150936_a: a bore only goes on the top/bottom of a wooden device (the base) */
+    @Override
+    public net.minecraft.util.EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, net.minecraft.util.EnumHand hand, EnumFacing side, float hx, float hy, float hz) {
+        if (player.getHeldItem(hand).getMetadata() == 5 && (side.getIndex() > 1 || world.getBlockState(pos).getBlock() != block))
+            return net.minecraft.util.EnumActionResult.FAIL;
+        return super.onItemUse(player, world, pos, hand, side, hx, hy, hz);
+    }
+
     @Override
     public boolean placeBlockAt(ItemStack stack, EntityPlayer player, World world, BlockPos pos, EnumFacing side,
                                 float hitX, float hitY, float hitZ, IBlockState newState) {
@@ -47,6 +55,18 @@ public class BlockWoodenDeviceItem extends ItemBlockMeta {
                 if (!a.isEmpty()) t.setAspect(com.electrifiedded.thaumcraft4.api.aspects.Aspect.getAspect(a));
                 if (stack.getTagCompound().hasKey("color")) t.setColor(stack.getTagCompound().getByte("color"));
             }
+            t.markDirty();
+            world.notifyBlockUpdate(pos, newState, newState, 3);
+        }
+        if (placed && stack.getMetadata() == 4 && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneBoreBase t) {
+            int q = net.minecraft.util.math.MathHelper.floor(player.rotationYaw * 4.0F / 360.0F + 0.5) & 3;
+            t.orientation = EnumFacing.byIndex(new int[]{2, 5, 3, 4}[q]);
+            t.markDirty();
+            world.notifyBlockUpdate(pos, newState, newState, 3);
+        }
+        if (placed && stack.getMetadata() == 5 && world.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileArcaneBore t) {
+            t.baseOrientation = side;
+            t.setOrientation(EnumFacing.getDirectionFromEntityLiving(pos, player), true);
             t.markDirty();
             world.notifyBlockUpdate(pos, newState, newState, 3);
         }

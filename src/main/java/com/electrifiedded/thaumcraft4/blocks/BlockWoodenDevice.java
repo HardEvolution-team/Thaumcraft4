@@ -9,6 +9,8 @@ import com.electrifiedded.thaumcraft4.TC4Tab;
 import com.electrifiedded.thaumcraft4.config.TC4Config;
 import com.electrifiedded.thaumcraft4.tiles.TileArcanePressurePlate;
 import com.electrifiedded.thaumcraft4.tiles.TileBanner;
+import com.electrifiedded.thaumcraft4.tiles.TileArcaneBore;
+import com.electrifiedded.thaumcraft4.tiles.TileArcaneBoreBase;
 import com.electrifiedded.thaumcraft4.tiles.TileOwned;
 import com.electrifiedded.thaumcraft4.tiles.TileSensor;
 import net.minecraft.block.Block;
@@ -49,6 +51,7 @@ import java.util.Random;
 public class BlockWoodenDevice extends LegacyBlock {
     @SideOnly(Side.CLIENT)
     public IIcon iconDefault, iconSilverwood, iconGreatwood;
+    public static final int GUI_BORE = 15;
     public IIcon[] iconAPPlate = new IIcon[3], iconAEar = new IIcon[7];
 
     public BlockWoodenDevice() {
@@ -144,7 +147,7 @@ public class BlockWoodenDevice extends LegacyBlock {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        for (int m : new int[]{0, 1, 2, 6, 7, 8}) list.add(new ItemStack(item, 1, m));
+        for (int m : new int[]{0, 1, 2, 4, 5, 6, 7, 8}) list.add(new ItemStack(item, 1, m));
         for (int a = 0; a < 16; a++) {
             ItemStack banner = new ItemStack(item, 1, 8);
             banner.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
@@ -170,7 +173,7 @@ public class BlockWoodenDevice extends LegacyBlock {
 
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
-        return meta(state) == 0 || meta(state) == 8 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+        return meta(state) == 0 || meta(state) == 4 || meta(state) == 5 || meta(state) == 8 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
     }
 
     @Override
@@ -190,6 +193,14 @@ public class BlockWoodenDevice extends LegacyBlock {
         };
     }
 
+    /** the bore also occupies the block in front of it (TC4 setBlockBounds extends towards its orientation) */
+    private static AxisAlignedBB boreBox(IBlockAccess world, BlockPos pos) {
+        EnumFacing d = world.getTileEntity(pos) instanceof TileArcaneBore b ? b.orientation : null;
+        if (d == null) return FULL_BLOCK_AABB;
+        return new AxisAlignedBB(d.getXOffset() < 0 ? -1 : 0, d.getYOffset() < 0 ? -1 : 0, d.getZOffset() < 0 ? -1 : 0,
+                1 + (d.getXOffset() > 0 ? 1 : 0), 1 + (d.getYOffset() > 0 ? 1 : 0), 1 + (d.getZOffset() > 0 ? 1 : 0));
+    }
+
     private static AxisAlignedBB boundsFor(int m) {
         return switch (m) {
             case 0 -> BELLOWS_BOX;
@@ -199,8 +210,8 @@ public class BlockWoodenDevice extends LegacyBlock {
         };
     }
 
-    @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return meta(state) == 8 ? bannerBox(world, pos) : boundsFor(meta(state)); }
-    @Override public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) { return (meta(state) == 8 ? bannerBox(world, pos) : boundsFor(meta(state))).offset(pos); }
+    @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return meta(state) == 8 ? bannerBox(world, pos) : meta(state) == 5 ? boreBox(world, pos) : boundsFor(meta(state)); }
+    @Override public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) { return (meta(state) == 8 ? bannerBox(world, pos) : meta(state) == 5 ? boreBox(world, pos) : boundsFor(meta(state))).offset(pos); }
 
     /** plates and (later) banners can be walked through */
     @Override
@@ -208,6 +219,7 @@ public class BlockWoodenDevice extends LegacyBlock {
         int m = meta(state);
         if (m == 2 || m == 3) return NULL_AABB;
         if (m == 8) return bannerBox(world, pos);
+        if (m == 5) return boreBox(world, pos);
         return m == 0 ? BELLOWS_BOX : FULL_BLOCK_AABB;
     }
 
@@ -222,7 +234,7 @@ public class BlockWoodenDevice extends LegacyBlock {
     @Override
     public boolean hasTileEntity(IBlockState state) {
         int m = meta(state);
-        return (m >= 0 && m <= 3) || m == 8;
+        return (m >= 0 && m <= 5) || m == 8;
     }
 
     @Override
@@ -231,6 +243,8 @@ public class BlockWoodenDevice extends LegacyBlock {
             case 0 -> new com.electrifiedded.thaumcraft4.tiles.TileBellows();
             case 1 -> new TileSensor();
             case 2, 3 -> new TileArcanePressurePlate();
+            case 4 -> new TileArcaneBoreBase();
+            case 5 -> new TileArcaneBore();
             case 8 -> new TileBanner();
             default -> null;
         };
@@ -258,6 +272,15 @@ public class BlockWoodenDevice extends LegacyBlock {
     public void onNeighborBlockChange(World world, int x, int y, int z, Block neighbor) {
         BlockPos pos = new BlockPos(x, y, z);
         if (meta(world, pos) == 1 && world.getTileEntity(pos) instanceof TileSensor s) s.updateTone();
+        else if (meta(world, pos) == 5 && !world.isRemote && world.getTileEntity(pos) instanceof TileArcaneBore bore) {
+            BlockPos sp = pos.offset(bore.baseOrientation.getOpposite());
+            IBlockState ss = world.getBlockState(sp);
+            if (ss.getBlock() != this || !ss.getBlock().isSideSolid(ss, world, sp, bore.baseOrientation)) {
+                net.minecraft.inventory.InventoryHelper.dropInventoryItems(world, pos, bore);
+                dropBlockAsItem(world, pos, world.getBlockState(pos), 0);
+                world.setBlockToAir(pos);
+            }
+        }
     }
 
     // ---- redstone ------------------------------------------------------------------------------------------------
@@ -294,6 +317,11 @@ public class BlockWoodenDevice extends LegacyBlock {
         BlockPos pos = new BlockPos(x, y, z);
         int m = meta(w, pos);
         if (m == 8) return bannerActivated(w, pos, p);
+        if (m == 5) {
+            if (!w.isRemote && !(p.getHeldItem(net.minecraft.util.EnumHand.MAIN_HAND).getItem() instanceof com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting))
+                p.openGui(com.electrifiedded.thaumcraft4.Thaumcraft4.instance, GUI_BORE, w, x, y, z);
+            return true;
+        }
         if (m != 1 && m != 2 && m != 3) return false;
         if (w.isRemote) return true;
         TileEntity te = w.getTileEntity(pos);
@@ -422,6 +450,8 @@ public class BlockWoodenDevice extends LegacyBlock {
 
     @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
+        if (meta == 5 && world.getTileEntity(new BlockPos(x, y, z)) instanceof TileArcaneBore bore)
+            net.minecraft.inventory.InventoryHelper.dropInventoryItems(world, new BlockPos(x, y, z), bore);
         if (meta == 3) {
             BlockPos pos = new BlockPos(x, y, z);
             world.notifyNeighborsOfStateChange(pos, this, false);

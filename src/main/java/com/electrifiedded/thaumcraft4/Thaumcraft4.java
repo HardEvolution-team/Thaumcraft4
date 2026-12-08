@@ -64,6 +64,7 @@ public class Thaumcraft4 {
         com.electrifiedded.thaumcraft4.crafting.AspectGenerator.install();
         com.electrifiedded.thaumcraft4.crafting.AspectGenerator.addOwnEnchantments();
         com.electrifiedded.thaumcraft4.config.ConfigItems.postInit();
+        com.electrifiedded.thaumcraft4.util.SpecialMining.init();
         com.electrifiedded.thaumcraft4.config.ConfigAspects.init();
         com.electrifiedded.thaumcraft4.config.ConfigRecipes.init();
         // TC4 ConfigRecipes l.1777/3623: robe + void robe dyeing (special IRecipe, not in the generated file)
