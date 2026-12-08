@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.79
+- Equal Trade focus + block swapper (events/BlockSwapEvents)
+
 ## 0.0.78
 - Portable Hole focus + BlockHole/TileHole/TileMemory
 

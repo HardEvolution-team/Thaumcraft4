@@ -41,7 +41,7 @@ public class ConfigItems {
     public static Item itemWandCasting;
     public static Item itemWandCap;
     public static Item itemWandRod;
-    public static Item itemFocusFire, itemFocusFrost, itemFocusPech, itemFocusPrimal, itemFocusShock, itemFocusHellbat, itemFocusExcavation, itemFocusPortableHole;
+    public static Item itemFocusFire, itemFocusFrost, itemFocusPech, itemFocusPrimal, itemFocusShock, itemFocusHellbat, itemFocusExcavation, itemFocusPortableHole, itemFocusTrade;
     public static Item itemWispEssence;
     public static Item itemEssence;
     public static Item itemZombieBrain;
@@ -100,6 +100,7 @@ public class ConfigItems {
         itemFocusHellbat = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusHellbat().setTranslationKey("FocusHellbat"), "FocusHellbat");
         itemFocusExcavation = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusExcavation().setTranslationKey("FocusExcavation"), "FocusExcavation");
         itemFocusPortableHole = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusPortableHole().setTranslationKey("FocusPortableHole"), "FocusPortableHole");
+        itemFocusTrade = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusTrade().setTranslationKey("FocusTrade"), "FocusTrade");
         initBaubles();
         initGear();
     }
