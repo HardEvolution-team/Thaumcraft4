@@ -35,7 +35,7 @@ final class WandTest {
                 if (args.length < 4) throw new CommandException("wand focus <name> [upgradeId...]");
                 net.minecraft.item.Item fi = switch (args[3]) {
                     case "fire" -> ConfigItems.itemFocusFire; case "frost" -> ConfigItems.itemFocusFrost; case "pech" -> ConfigItems.itemFocusPech;
-                    case "primal" -> ConfigItems.itemFocusPrimal; case "shock" -> ConfigItems.itemFocusShock; case "excavation" -> ConfigItems.itemFocusExcavation; case "hole" -> ConfigItems.itemFocusPortableHole; case "trade" -> ConfigItems.itemFocusTrade; case "hellbat" -> ConfigItems.itemFocusHellbat;
+                    case "primal" -> ConfigItems.itemFocusPrimal; case "shock" -> ConfigItems.itemFocusShock; case "excavation" -> ConfigItems.itemFocusExcavation; case "hole" -> ConfigItems.itemFocusPortableHole; case "trade" -> ConfigItems.itemFocusTrade; case "warding" -> ConfigItems.itemFocusWarding; case "hellbat" -> ConfigItems.itemFocusHellbat;
                     default -> throw new CommandException("unknown focus");
                 };
                 ItemStack wand = make("thaumium", "silverwood", true);
@@ -46,6 +46,9 @@ final class WandTest {
                 com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic fb = (com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic) fi;
                 for (int i = 4, rank = 1; i < args.length; i++, rank++)
                     fb.applyUpgrade(fs, com.electrifiedded.thaumcraft4.api.wands.FocusUpgradeType.types[Integer.parseInt(args[i])], rank);
+                if (fi == ConfigItems.itemFocusWarding) // stone wall 3x3 two blocks ahead to ward
+                    for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
+                        p.world.setBlockState(new net.minecraft.util.math.BlockPos(p.posX + dx, (int) (p.posY + p.getEyeHeight()) + dy, p.posZ + 2), net.minecraft.init.Blocks.STONE.getDefaultState());
                 if (fi == ConfigItems.itemFocusTrade) { // dirt wall 3x3 two blocks ahead, picked block = stone, 16 stone in the inventory
                     ((com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusTrade) fi).storePickedBlock(wand, new ItemStack(net.minecraft.init.Blocks.STONE));
                     p.inventory.setInventorySlotContents(5, new ItemStack(net.minecraft.init.Blocks.STONE, 16));
@@ -62,6 +65,7 @@ final class WandTest {
                 float hp0 = z.getHealth();
                 WandManager.setCooldown(p, 0);
                 w.onItemRightClick(p.world, p, net.minecraft.util.EnumHand.MAIN_HAND);
+                String extra0 = "";
                 int ticks = 3;
                 net.minecraft.util.math.BlockPos stone = null;
                 if (fi == ConfigItems.itemFocusExcavation) { // stone 2 blocks ahead at eye height, channel until it breaks
@@ -78,13 +82,17 @@ final class WandTest {
                     w.onItemRightClick(p.world, p, net.minecraft.util.EnumHand.MAIN_HAND);
                 }
                 for (int i = 0; i < ticks; i++) { WandManager.setCooldown(p, 0); fb.onUsingFocusTick(wand, p, i); }
+                if (fi == ConfigItems.itemFocusWarding) { // report the warded block at the wall centre
+                    net.minecraft.util.math.BlockPos c = new net.minecraft.util.math.BlockPos(p.posX, (int) (p.posY + p.getEyeHeight()), p.posZ + 2);
+                    extra0 = " warded=" + p.world.getBlockState(c).getBlock().getRegistryName() + " tile=" + p.world.getTileEntity(c);
+                }
                 if (fi == ConfigItems.itemFocusTrade) // swaps run on world ticks: drive the handler by hand (the fake player does not survive between commands)
                     for (int t = 0; t < 12; t++) com.electrifiedded.thaumcraft4.events.BlockSwapEvents.worldTick(new net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent(net.minecraftforge.fml.relauncher.Side.SERVER, net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END, p.world));
                 String extra = stone == null ? "" : " stone->" + p.world.getBlockState(stone).getBlock().getRegistryName();
                 StringBuilder ents = new StringBuilder();
                 for (net.minecraft.entity.Entity e : p.world.getEntitiesWithinAABB(net.minecraft.entity.Entity.class, p.getEntityBoundingBox().grow(12)))
                     if (e != p && e != z) ents.append(' ').append(e.getClass().getSimpleName());
-                return "focus " + args[3] + " cost=" + describe(fb.getVisCost(fs)) + " vis-left=" + describe(w.getAllVis(wand)) + " zombie hp " + hp0 + "->" + z.getHealth() + " spawned:" + ents + extra + (fi == ConfigItems.itemFocusTrade ? " | " + run(p, new String[]{"", "", "wall"}) : "");
+                return "focus " + args[3] + " cost=" + describe(fb.getVisCost(fs)) + " vis-left=" + describe(w.getAllVis(wand)) + " zombie hp " + hp0 + "->" + z.getHealth() + " spawned:" + ents + extra + extra0 + (fi == ConfigItems.itemFocusTrade ? " | " + run(p, new String[]{"", "", "wall"}) : "");
             }
             case "holes": { // count BlockHole / stone in the slab built by `wand focus hole`
                 int ey = (int) (p.posY + p.getEyeHeight()), holes = 0, stone = 0;

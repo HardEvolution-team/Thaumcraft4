@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.80
+- Warding focus + BlockWarded mimic block (client model draws mimic + rune border) + TileWarded
+
 ## 0.0.79
 - Equal Trade focus + block swapper (events/BlockSwapEvents)
 
