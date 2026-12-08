@@ -21,6 +21,8 @@ public class BlockWoodenDeviceItemRenderer implements IItemRenderer {
             GlStateManager.rotate(90.0F, 0, 1, 0);
             GlStateManager.translate(-0.5F, -0.5F, -0.5F);
             TileBellowsRenderer.renderItem();
+        } else if (md == 8) {
+            TileBannerRenderer.renderItem(item);
         } else {
             GlStateManager.rotate(90.0F, 0, 1, 0);
             GlStateManager.translate(-0.5F, -0.5F, -0.5F);

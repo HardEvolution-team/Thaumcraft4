@@ -184,6 +184,7 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileWandPedestal.class, new ResourceLocation(Reference.MOD_ID, "TileWandPedestal"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNodeStabilizer.class, new ResourceLocation(Reference.MOD_ID, "TileNodeStabilizer"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileNodeConverter.class, new ResourceLocation(Reference.MOD_ID, "TileNodeConverter"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileBanner.class, new ResourceLocation(Reference.MOD_ID, "TileBanner"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileSpa.class, new ResourceLocation(Reference.MOD_ID, "TileSpa"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator.class, new ResourceLocation(Reference.MOD_ID, "TileFocalManipulator"));
 

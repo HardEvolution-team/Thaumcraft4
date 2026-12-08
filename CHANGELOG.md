@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.92
+- 9.3: banners (wooden device 8): colour, aspect emblem, wall/pole placement, TESR
+
 ## 0.0.91
 - 9.1: Arcane Spa (stone device 12): tank + bath salts, GUI, bucket interaction, pure fluid sources
 

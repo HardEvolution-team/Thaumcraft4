@@ -125,6 +125,8 @@ public final class ClientInit {
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockEssentiaReservoir), new com.electrifiedded.thaumcraft4.client.tile.ReservoirItemRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileBanner.class, new com.electrifiedded.thaumcraft4.client.tile.TileBannerRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileChestHungry.class, new com.electrifiedded.thaumcraft4.client.tile.TileChestHungryRenderer());
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockChestHungry), new com.electrifiedded.thaumcraft4.client.tile.TileChestHungryRenderer.ItemRenderer());

@@ -377,6 +377,7 @@ final class ArcaneTest {
         if (a[2].equals("mirrors")) return mirrors(p, a);
         if (a[2].equals("hungry")) return hungry(p);
         if (a[2].equals("spa")) return spa(p);
+        if (a[2].equals("banner")) return banner(p);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
         if (a[2].equals("focal")) return focal(p, a);
@@ -714,6 +715,26 @@ final class ArcaneTest {
     }
 
     /** 9.2: linked item mirror pair (A -> B, item thrown into A comes out of B) + linked essentia mirror pair with a fire-filled jar in front of B; `mirrors check` */
+    static String banner(EntityPlayer p) {
+        World w = p.world;
+        BlockPos pos = p.getPosition().add(5, 0, 5);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { w.setBlockState(pos.add(x, -1, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3); for (int y = 0; y <= 3; y++) w.setBlockToAir(pos.add(x, y, z)); }
+        net.minecraft.util.EnumHand h = net.minecraft.util.EnumHand.MAIN_HAND;
+        ItemStack st = new ItemStack(ConfigBlocks.blockWoodenDevice, 1, 8);
+        st.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        st.getTagCompound().setByte("color", (byte) 5);
+        p.setHeldItem(h, st);
+        net.minecraft.util.EnumActionResult ar = st.onItemUse(p, w, pos.down(), h, net.minecraft.util.EnumFacing.UP, 0.5F, 1F, 0.5F);
+        // essence in hand -> emblem
+        com.electrifiedded.thaumcraft4.api.aspects.AspectList al = new com.electrifiedded.thaumcraft4.api.aspects.AspectList().add(com.electrifiedded.thaumcraft4.api.aspects.Aspect.FIRE, 1);
+        ItemStack ess = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemEssence, 1, 1);
+        ((com.electrifiedded.thaumcraft4.items.ItemEssence) ess.getItem()).setAspects(ess, al);
+        p.setHeldItem(h, ess);
+        boolean r = w.getBlockState(pos).getBlock().onBlockActivated(w, pos, w.getBlockState(pos), p, h, net.minecraft.util.EnumFacing.UP, 0.5F, 0.5F, 0.5F);
+        com.electrifiedded.thaumcraft4.tiles.TileBanner t = w.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileBanner b ? b : null;
+        return "banner: use=" + ar + " block=" + w.getBlockState(pos).getBlock().getRegistryName() + " tile=" + (t != null) + " color=" + (t == null ? "-" : t.getColor()) + " aspect=" + (t == null ? "-" : t.getAspect()) + " activated=" + r;
+    }
+
     static String spa(EntityPlayer p) {
         World w = p.world;
         BlockPos pos = p.getPosition().add(6, 0, 6);

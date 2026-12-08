@@ -8,6 +8,7 @@ import com.electrifiedded.archaiclib.v1710.api.client.IIconRegister;
 import com.electrifiedded.thaumcraft4.TC4Tab;
 import com.electrifiedded.thaumcraft4.config.TC4Config;
 import com.electrifiedded.thaumcraft4.tiles.TileArcanePressurePlate;
+import com.electrifiedded.thaumcraft4.tiles.TileBanner;
 import com.electrifiedded.thaumcraft4.tiles.TileOwned;
 import com.electrifiedded.thaumcraft4.tiles.TileSensor;
 import net.minecraft.block.Block;
@@ -143,7 +144,13 @@ public class BlockWoodenDevice extends LegacyBlock {
 
     @Override
     public void getSubBlocks(Item item, CreativeTabs tab, List<ItemStack> list) {
-        for (int m : new int[]{0, 1, 2, 6, 7}) list.add(new ItemStack(item, 1, m));
+        for (int m : new int[]{0, 1, 2, 6, 7, 8}) list.add(new ItemStack(item, 1, m));
+        for (int a = 0; a < 16; a++) {
+            ItemStack banner = new ItemStack(item, 1, 8);
+            banner.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+            banner.getTagCompound().setByte("color", (byte) a);
+            list.add(banner);
+        }
     }
 
     private static final int TICK_RATE = 20;
@@ -163,13 +170,24 @@ public class BlockWoodenDevice extends LegacyBlock {
 
     @Override
     public EnumBlockRenderType getRenderType(IBlockState state) {
-        return meta(state) == 0 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
+        return meta(state) == 0 || meta(state) == 8 ? EnumBlockRenderType.ENTITYBLOCK_ANIMATED : super.getRenderType(state);
     }
 
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
         int m = meta(state);
         return planks(m) ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
+    }
+
+    private static AxisAlignedBB bannerBox(IBlockAccess world, BlockPos pos) {
+        if (!(world.getTileEntity(pos) instanceof TileBanner t)) return FULL_BLOCK_AABB;
+        if (!t.getWall()) return new AxisAlignedBB(0.33, 0, 0.33, 0.66, 2, 0.66);
+        return switch (t.getFacing()) {
+            case 0 -> new AxisAlignedBB(0, 0, 0, 1, 2, 0.25);
+            case 4 -> new AxisAlignedBB(0.75, 0, 0, 1, 2, 1);
+            case 8 -> new AxisAlignedBB(0, 0, 0.75, 1, 2, 1);
+            default -> new AxisAlignedBB(0, 0, 0, 0.25, 2, 1);
+        };
     }
 
     private static AxisAlignedBB boundsFor(int m) {
@@ -181,14 +199,15 @@ public class BlockWoodenDevice extends LegacyBlock {
         };
     }
 
-    @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return boundsFor(meta(state)); }
-    @Override public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) { return boundsFor(meta(state)).offset(pos); }
+    @Override public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) { return meta(state) == 8 ? bannerBox(world, pos) : boundsFor(meta(state)); }
+    @Override public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) { return (meta(state) == 8 ? bannerBox(world, pos) : boundsFor(meta(state))).offset(pos); }
 
     /** plates and (later) banners can be walked through */
     @Override
     public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
         int m = meta(state);
         if (m == 2 || m == 3) return NULL_AABB;
+        if (m == 8) return bannerBox(world, pos);
         return m == 0 ? BELLOWS_BOX : FULL_BLOCK_AABB;
     }
 
@@ -203,7 +222,7 @@ public class BlockWoodenDevice extends LegacyBlock {
     @Override
     public boolean hasTileEntity(IBlockState state) {
         int m = meta(state);
-        return m >= 0 && m <= 3;
+        return (m >= 0 && m <= 3) || m == 8;
     }
 
     @Override
@@ -212,6 +231,7 @@ public class BlockWoodenDevice extends LegacyBlock {
             case 0 -> new com.electrifiedded.thaumcraft4.tiles.TileBellows();
             case 1 -> new TileSensor();
             case 2, 3 -> new TileArcanePressurePlate();
+            case 8 -> new TileBanner();
             default -> null;
         };
     }
@@ -273,6 +293,7 @@ public class BlockWoodenDevice extends LegacyBlock {
     public boolean onBlockActivated(World w, int x, int y, int z, EntityPlayer p, int side, float hx, float hy, float hz) {
         BlockPos pos = new BlockPos(x, y, z);
         int m = meta(w, pos);
+        if (m == 8) return bannerActivated(w, pos, p);
         if (m != 1 && m != 2 && m != 3) return false;
         if (w.isRemote) return true;
         TileEntity te = w.getTileEntity(pos);
@@ -292,6 +313,45 @@ public class BlockWoodenDevice extends LegacyBlock {
             w.notifyBlockUpdate(pos, st, st, 3);
         }
         return true;
+    }
+
+    /** TC4: sneak-click removes the emblem, an essence in hand sets it (only on dyed banners) */
+    private boolean bannerActivated(World w, BlockPos pos, EntityPlayer p) {
+        ItemStack held = p.getHeldItem(net.minecraft.util.EnumHand.MAIN_HAND);
+        if (!p.isSneaking() && !(held.getItem() instanceof com.electrifiedded.thaumcraft4.items.ItemEssence)) return false;
+        if (w.isRemote) return true;
+        if (w.getTileEntity(pos) instanceof TileBanner te && te.getColor() >= 0) {
+            if (p.isSneaking()) te.setAspect(null);
+            else {
+                com.electrifiedded.thaumcraft4.api.aspects.AspectList al = ((com.electrifiedded.thaumcraft4.items.ItemEssence) held.getItem()).getAspects(held);
+                if (al != null && al.size() > 0) { te.setAspect(al.getAspects()[0]); held.shrink(1); }
+            }
+            IBlockState st = w.getBlockState(pos);
+            w.notifyBlockUpdate(pos, st, st, 3);
+            te.markDirty();
+            w.playSound(null, pos, SoundEvents.BLOCK_CLOTH_STEP, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        }
+        return true;
+    }
+
+    /** banner drops carry colour + emblem (made before the tile goes away, like TC4 onBlockHarvested) */
+    @Override
+    public void onBlockHarvested(World w, BlockPos pos, IBlockState state, EntityPlayer p) {
+        if (meta(state) == 8 && !w.isRemote && !p.capabilities.isCreativeMode && w.getTileEntity(pos) instanceof TileBanner t) {
+            ItemStack drop = new ItemStack(this, 1, 8);
+            if (t.getColor() >= 0 || t.getAspect() != null) {
+                drop.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+                if (t.getAspect() != null) drop.getTagCompound().setString("aspect", t.getAspect().getTag());
+                drop.getTagCompound().setByte("color", t.getColor());
+            }
+            net.minecraft.inventory.InventoryHelper.spawnItemStack(w, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, drop);
+        }
+        super.onBlockHarvested(w, pos, state, p);
+    }
+
+    @Override
+    public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int meta, int fortune) {
+        return meta == 8 ? new ArrayList<>() : super.getDrops(world, x, y, z, meta, fortune);
     }
 
     /** TC4 block events: id -1..4 = note (tone), param = note 0..24 */
