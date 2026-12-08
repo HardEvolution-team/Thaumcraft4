@@ -19,6 +19,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
 /** TC4 ModelWand: rod + caps (+ sceptre/staff extra caps), focus cube, sceptre ring runes, primal staff runes. */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = com.electrifiedded.thaumcraft4.Reference.MOD_ID, value = net.minecraftforge.fml.relauncher.Side.CLIENT)
 public class ModelWand extends ModelBase {
     private static final ResourceLocation FOCUS_TEX = new ResourceLocation("thaumcraft4", "textures/models/wand.png");
     private static final ResourceLocation SCRIPT = new ResourceLocation("thaumcraft4", "textures/misc/script.png");
@@ -109,7 +110,7 @@ public class ModelWand extends ModelBase {
                     if (i == 1) GlStateManager.rotate(90.0F, 0, 1, 0);
                     GlStateManager.translate(-0.25F, -0.1F, 0.0275F);
                     GlStateManager.scale(0.5, 0.5, 0.5);
-                    flat(orn);
+                    flat(real(orn));
                     GlStateManager.popMatrix();
                 }
                 GlStateManager.popMatrix();
@@ -126,7 +127,7 @@ public class ModelWand extends ModelBase {
                     GlStateManager.scale(0.16, 0.16, 0.16);
                 }
                 mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-                cube(depth);
+                cube(real(depth));
                 GlStateManager.popMatrix();
                 alpha = 0.6F;
             }
@@ -194,6 +195,22 @@ public class ModelWand extends ModelBase {
         b.pos(-s, -s, 0).tex(u0, 1).color(r, g, 0.2F, a).endVertex();
         t.draw();
         GlStateManager.popMatrix();
+    }
+
+    private static final String[] FOCUS_TEXTURES = {"focus_hellbat_orn", "focus_trade_orn", "focus_warding_orn",
+            "focus_pech_depth", "focus_portablehole_depth", "focus_primal_depth", "focus_warding_depth"};
+
+    @net.minecraftforge.fml.common.eventhandler.SubscribeEvent
+    public static void stitch(net.minecraftforge.client.event.TextureStitchEvent.Pre e) {
+        for (String n : FOCUS_TEXTURES) e.getMap().registerSprite(new ResourceLocation("thaumcraft4", "items/" + n));
+    }
+
+    /** Lib icons from registerIcon are name-only (UV 0..1 = the whole atlas): resolve the real atlas sprite. */
+    private static IIcon real(IIcon i) {
+        String n = i.getIconName();
+        if (n.indexOf(':') >= 0 && n.indexOf('/') < 0) n = n.replace(":", ":items/");
+        net.minecraft.client.renderer.texture.TextureAtlasSprite sp = Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(n);
+        return new com.electrifiedded.archaiclib.v1710.client.ArchaicIcon(sp);
     }
 
     /** Ornament: flat double-sided sprite in the 0..1 square (1.7 renderItemIn2D without the edge strips). */

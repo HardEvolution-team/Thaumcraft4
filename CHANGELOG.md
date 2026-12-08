@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.81
+- Fix wand focus render: ornament/depth icons were name-only lib icons (UV 0..1 = whole atlas); now resolved from the atlas and stitched
+
 ## 0.0.80
 - Warding focus + BlockWarded mimic block (client model draws mimic + rune border) + TileWarded
 
