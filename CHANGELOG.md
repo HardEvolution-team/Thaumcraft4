@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.73
+- Eldritch obelisk: tunnel planes on all 4 sides (north/west planes were drawn on the far face, causing one-sided shader and bleed-through)
+
 ## 0.0.72
 - FX: vis net drain sparkles, essentia drain trails, thaumometer scan runes and hungry node block bits (own particle pool on the original particle sheet)
 - Arcane doors (owner/access list, wand pick-up), warding stone + warding fence (fence open when the stone is powered), Ethereal Bloom (cleans taint/eerie/magical biomes, animated TESR)

@@ -32,9 +32,9 @@ public class TileEldritchObeliskRenderer extends TileEntitySpecialRenderer<TileE
         tp.inrange = mc.getRenderViewEntity() != null && mc.getRenderViewEntity().getDistanceSq(te.getPos().getX() + 0.5, te.getPos().getY() + 0.5, te.getPos().getZ() + 0.5) < 512.0;
         GlStateManager.pushMatrix();
         GlStateManager.disableFog(); GlStateManager.disableCull();
-        tp.drawPlaneZNeg(x, y + 1.0 + bob, z, pt, 3, 0.99F);
+        tp.drawPlaneZNeg(x, y + 1.0 + bob, z, pt, 3, 0.01F);
         tp.drawPlaneZPos(x, y + 1.0 + bob, z, pt, 3, 0.99F);
-        tp.drawPlaneXNeg(x, y + 1.0 + bob, z, pt, 3, 0.99F);
+        tp.drawPlaneXNeg(x, y + 1.0 + bob, z, pt, 3, 0.01F);
         tp.drawPlaneXPos(x, y + 1.0 + bob, z, pt, 3, 0.99F);
         GlStateManager.enableFog(); GlStateManager.enableCull();
         GlStateManager.popMatrix();
