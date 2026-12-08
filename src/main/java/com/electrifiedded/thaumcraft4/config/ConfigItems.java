@@ -44,6 +44,7 @@ public class ConfigItems {
     public static Item itemWispEssence;
     public static Item itemEssence;
     public static Item itemZombieBrain;
+    public static Item itemGolemPlacer, itemGolemBell, itemGolemDecoration, itemGolemCore, itemGolemUpgrade, itemTrunkSpawner;
     public static Item itemBottleTaint;
     public static Item itemEldritchObject;
     public static Item itemBaubleBlanks, itemAmuletVis, itemAmuletRunic, itemRingRunic, itemGirdleRunic, itemGirdleHover;
@@ -82,6 +83,12 @@ public class ConfigItems {
         itemWispEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemWispEssence().setTranslationKey("ItemWispEssence"), "ItemWispEssence");
         itemEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemEssence().setTranslationKey("ItemEssence"), "ItemEssence");
         itemZombieBrain = reg(new com.electrifiedded.thaumcraft4.items.ItemZombieBrain().setTranslationKey("ItemZombieBrain"), "ItemZombieBrain");
+        itemTrunkSpawner = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemTrunkSpawner().setTranslationKey("TrunkSpawner"), "TrunkSpawner");
+        itemGolemPlacer = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemPlacer().setTranslationKey("ItemGolemPlacer"), "ItemGolemPlacer");
+        itemGolemCore = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemCore().setTranslationKey("ItemGolemCore"), "ItemGolemCore");
+        itemGolemUpgrade = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemUpgrade().setTranslationKey("ItemGolemUpgrade"), "ItemGolemUpgrade");
+        itemGolemBell = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemBell().setTranslationKey("GolemBell"), "GolemBell");
+        itemGolemDecoration = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemDecoration().setTranslationKey("ItemGolemDecoration"), "ItemGolemDecoration");
         itemBottleTaint = reg(new com.electrifiedded.thaumcraft4.items.ItemBottleTaint().setTranslationKey("ItemBottleTaint"), "ItemBottleTaint");
         initWands();
         initBaubles();

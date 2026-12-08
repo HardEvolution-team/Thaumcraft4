@@ -24,6 +24,10 @@ public class TC4GuiHandler implements IGuiHandler {
     public static final Map<Integer, EntityFactory> ENTITY_SERVER = new HashMap<>(), ENTITY_CLIENT = new HashMap<>();
 
     static {
+        ENTITY_SERVER.put(com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase.GUI_GOLEM, (p, w, e) ->
+                e instanceof com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase g ? new com.electrifiedded.thaumcraft4.entities.golems.ContainerGolem(p.inventory, g.inventory) : null);
+        ENTITY_SERVER.put(com.electrifiedded.thaumcraft4.entities.golems.EntityTravelingTrunk.GUI_TRUNK, (p, w, e) ->
+                e instanceof com.electrifiedded.thaumcraft4.entities.golems.EntityTravelingTrunk t ? new com.electrifiedded.thaumcraft4.entities.golems.ContainerTravelingTrunk(p.inventory, w, t) : null);
         ENTITY_SERVER.put(com.electrifiedded.thaumcraft4.entities.monster.EntityPech.GUI_PECH, (p, w, e) ->
                 e instanceof com.electrifiedded.thaumcraft4.entities.monster.EntityPech pech ? new com.electrifiedded.thaumcraft4.container.ContainerPech(p.inventory, w, pech) : null);
         SERVER.put(BlockTable.GUI_RESEARCH_TABLE, (p, w, te) -> te instanceof TileResearchTable t ? new ContainerResearchTable(p.inventory, t) : null);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.75
+- Stage 11: golems — EntityGolemBase (8 materials, upgrades, decorations, 12 cores), all golem AI tasks, bell markers, sorting, home
+- Golem GUI, golem/trunk/bobber renderers and models (client untested)
+- Traveling Trunk (follows owner, teleports, follows through dimensions, 6 upgrades) and Golem Bobber (fishing core, 1.12 fishing loot tables)
+
 ## 0.0.74
 - Stage 4.7: mob spawns (brainy zombies, pechs, wisps, fire bats, taintacles, eerie/eldritch biome lists)
 

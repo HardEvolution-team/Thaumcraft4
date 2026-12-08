@@ -33,4 +33,10 @@ public final class TC4Sounds {
         SoundEvent s = get(name);
         if (s != null) w.playSound(x, y, z, s, SoundCategory.BLOCKS, vol, pitch, false);
     }
+
+    /** 1.7 server world.playSoundEffect(x, y, z, name, vol, pitch): broadcast to nearby players */
+    public static void at(World w, double x, double y, double z, String name, float vol, float pitch) {
+        SoundEvent s = get(name);
+        if (s != null) w.playSound(null, x, y, z, s, SoundCategory.NEUTRAL, vol, pitch);
+    }
 }

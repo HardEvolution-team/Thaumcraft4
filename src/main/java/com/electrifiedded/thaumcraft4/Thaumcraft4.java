@@ -46,6 +46,7 @@ public class Thaumcraft4 {
         com.electrifiedded.thaumcraft4.config.ConfigBlocks.init();
         com.electrifiedded.thaumcraft4.config.ConfigItems.init();
         com.electrifiedded.thaumcraft4.config.ConfigEntities.init();
+        com.electrifiedded.thaumcraft4.entities.golems.EntityTravelingTrunk.Follow.register();
         if (e.getSide().isClient()) com.electrifiedded.thaumcraft4.client.ClientInit.preInit();
     }
 

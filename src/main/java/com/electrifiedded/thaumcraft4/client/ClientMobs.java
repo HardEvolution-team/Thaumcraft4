@@ -56,6 +56,11 @@ public final class ClientMobs {
         RenderingRegistry.registerEntityRenderingHandler(EntityPrimalArrow.class, RenderProjectiles.PrimalArrow::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityDart.class, RenderProjectiles.Dart::new);
         RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.EntityAspectOrb.class, RenderProjectiles.AspectOrb::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase.class, com.electrifiedded.thaumcraft4.client.entity.RenderGolemBase::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.golems.EntityTravelingTrunk.class, com.electrifiedded.thaumcraft4.client.entity.RenderTravelingTrunk::new);
+        RenderingRegistry.registerEntityRenderingHandler(com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBobber.class, com.electrifiedded.thaumcraft4.client.entity.RenderGolemBobber::new);
+        TC4GuiHandler.ENTITY_CLIENT.put(com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase.GUI_GOLEM, (p, w, e) -> e instanceof com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase g ? new com.electrifiedded.thaumcraft4.client.gui.GuiGolem(p, g) : null);
+        TC4GuiHandler.ENTITY_CLIENT.put(com.electrifiedded.thaumcraft4.entities.golems.EntityTravelingTrunk.GUI_TRUNK, (p, w, e) -> e instanceof com.electrifiedded.thaumcraft4.entities.golems.EntityTravelingTrunk t ? new com.electrifiedded.thaumcraft4.client.gui.GuiTravelingTrunk(p, t) : null);
         TC4GuiHandler.ENTITY_CLIENT.put(EntityPech.GUI_PECH, (p, w, e) -> e instanceof EntityPech pech ? new GuiPech(p.inventory, w, pech) : null);
     }
 }

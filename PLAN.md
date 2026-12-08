@@ -139,11 +139,11 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 11 — големы
 
-- [ ] 11.1 EntityGolemBase: материалы (straw/wood/tallow/clay/flesh/stone/iron/thaumium), апгрейды, декорации (шляпы, усы, очки…), ядра (14 cores).
-- [ ] 11.2 45 AI-задач (inventory/fluid/combat/interact/misc) → 1.12 AI; маркеры (Golemancer's Bell), сортировка, home.
-- [ ] 11.3 GUI голема + Golem Core GUI, рендер голема (model + декорации), анимации.
-- [ ] 11.4 Traveling Trunk (+inventory, follow), Golem Bobber (рыбалка).
-- [ ] 11.5 Регресс-тесты големов (как hvtest): gather/harvest/lumber/fill/empty/liquid/essentia/guard/butcher/fish/sorting/use.
+- [x] 11.1 (2026-12-08, 0.0.75; server summon of all 12 cores OK) EntityGolemBase: материалы (straw/wood/tallow/clay/flesh/stone/iron/thaumium), апгрейды, декорации (шляпы, усы, очки…), ядра (14 cores).
+- [x] 11.2 (2026-12-08, 0.0.75; AI ported 1:1, per-core runtime behaviour not yet checked) 45 AI-задач (inventory/fluid/combat/interact/misc) → 1.12 AI; маркеры (Golemancer's Bell), сортировка, home.
+- [~] 11.3 (2026-12-08, 0.0.75; GUI+render written, client untested; bell marker FX lines not ported) GUI голема + Golem Core GUI, рендер голема (model + декорации), анимации.
+- [x] 11.4 (2026-12-08, 0.0.75; server summon OK) Traveling Trunk (+inventory, follow), Golem Bobber (рыбалка).
+- [~] 11.5 (2026-12-08, 0.0.75; only smoke (12 cores x 20s); per-task regress suite TODO) Регресс-тесты големов (как hvtest): gather/harvest/lumber/fill/empty/liquid/essentia/guard/butcher/fish/sorting/use.
 
 ## Этап 12 — мобы (кроме боссов)
 
