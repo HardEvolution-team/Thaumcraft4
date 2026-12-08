@@ -45,6 +45,7 @@ public class ConfigItems {
     public static Item itemWispEssence;
     public static Item itemEssence;
     public static Item itemZombieBrain;
+    public static Item itemBathSalts, itemSanitySoap, itemTripleMeatTreat;
     public static Item itemGolemPlacer, itemGolemBell, itemGolemDecoration, itemGolemCore, itemGolemUpgrade, itemTrunkSpawner;
     public static Item itemBottleTaint;
     public static Item itemEldritchObject;
@@ -85,6 +86,9 @@ public class ConfigItems {
         itemWispEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemWispEssence().setTranslationKey("ItemWispEssence"), "ItemWispEssence");
         itemEssence = reg(new com.electrifiedded.thaumcraft4.items.ItemEssence().setTranslationKey("ItemEssence"), "ItemEssence");
         itemZombieBrain = reg(new com.electrifiedded.thaumcraft4.items.ItemZombieBrain().setTranslationKey("ItemZombieBrain"), "ItemZombieBrain");
+        itemBathSalts = reg(new com.electrifiedded.thaumcraft4.items.ItemBathSalts().setTranslationKey("ItemBathSalts"), "ItemBathSalts");
+        itemSanitySoap = reg(new com.electrifiedded.thaumcraft4.items.ItemSanitySoap().setTranslationKey("ItemSanitySoap"), "ItemSanitySoap");
+        itemTripleMeatTreat = reg(new com.electrifiedded.thaumcraft4.items.ItemTripleMeatTreat().setTranslationKey("TripleMeatTreat"), "TripleMeatTreat");
         itemTrunkSpawner = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemTrunkSpawner().setTranslationKey("TrunkSpawner"), "TrunkSpawner");
         itemGolemPlacer = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemPlacer().setTranslationKey("ItemGolemPlacer"), "ItemGolemPlacer");
         itemGolemCore = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemCore().setTranslationKey("ItemGolemCore"), "ItemGolemCore");

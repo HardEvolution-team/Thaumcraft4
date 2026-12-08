@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.89
+- 10.6 relics: Sanity Soap, Bath Salts, Triple Meat Treat.
+
 ## 0.0.88
 - mirror renderer: plane orientation fix, flat gui icon
 
