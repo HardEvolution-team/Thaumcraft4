@@ -187,6 +187,10 @@ public final class ClientInit {
                 new com.electrifiedded.thaumcraft4.client.gui.GuiHoverHarness(p.inventory, w));
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.items.baubles.ItemFocusPouch.GUI_POUCH, (p, w, te) ->
                 new com.electrifiedded.thaumcraft4.client.gui.GuiFocusPouch(p.inventory, w));
+        com.electrifiedded.thaumcraft4.blocks.BlockCrystal.sparkFx = (w, x, y, z, c) -> {
+            java.awt.Color col = new java.awt.Color(c);
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.spark(w, x, y, z, 0.2F + w.rand.nextFloat() * 0.1F, col.getRed() / 255.0F, col.getGreen() / 255.0F, col.getBlue() / 255.0F, 0.8F);
+        };
         com.electrifiedded.thaumcraft4.items.armor.Hover.isLocalPlayer = p -> p == net.minecraft.client.Minecraft.getMinecraft().player;
         com.electrifiedded.thaumcraft4.client.lib.TC4Keys.install();
         com.electrifiedded.thaumcraft4.items.ItemThaumonomicon.openBook = () ->

@@ -87,7 +87,7 @@ public class BlockAiry extends LegacyBlock {
     public boolean addDestroyEffects(World world, BlockPos pos, ParticleManager manager) {
         int meta = meta(world, pos);
         if (meta == 0 || meta == 5) {
-            // TC4 proxy.burst FX -> 14.3
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.burst(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1.0F);
             SoundEvent s = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("thaumcraft4", "craftfail"));
             if (s != null) world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
         }
@@ -312,8 +312,19 @@ public class BlockAiry extends LegacyBlock {
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(World w, int i, int j, int k, Random r) {
-        // 1 nitor sparkles, 2 glimmering wisps, 10/11 field sparks + "jacobs" sound -> FX stage 14.3
         int md = meta(w, new BlockPos(i, j, k));
+        if (md == 1) {
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.sparkle(w, i + 0.5F, j + 0.5F, k + 0.5F, i + 0.5F + (r.nextFloat() - r.nextFloat()) / 3.0F, j + 0.5F + (r.nextFloat() - r.nextFloat()) / 3.0F,
+                    k + 0.5F + (r.nextFloat() - r.nextFloat()) / 3.0F, true, 1.0F, 6, 3, 0.05F);
+        } else if (md == 2 && r.nextInt(500) == 0) {
+            int x1 = i + r.nextInt(3) - r.nextInt(3), y1 = j + r.nextInt(3) - r.nextInt(3), z1 = k + r.nextInt(3) - r.nextInt(3);
+            int x2 = x1 + r.nextInt(3) - r.nextInt(3), y2 = y1 + r.nextInt(3) - r.nextInt(3), z2 = z1 + r.nextInt(3) - r.nextInt(3);
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.wisp(w, x1, y1, z1, x2, y2, z2, 0.1F + r.nextFloat() * 0.1F, 7, false, r.nextBoolean() ? -0.033F : 0.033F);
+        } else if (md == 10 || md == 11) {
+            float h = r.nextFloat() * 0.33F;
+            if (md == 10) com.electrifiedded.thaumcraft4.client.fx.TC4Particles.spark(w, i + w.rand.nextFloat(), j + 0.1515F + h / 2.0F, k + w.rand.nextFloat(), 0.33F + h, 0.65F + w.rand.nextFloat() * 0.1F, 1.0F, 1.0F, 0.8F);
+            else com.electrifiedded.thaumcraft4.client.fx.TC4Particles.spark(w, i + w.rand.nextFloat(), j + 0.1515F + h / 2.0F, k + w.rand.nextFloat(), 0.33F + h, 0.3F - w.rand.nextFloat() * 0.1F, 0.0F, 0.5F + w.rand.nextFloat() * 0.2F, 0.5F);
+        }
         if ((md == 10 || md == 11) && r.nextInt(50) == 0) {
             SoundEvent s = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("thaumcraft4", "jacobs"));
             if (s != null) w.playSound(i, j, k, s, SoundCategory.BLOCKS, 0.5F, 1.0F + (r.nextFloat() - r.nextFloat()) * 0.2F, false);

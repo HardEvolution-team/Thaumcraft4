@@ -34,6 +34,7 @@ import java.util.Random;
 @Mod.EventBusSubscriber(modid = Reference.MOD_ID, value = Side.CLIENT)
 public final class TC4Fx {
     public static final ResourceLocation PARTICLES = new ResourceLocation(Reference.MOD_ID, "textures/misc/particles.png");
+    public static final ResourceLocation PARTICLES2 = new ResourceLocation(Reference.MOD_ID, "textures/misc/particles2.png");
     private static final int CAP = 1500;
     private static final List<P> LIST = new ArrayList<>();
     private static World lastWorld;
@@ -48,7 +49,7 @@ public final class TC4Fx {
         public boolean dead, noClip = true;
         protected final Random rand;
 
-        protected P(World w, double x, double y, double z) {
+        public P(World w, double x, double y, double z) {
             world = w;
             rand = w.rand;
             this.x = px = x;
@@ -58,7 +59,7 @@ public final class TC4Fx {
 
         public abstract void tick();
 
-        /** 0 = particles.png billboards, 1 = block atlas billboards, 2 = custom (own GL) */
+        /** 0 = particles.png billboards, 1 = block atlas billboards, 2 = custom (own GL), 3 = particles2.png billboards */
         public int layer() { return 0; }
 
         public void quad(BufferBuilder bb, float pt, float rx, float rz, float ryz, float rxy, float rxz, double ix, double iy, double iz) {}
@@ -178,7 +179,7 @@ public final class TC4Fx {
             GlStateManager.enableBlend();
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.003921569F);
             GlStateManager.color(1, 1, 1, 1);
-            for (int layer = 0; layer < 3; layer++) {
+            for (int layer = 0; layer < 4; layer++) {
                 boolean any = false;
                 for (P p : LIST) if (p.layer() == layer) { any = true; break; }
                 if (!any) continue;
@@ -188,7 +189,7 @@ public final class TC4Fx {
                     continue;
                 }
                 GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, layer == 1 ? GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA : GlStateManager.DestFactor.ONE);
-                mc.getTextureManager().bindTexture(layer == 0 ? PARTICLES : TextureMap.LOCATION_BLOCKS_TEXTURE);
+                mc.getTextureManager().bindTexture(layer == 0 ? PARTICLES : layer == 3 ? PARTICLES2 : TextureMap.LOCATION_BLOCKS_TEXTURE);
                 BufferBuilder bb = Tessellator.getInstance().getBuffer();
                 bb.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
                 for (P p : LIST) if (p.layer() == layer) p.quad(bb, pt, rx, rz, ryz, rxy, rxz, ix, iy, iz);

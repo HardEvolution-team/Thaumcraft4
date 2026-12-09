@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.97
+- 14.3: particle FX layer on the TC4 particle sheets (client/fx/TC4Particles): FXWisp (types 0-7, to point / entity), FXSparkle, FXSpark (particles2.png), FXBurst (nodes.png); wired into nodes/nitor/glimmering wisps/field sparks, crystals, silverwood leaves, shimmerleaf/vishroom, magical log/node burst, block sparkle packet, mob wisps/bursts
+
 ## 0.0.96
 - 10.4: Focus Pouch (belt bauble, 18 focus slots, GUI 5); foci in pouches take part in the focus wheel / F-key swapping
 

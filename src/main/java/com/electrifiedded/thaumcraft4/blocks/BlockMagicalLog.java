@@ -143,7 +143,7 @@ public class BlockMagicalLog extends LegacyBlockRotatedPillar {
     @SideOnly(Side.CLIENT)
     public boolean addDestroyEffects(World world, BlockPos pos, ParticleManager manager) {
         if (limitToValidMetadata(meta(world, pos)) == 2) {
-            // TC4 proxy.burst FX -> stage 14.3
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.burst(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1.0F);
             SoundEvent s = ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("thaumcraft4", "craftfail"));
             if (s != null) world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
         }

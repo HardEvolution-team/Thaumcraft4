@@ -68,9 +68,8 @@ final class ClientHandlers {
             for (int a = 0; a < count; a++) {
                 float cr = c.getRed() / 255.0F, cg = c.getGreen() / 255.0F, cb = c.getBlue() / 255.0F;
                 if (m.color == -9999) { cr = 0.33F + r.nextFloat() * 0.67F; cg = 0.33F + r.nextFloat() * 0.67F; cb = 0.33F + r.nextFloat() * 0.67F; }
-                mc.world.spawnParticle(net.minecraft.util.EnumParticleTypes.REDSTONE,
-                        m.x - 0.1F + r.nextFloat() * 1.2F, m.y - 0.1F + r.nextFloat() * 1.2F, m.z - 0.1F + r.nextFloat() * 1.2F,
-                        Math.max(0.01F, cr), cg, cb);
+                com.electrifiedded.thaumcraft4.client.fx.TC4Particles.sparkleRgb(mc.world, m.x - 0.1F + r.nextFloat() * 1.2F, m.y - 0.1F + r.nextFloat() * 1.2F,
+                        m.z - 0.1F + r.nextFloat() * 1.2F, 1.0F, cr, cg, cb);
             }
         });
     }

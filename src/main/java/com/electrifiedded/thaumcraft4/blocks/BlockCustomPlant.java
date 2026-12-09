@@ -161,7 +161,14 @@ public class BlockCustomPlant extends LegacyBlockBush {
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(World world, int i, int j, int k, Random random) {
         int md = meta(world, new BlockPos(i, j, k));
-        // md 2 shimmerleaf / md 5 vishroom: FXWisp motes -> FX stage 14.3
+        if (md == 2 && random.nextInt(3) == 0) {
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.wisp(world, i + 0.5F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.1F, j + 0.5F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.15F,
+                    k + 0.5F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.1F, 0.2F, 0.3F + world.rand.nextFloat() * 0.3F, 0.7F + world.rand.nextFloat() * 0.3F,
+                    0.7F + world.rand.nextFloat() * 0.3F);
+        } else if (md == 5 && random.nextInt(3) == 0) {
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.wisp(world, i + 0.5F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.4F, j + 0.3F,
+                    k + 0.5F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.4F, 0.1F, 0.5F, 0.3F, 0.8F, 0, 0, 0, false, null, 1, true, 0.015F);
+        }
         if (md == 3 && random.nextBoolean()) {
             float xr = i + 0.5F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.1F;
             float yr = j + 0.6F + (world.rand.nextFloat() - world.rand.nextFloat()) * 0.1F;

@@ -98,7 +98,10 @@ public class BlockMagicalLeaves extends LegacyBlockLeaves {
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(World world, int x, int y, int z, Random rand) {
         super.randomDisplayTick(world, x, y, z, rand);
-        // TC4: silverwood leaves sparkle (rand 1/500) -> FX stage 14.3
+        int md = meta(world, new net.minecraft.util.math.BlockPos(x, y, z));
+        if ((md & 1) == 1 && rand.nextInt(500) == 0)
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.sparkle(world, x + 0.5F + world.rand.nextFloat() - world.rand.nextFloat(), y + 0.5F + world.rand.nextFloat() - world.rand.nextFloat(),
+                    z + 0.5F + world.rand.nextFloat() - world.rand.nextFloat(), 2.0F, 7, 0.0F);
     }
 
     /** TC4: only decaying natural leaves drop a sapling (greatwood 1/200, silverwood 1/250); nothing else. */

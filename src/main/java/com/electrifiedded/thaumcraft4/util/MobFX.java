@@ -19,15 +19,13 @@ public final class MobFX {
     /** TC4 FXBurst: a flash where a wisp appears/dies. */
     public static void burst(World w, double x, double y, double z, float size) {
         if (!w.isRemote) return;
-        for (int i = 0; i < 12; i++)
-            w.spawnParticle(EnumParticleTypes.FIREWORKS_SPARK, x, y, z, w.rand.nextGaussian() * 0.08 * size, w.rand.nextGaussian() * 0.08 * size,
-                    w.rand.nextGaussian() * 0.08 * size);
+        com.electrifiedded.thaumcraft4.client.fx.TC4Particles.burst(w, x, y, z, size);
     }
 
     /** TC4 FXWisp with an RGB colour: a coloured mote (REDSTONE dust takes the colour as its speed). */
     public static void wisp(World w, double x, double y, double z, float r, float g, float b) {
         if (!w.isRemote) return;
-        w.spawnParticle(EnumParticleTypes.REDSTONE, x, y, z, Math.max(r, 0.001F), g, b);
+        com.electrifiedded.thaumcraft4.client.fx.TC4Particles.wisp(w, x, y, z, 1.0F, r, g, b);
     }
 
     /** TC4 slimeJumpFX: purple slime bits around a jumping thaumic slime. */
