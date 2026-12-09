@@ -30,6 +30,7 @@ public final class TC4Network {
         CHANNEL.registerMessage(MsgBoreDig.Handler.class, MsgBoreDig.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgFocusChange.Handler.class, MsgFocusChange.class, id++, Side.SERVER);
         CHANNEL.registerMessage(MsgItemKey.Handler.class, MsgItemKey.class, id++, Side.SERVER);
+        CHANNEL.registerMessage(MsgShieldFx.Handler.class, MsgShieldFx.class, id++, Side.CLIENT);
         CHANNEL.registerMessage(MsgFlyToServer.Handler.class, MsgFlyToServer.class, id++, Side.SERVER);
     }
 }

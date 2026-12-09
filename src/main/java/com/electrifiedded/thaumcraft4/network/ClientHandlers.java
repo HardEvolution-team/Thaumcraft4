@@ -24,6 +24,22 @@ final class ClientHandlers {
         Minecraft.getMinecraft().addScheduledTask(() -> com.electrifiedded.thaumcraft4.client.lib.RunicHud.set(id, amount, max));
     }
 
+    static void shieldFx(int id) {
+        Minecraft.getMinecraft().addScheduledTask(() -> {
+            Minecraft mc = Minecraft.getMinecraft();
+            net.minecraft.entity.Entity e = mc.world == null ? null : mc.world.getEntityByID(id);
+            if (e == null) return;
+            java.util.Random r = mc.world.rand;
+            for (int i = 0; i < 24; i++) {
+                double th = r.nextDouble() * Math.PI * 2, ph = Math.acos(2 * r.nextDouble() - 1);
+                double rad = e.width * 0.9 + 0.3;
+                com.electrifiedded.thaumcraft4.client.fx.TC4Particles.spark(mc.world,
+                        e.posX + rad * Math.sin(ph) * Math.cos(th), e.posY + e.height / 2 + rad * Math.cos(ph) * 1.1, e.posZ + rad * Math.sin(ph) * Math.sin(th),
+                        0.6F, 1.0F, 0.75F, 0.24F, 0.8F);
+            }
+        });
+    }
+
     static void miscEvent(short type) {
         Minecraft.getMinecraft().addScheduledTask(() -> com.electrifiedded.thaumcraft4.client.lib.WarpClient.event(type));
     }

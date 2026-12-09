@@ -113,7 +113,9 @@ public final class RunicEvents {
         int charge = runicCharge.getOrDefault(id, 0);
         if (info == null || charge <= 0) return;
         long time = System.currentTimeMillis();
-        TC4Sounds.atEntity(player, "runicShieldEffect", 0.66F, 1.1F + player.world.rand.nextFloat() * 0.1F); // TC4 PacketFXShield (bubble FX -> 14.3)
+        TC4Sounds.atEntity(player, "runicShieldEffect", 0.66F, 1.1F + player.world.rand.nextFloat() * 0.1F); // TC4 PacketFXShield 
+        if (!player.world.isRemote) com.electrifiedded.thaumcraft4.network.TC4Network.CHANNEL.sendToAllTracking(new com.electrifiedded.thaumcraft4.network.MsgShieldFx(player.getEntityId()), player);
+        if (player instanceof net.minecraft.entity.player.EntityPlayerMP mp) com.electrifiedded.thaumcraft4.network.TC4Network.CHANNEL.sendTo(new com.electrifiedded.thaumcraft4.network.MsgShieldFx(player.getEntityId()), mp);
         float amount = event.getAmount();
         if (charge > amount) { charge = (int) (charge - amount); amount = 0.0F; }
         else { amount -= charge; charge = 0; }

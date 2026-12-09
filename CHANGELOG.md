@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.100
+- 14.4: wand vis HUD (6 primal bars while a wand is held; client/lib/WandHud)
+- 14.3: runic shield bubble FX (MsgShieldFx, spark sphere around the shielded entity)
+
 ## 0.0.99
 - 14.4: architect overlay (blocks affected by Trade/Warding focus with architect upgrade, elemental shovel glow as translucent pulsing faces; client/lib/ArchitectOverlay)
 
