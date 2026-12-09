@@ -183,6 +183,10 @@ public final class ClientInit {
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockMirror), new com.electrifiedded.thaumcraft4.client.tile.BlockMirrorItemRenderer());
         com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.items.ItemHandMirror.GUI_HAND_MIRROR, (p, w, te) ->
                 new com.electrifiedded.thaumcraft4.client.gui.GuiHandMirror(p.inventory, w));
+        com.electrifiedded.thaumcraft4.TC4GuiHandler.CLIENT.put(com.electrifiedded.thaumcraft4.items.armor.ItemHoverHarness.GUI_HARNESS, (p, w, te) ->
+                new com.electrifiedded.thaumcraft4.client.gui.GuiHoverHarness(p.inventory, w));
+        com.electrifiedded.thaumcraft4.items.armor.Hover.isLocalPlayer = p -> p == net.minecraft.client.Minecraft.getMinecraft().player;
+        com.electrifiedded.thaumcraft4.client.lib.TC4Keys.install();
         com.electrifiedded.thaumcraft4.items.ItemThaumonomicon.openBook = () ->
                 net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(new com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser());
         com.electrifiedded.thaumcraft4.items.ItemThaumometer.isLocalPlayer = p -> p == net.minecraft.client.Minecraft.getMinecraft().player;

@@ -378,6 +378,8 @@ final class ArcaneTest {
         if (a[2].equals("hungry")) return hungry(p);
         if (a[2].equals("spa")) return spa(p);
         if (a[2].equals("scrubber")) return scrubber(p);
+        if (a[2].equals("harness")) return harness(p);
+        if (a[2].equals("focuskey")) return focuskey(p);
         if (a[2].equals("banner")) return banner(p);
         if (a[2].equals("bore")) return bore(p);
         if (a[2].equals("plate")) return plate(p, a);
@@ -780,6 +782,43 @@ final class ArcaneTest {
         for (int i = 0; i < 3 * 40 + 1; i++) t.updateEntity();
         t.updateEntity();
         return "spa: above=" + w.getBlockState(up).getBlock().getRegistryName() + " tank=" + t.tank.getFluidAmount() + " salts=" + t.getStackInSlot(0).getCount();
+    }
+
+    static String harness(EntityPlayer p) {
+        ItemStack h = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemHoverHarness);
+        ItemStack jar = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemJarFilled);
+        ((com.electrifiedded.thaumcraft4.items.ItemJarFilled) jar.getItem()).setAspects(jar, new com.electrifiedded.thaumcraft4.api.aspects.AspectList().add(Aspect.ENERGY, 2));
+        h.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        h.getTagCompound().setTag("jar", jar.writeToNBT(new net.minecraft.nbt.NBTTagCompound()));
+        int f0 = com.electrifiedded.thaumcraft4.items.armor.Hover.fuel(h);
+        com.electrifiedded.thaumcraft4.items.armor.Hover.setHover(p.getEntityId(), true);
+        boolean flying = false; int ticks = 0;
+        for (; ticks < 800; ticks++) { com.electrifiedded.thaumcraft4.items.armor.Hover.handleHoverArmor(p, h); flying |= p.capabilities.isFlying; }
+        int f1 = com.electrifiedded.thaumcraft4.items.armor.Hover.fuel(h);
+        boolean still = com.electrifiedded.thaumcraft4.items.armor.Hover.getHover(p.getEntityId());
+        com.electrifiedded.thaumcraft4.items.armor.Hover.setHover(p.getEntityId(), false);
+        return "harness: fuel " + f0 + " -> " + f1 + " after " + ticks + " ticks, wasFlying=" + flying + " stillHovering=" + still + " hoverTag=" + h.getTagCompound().getByte("hover");
+    }
+
+    static String focuskey(EntityPlayer p) {
+        net.minecraft.item.Item[] fs = {com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusFire, com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusFrost, com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusShock};
+        p.inventory.clear();
+        for (net.minecraft.item.Item f : fs) p.inventory.addItemStackToInventory(new ItemStack(f));
+        ItemStack wand = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemWandCasting);
+        wand.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting w = (com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting) wand.getItem();
+        java.util.TreeMap<String, Integer> foci = com.electrifiedded.thaumcraft4.items.wands.WandManager.collectFoci(p, new java.util.HashMap<>());
+        StringBuilder sb = new StringBuilder("focuskey: keys=" + foci.keySet());
+        String key = "";
+        for (int i = 0; i < 4; i++) {
+            com.electrifiedded.thaumcraft4.items.wands.WandManager.changeFocus(wand, p.world, p, key);
+            net.minecraft.item.Item cur = w.getFocusItem(wand) == null ? null : w.getFocusItem(wand).getItem();
+            sb.append(" | ").append(cur == null ? "none" : cur.getRegistryName().getPath()).append(" inv=").append(p.inventory.mainInventory.stream().filter(s -> !s.isEmpty()).count());
+            key = ((com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic) cur).getSortingHelper(w.getFocusItem(wand));
+        }
+        com.electrifiedded.thaumcraft4.items.wands.WandManager.changeFocus(wand, p.world, p, "REMOVE");
+        sb.append(" | removed->").append(w.getFocusItem(wand) == null ? "none" : "still").append(" inv=").append(p.inventory.mainInventory.stream().filter(s -> !s.isEmpty()).count());
+        return sb.toString();
     }
 
     static String scrubber(EntityPlayer p) {

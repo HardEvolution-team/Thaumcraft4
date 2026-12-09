@@ -10,7 +10,14 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
+import com.electrifiedded.thaumcraft4.api.IArchitect;
+import com.electrifiedded.thaumcraft4.api.wands.FocusUpgradeType;
+import com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic;
+import com.electrifiedded.thaumcraft4.util.TC4Sounds;
+import net.minecraft.world.World;
+
 import java.util.HashMap;
+import java.util.TreeMap;
 import java.util.function.BiPredicate;
 
 /**
@@ -81,6 +88,84 @@ public class WandManager {
             cooldownClient.remove(e.getEntityId());
             cooldownServer.remove(e.getEntityId());
         } else (e.world.isRemote ? cooldownClient : cooldownServer).put(e.getEntityId(), System.currentTimeMillis() + cd);
+    }
+
+
+    // ---- focus switching / architect toggle (TC4 PacketFocusChangeToServer, PacketItemKeyToServer key 1) ----
+
+    /** Focus pouch contents (TC4 ItemFocusPouch + baubles); set by the pouch item once it exists. Key = sorting helper, value = slot (&lt;1000) or pouch-relative id. */
+    public interface PouchSource {
+        void collect(EntityPlayer player, TreeMap<String, Integer> foci, HashMap<Integer, Integer> pouches);
+        ItemStack fetch(EntityPlayer player, int pouchId, int focusSlot, HashMap<Integer, Integer> pouches);
+        boolean store(EntityPlayer player, ItemStack focus, HashMap<Integer, Integer> pouches);
+        /** the focus stack at a pouch id (client radial) */
+        ItemStack peek(EntityPlayer player, int where);
+    }
+    public static PouchSource pouchSource = null;
+
+    /** all foci the player carries, sorted like the TC4 radial menu (key = sorting helper) */
+    public static TreeMap<String, Integer> collectFoci(EntityPlayer player, HashMap<Integer, Integer> pouches) {
+        TreeMap<String, Integer> foci = new TreeMap<>();
+        if (pouchSource != null) pouchSource.collect(player, foci, pouches);
+        for (int a = 0; a < 36; a++) {
+            ItemStack item = player.inventory.mainInventory.get(a);
+            if (item.getItem() instanceof ItemFocusBasic fb) foci.put(fb.getSortingHelper(item), a);
+        }
+        return foci;
+    }
+
+    public static void changeFocus(ItemStack is, World w, EntityPlayer player, String focus) {
+        ItemWandCasting wand = (ItemWandCasting) is.getItem();
+        HashMap<Integer, Integer> pouches = new HashMap<>();
+        TreeMap<String, Integer> foci = collectFoci(player, pouches);
+        if (!"REMOVE".equals(focus) && !foci.isEmpty()) {
+            if (focus == null) return;
+            String newkey = focus;
+            if (foci.get(newkey) == null) newkey = foci.higherKey(focus);
+            if (newkey == null || foci.get(newkey) == null) newkey = foci.firstKey();
+            int where = foci.get(newkey);
+            ItemStack item = ItemStack.EMPTY;
+            if (where < 1000 && where >= 0) item = player.inventory.mainInventory.get(where).copy();
+            else if (pouchSource != null) {
+                int pid = where / 1000;
+                if (pouches.containsKey(pid)) { ItemStack f = pouchSource.fetch(player, pid, where - pid * 1000, pouches); if (f != null) item = f; }
+            }
+            if (item.isEmpty()) return;
+            if (where < 1000 && where >= 0) player.inventory.setInventorySlotContents(where, ItemStack.EMPTY);
+            TC4Sounds.atEntity(player, "cameraticks", 0.3F, 1.0F);
+            if (wand.getFocus(is) != null) {
+                ItemStack old = wand.getFocusItem(is).copy();
+                if (pouchSource != null && pouchSource.store(player, old, pouches) || player.inventory.addItemStackToInventory(old)) wand.setFocus(is, null);
+            }
+            if (wand.getFocus(is) == null) wand.setFocus(is, item);
+            else if (pouchSource == null || !pouchSource.store(player, item, pouches)) player.inventory.addItemStackToInventory(item);
+        } else if (wand.getFocus(is) != null) {
+            ItemStack old = wand.getFocusItem(is).copy();
+            if (pouchSource != null && pouchSource.store(player, old, pouches) || player.inventory.addItemStackToInventory(old)) {
+                wand.setFocus(is, null);
+                TC4Sounds.atEntity(player, "cameraticks", 0.3F, 0.9F);
+            }
+        }
+    }
+
+    /** G key: cycles the architect focus area (sneak: axis mode) */
+    public static void toggleMisc(ItemStack itemstack, World world, EntityPlayer player) {
+        if (!(itemstack.getItem() instanceof ItemWandCasting wand)) return;
+        ItemFocusBasic f = wand.getFocus(itemstack);
+        if (f == null || !(f instanceof IArchitect) || !f.isUpgradedWith(wand.getFocusItem(itemstack), FocusUpgradeType.architect)) return;
+        int dim = getAreaDim(itemstack);
+        if (player.isSneaking()) {
+            if (++dim > (wand.getFocusItem(itemstack).getItem() instanceof com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusTrade ? 2 : 3)) dim = 0;
+            setAreaDim(itemstack, dim);
+        } else {
+            int ax = getAreaX(itemstack), ay = getAreaY(itemstack), az = getAreaZ(itemstack);
+            if (dim == 0) { ax++; az++; ay++; } else if (dim == 1) ax++; else if (dim == 2) az++; else if (dim == 3) ay++;
+            int max = f.getMaxAreaSize(wand.getFocusItem(itemstack));
+            if (ax > max) ax = 0;
+            if (az > max) az = 0;
+            if (ay > max) ay = 0;
+            setAreaX(itemstack, ax); setAreaY(itemstack, ay); setAreaZ(itemstack, az);
+        }
     }
 
     // ---- focus area NBT (architect upgrade) ----
