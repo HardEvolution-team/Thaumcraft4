@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.96
+- 10.4: Focus Pouch (belt bauble, 18 focus slots, GUI 5); foci in pouches take part in the focus wheel / F-key swapping
+
 ## 0.0.95
 - 10.2: Thaumostatic Harness (jar GUI 17, hover flight with potentia fuel, H key, HUD, haste enchant, 5x break speed while hovering, no flying in the Outer Lands; model without the lightning-ring FX)
 - Keys: F focus wheel (hold, hover a focus + release/click; sneak+F removes the focus; golem bell reset), G architect area / shovel orientation, H hover; WandManager.changeFocus/toggleMisc + network messages (focus switching was missing until now)

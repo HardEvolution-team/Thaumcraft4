@@ -803,7 +803,12 @@ final class ArcaneTest {
     static String focuskey(EntityPlayer p) {
         net.minecraft.item.Item[] fs = {com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusFire, com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusFrost, com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusShock};
         p.inventory.clear();
-        for (net.minecraft.item.Item f : fs) p.inventory.addItemStackToInventory(new ItemStack(f));
+        p.inventory.addItemStackToInventory(new ItemStack(fs[0]));
+        ItemStack pouch = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemFocusPouch);
+        net.minecraft.util.NonNullList<ItemStack> pinv = com.electrifiedded.thaumcraft4.items.baubles.ItemFocusPouch.getInventory(pouch);
+        pinv.set(0, new ItemStack(fs[1])); pinv.set(5, new ItemStack(fs[2]));
+        com.electrifiedded.thaumcraft4.items.baubles.ItemFocusPouch.setInventory(pouch, pinv);
+        p.inventory.addItemStackToInventory(pouch);
         ItemStack wand = new ItemStack(com.electrifiedded.thaumcraft4.config.ConfigItems.itemWandCasting);
         wand.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
         com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting w = (com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting) wand.getItem();
@@ -817,7 +822,8 @@ final class ArcaneTest {
             key = ((com.electrifiedded.thaumcraft4.api.wands.ItemFocusBasic) cur).getSortingHelper(w.getFocusItem(wand));
         }
         com.electrifiedded.thaumcraft4.items.wands.WandManager.changeFocus(wand, p.world, p, "REMOVE");
-        sb.append(" | removed->").append(w.getFocusItem(wand) == null ? "none" : "still").append(" inv=").append(p.inventory.mainInventory.stream().filter(s -> !s.isEmpty()).count());
+        sb.append(" | removed->").append(w.getFocusItem(wand) == null ? "none" : "still").append(" inv=").append(p.inventory.mainInventory.stream().filter(s -> !s.isEmpty()).count())
+                .append(" pouch=").append(com.electrifiedded.thaumcraft4.items.baubles.ItemFocusPouch.getInventory(p.inventory.mainInventory.stream().filter(s -> s.getItem() instanceof com.electrifiedded.thaumcraft4.items.baubles.ItemFocusPouch).findFirst().get()).stream().filter(s -> !s.isEmpty()).count());
         return sb.toString();
     }
 

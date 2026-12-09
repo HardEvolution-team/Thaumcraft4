@@ -49,7 +49,7 @@ public class ConfigItems {
     public static Item itemGolemPlacer, itemGolemBell, itemGolemDecoration, itemGolemCore, itemGolemUpgrade, itemTrunkSpawner;
     public static Item itemBottleTaint;
     public static Item itemEldritchObject;
-    public static Item itemBaubleBlanks, itemAmuletVis, itemAmuletRunic, itemRingRunic, itemGirdleRunic, itemGirdleHover;
+    public static Item itemBaubleBlanks, itemAmuletVis, itemAmuletRunic, itemRingRunic, itemGirdleRunic, itemGirdleHover, itemFocusPouch;
 
     // stage 10.1/10.2 tools and armor
     public static Item itemGoggles, itemHelmetThaumium, itemChestThaumium, itemLegsThaumium, itemBootsThaumium, itemShovelThaumium, itemPickThaumium, itemAxeThaumium, itemSwordThaumium, itemHoeThaumium, itemBootsTraveller, itemHoverHarness, itemSwordElemental, itemShovelElemental, itemPickElemental, itemAxeElemental, itemHoeElemental, itemChestRobe, itemLegsRobe, itemBootsRobe, itemBowBone, itemHelmetFortress, itemChestFortress, itemLegsFortress, itemHelmetVoid, itemChestVoid, itemLegsVoid, itemBootsVoid, itemShovelVoid, itemPickVoid, itemAxeVoid, itemSwordVoid, itemHoeVoid, itemHelmetVoidRobe, itemChestVoidRobe, itemLegsVoidRobe, itemHelmetCultistRobe, itemChestCultistRobe, itemLegsCultistRobe, itemBootsCultist, itemHelmetCultistPlate, itemChestCultistPlate, itemLegsCultistPlate, itemHelmetCultistLeaderPlate, itemChestCultistLeaderPlate, itemLegsCultistLeaderPlate, itemSwordCrimson, itemPrimalCrusher;
@@ -119,6 +119,8 @@ public class ConfigItems {
         itemRingRunic = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemRingRunic().setTranslationKey("ItemRingRunic"), "ItemRingRunic");
         itemGirdleRunic = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemGirdleRunic().setTranslationKey("ItemGirdleRunic"), "ItemGirdleRunic");
         itemGirdleHover = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemGirdleHover().setTranslationKey("ItemGirdleHover"), "ItemGirdleHover");
+        itemFocusPouch = reg(new com.electrifiedded.thaumcraft4.items.baubles.ItemFocusPouch().setTranslationKey("FocusPouch"), "FocusPouch");
+        com.electrifiedded.thaumcraft4.items.wands.WandManager.pouchSource = com.electrifiedded.thaumcraft4.items.baubles.ItemFocusPouch.SOURCE;
         com.electrifiedded.thaumcraft4.items.baubles.ItemAmuletVis.hook();
     }
 
