@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.107
+- JEI: vis / essentia / instability cost shown under Arcane, Crucible and Infusion recipes (7.5); ArchaicLib 1.62.0
+
 ## 0.0.106
 - Fix dedicated-server crash from 0.0.105 (ItemCompassStone: @SideOnly field initialised in constructor)
 

@@ -1,6 +1,9 @@
 jei.thaumcraft4.arcane=Arcane Crafting
 jei.thaumcraft4.crucible=Crucible
 jei.thaumcraft4.infusion=Infusion Altar
+jei.thaumcraft4.vis=Vis: %s
+jei.thaumcraft4.essentia=Essentia: %s
+jei.thaumcraft4.instability=Instability: %s
 
 tile.alembic.msg.1=The alembic is empty.
 tile.alembic.msg.2=The alembic is less than half full.
