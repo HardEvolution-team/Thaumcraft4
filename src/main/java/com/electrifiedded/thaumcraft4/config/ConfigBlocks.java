@@ -177,7 +177,7 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileCrucible.class, new ResourceLocation(Reference.MOD_ID, "TileCrucible"));
 
         blockStoneDevice = new BlockStoneDevice().setTranslationKey("blockStoneDevice");
-        LegacyGameRegistry.registerBlock(blockStoneDevice, ItemBlockMeta.class, "blockStoneDevice");
+        LegacyGameRegistry.registerBlock(blockStoneDevice, com.electrifiedded.thaumcraft4.blocks.ItemBlockStoneDevice.class, "blockStoneDevice");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TilePedestal.class, new ResourceLocation(Reference.MOD_ID, "TilePedestal"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionPillar.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionPillar"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileInfusionMatrix.class, new ResourceLocation(Reference.MOD_ID, "TileInfusionMatrix"));
@@ -187,6 +187,7 @@ public class ConfigBlocks {
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneBore.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneBore"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileArcaneBoreBase.class, new ResourceLocation(Reference.MOD_ID, "TileArcaneBoreBase"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileBanner.class, new ResourceLocation(Reference.MOD_ID, "TileBanner"));
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileFluxScrubber.class, new ResourceLocation(Reference.MOD_ID, "TileFluxScrubber"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileSpa.class, new ResourceLocation(Reference.MOD_ID, "TileSpa"));
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator.class, new ResourceLocation(Reference.MOD_ID, "TileFocalManipulator"));
 

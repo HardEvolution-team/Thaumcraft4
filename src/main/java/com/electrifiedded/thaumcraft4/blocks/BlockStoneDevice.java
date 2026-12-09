@@ -149,6 +149,7 @@ public class BlockStoneDevice extends LegacyBlock {
         list.add(new ItemStack(item, 1, 11));
         list.add(new ItemStack(item, 1, 12));
         list.add(new ItemStack(item, 1, 13));
+        list.add(new ItemStack(item, 1, 14));
     }
 
     @Override
@@ -193,7 +194,7 @@ public class BlockStoneDevice extends LegacyBlock {
         return (meta == 3 || meta == 4) && ConfigBlocks.blockCosmeticSolid != null ? Item.getItemFromBlock(ConfigBlocks.blockCosmeticSolid) : super.getItemDropped(meta, rand, fortune);
     }
 
-    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3 || m == 5 || (m >= 9 && m <= 11) || m == 12 || m == 13; }
+    @Override public boolean hasTileEntity(IBlockState state) { int m = meta(state); return m <= 3 || m == 5 || (m >= 9 && m <= 11) || m == 12 || m == 13 || m == 14; }
 
     @Override
     public TileEntity createTileEntity(World world, IBlockState state) {
@@ -207,6 +208,7 @@ public class BlockStoneDevice extends LegacyBlock {
             case 11 -> new com.electrifiedded.thaumcraft4.tiles.TileNodeConverter();
             case 12 -> new com.electrifiedded.thaumcraft4.tiles.TileSpa();
             case 13 -> new com.electrifiedded.thaumcraft4.tiles.TileFocalManipulator();
+            case 14 -> new com.electrifiedded.thaumcraft4.tiles.TileFluxScrubber();
             default -> null;
         };
     }

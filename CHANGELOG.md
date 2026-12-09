@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.94
+- 8.5: Flux Scrubber (stone device 14): eats flux goo/gas in 16 blocks using Aura vis, outputs Magic essentia to tubes, facing placement, TESR cap; test cmd `arcane scrubber`
+
 ## 0.0.93
 - 9.1: Arcane Bore + Bore Base (dig spiral, focus+pickaxe GUI, output inventory, lamp light, vis/entropy speed, repair), special mining (clusters via elemental pickaxe/crusher/dowsing/bore)
 

@@ -377,6 +377,7 @@ final class ArcaneTest {
         if (a[2].equals("mirrors")) return mirrors(p, a);
         if (a[2].equals("hungry")) return hungry(p);
         if (a[2].equals("spa")) return spa(p);
+        if (a[2].equals("scrubber")) return scrubber(p);
         if (a[2].equals("banner")) return banner(p);
         if (a[2].equals("bore")) return bore(p);
         if (a[2].equals("plate")) return plate(p, a);
@@ -779,6 +780,19 @@ final class ArcaneTest {
         for (int i = 0; i < 3 * 40 + 1; i++) t.updateEntity();
         t.updateEntity();
         return "spa: above=" + w.getBlockState(up).getBlock().getRegistryName() + " tank=" + t.tank.getFluidAmount() + " salts=" + t.getStackInSlot(0).getCount();
+    }
+
+    static String scrubber(EntityPlayer p) {
+        World w = p.world;
+        BlockPos pos = p.getPosition().add(6, 0, 6);
+        w.setBlockState(pos, com.electrifiedded.archaiclib.legacy.block.LegacyMetaBlock.state(ConfigBlocks.blockStoneDevice, 14), 3);
+        if (!(w.getTileEntity(pos) instanceof com.electrifiedded.thaumcraft4.tiles.TileFluxScrubber t)) return "scrubber: no tile";
+        BlockPos g = pos.add(3, 0, 2);
+        w.setBlockState(g, ConfigBlocks.blockFluxGoo.getDefaultState(), 3);
+        int before = w.getBlockState(g).getBlock() == ConfigBlocks.blockFluxGoo ? 1 : 0;
+        for (int i = 0; i < 6000 && w.getBlockState(g).getBlock() == ConfigBlocks.blockFluxGoo; i++) { t.power = 100; t.updateEntity(); }
+        t.charges = 8; t.updateEntity();
+        return "scrubber: goo before=" + before + " after=" + w.getBlockState(g).getBlock().getRegistryName() + " charges=" + t.charges + " essentia=" + t.essentia + " power=" + t.power;
     }
 
     static String hungry(EntityPlayer p) {
