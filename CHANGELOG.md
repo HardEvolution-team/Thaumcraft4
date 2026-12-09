@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+- First public release of the 1.12.2 (Cleanroom) port of Thaumcraft 4.2.3.5 by Azanor. Requires ArchaicLib 1.62.0+ and Baubles; the original 1.7.10 jar is downloaded automatically by ArchaicLib (textures, sounds, models) - nothing of the original is bundled.
+- Whole mod ported from the original: aspects and research, Thaumonomicon, research table, wands/staffs/sceptres with all foci, nodes and vis, crucible, arcane workbench, infusion, essentia tubes and devices, golems, taint, eldritch Outer Lands with bosses, mobs, armor, tools, baubles and warding.
+- JEI shows arcane, crucible and infusion recipes with vis/essentia cost; HWYLA/Waila shows aspects and node info.
+- Client side has had less testing than the server side - report bugs and suggestions on the Discord.
+
 ## 0.0.111
 - Fix arcane door blockstate missing powered property (model load errors)
 
