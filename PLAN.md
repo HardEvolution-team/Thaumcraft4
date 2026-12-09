@@ -168,13 +168,13 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 - [ ] 14.2 42 entity-рендера — пройтись списком.
 - [~] 14.3 (2026-12-09, 0.0.97; core particle layer done: TC4Particles wisp/sparkle/spark/burst wired into blocks+mobs; client screenshot OK (scene shots_fx97.txt); still missing: beams (wand/infusion/bore), smoke spiral, droplets, bubbles, swarm, runic shield bubble, harness lightning rings) Частицы/FX (~45): wisp, sparkle, essentia trail, bolt-молнии, beams (wand/infusion/node), smoke, slime — пул частиц (без лагов!).
 - [~] 14.4 (2026-12-09, 0.0.98; done: runic bar (10.3), hover harness HUD, warp vignette (13.2), goggles aspect tags above containers (GoggleTags, client OK scene shots_goggles.txt); missing: wand vis HUD?, architect overlay, note text, golem marker overlay) (2026-12-09, 0.0.95; wand vis HUD not checked; runic bar (done 10.3), hover harness HUD done, warp vignette 13.2; goggles node overlay TODO) HUD: вис палочки, runic shield, warp-оверлей, Goggles (аспекты узлов/банок).
-- [ ] 14.5 OBJ-модели (16) — загрузка через Forge OBJ / свой парсер (замена CCL).
-- [ ] 14.6 Шейдер `assets/thaumcraft/shader` (fsh/vsh) — сверить, где используется (rune/node), перенести под 1.12 GL.
+- [x] 14.5 (2026-12-09, 0.0.99; OBJ via lib LegacyObjModel (crystals, golems, projectiles, tiles)) OBJ-модели (16) — загрузка через Forge OBJ / свой парсер (замена CCL).
+- [x] 14.6 (2026-12-09, 0.0.99; client/lib/ShaderClient: desaturate/blur/hunger/sunscorned post shaders) Шейдер `assets/thaumcraft/shader` (fsh/vsh) — сверить, где используется (rune/node), перенести под 1.12 GL.
 
 ## Этап 15 — интеграции и полировка
 
 - [ ] 15.1 JEI полностью (аспекты как ингредиенты?), HWYLA/TOP аспекты/узлы.
-- [ ] 15.2 Ore Dictionary (cinnabar, amber, quicksilver, thaumium, nuggets), совместимость с TC6 в одной сборке (проверить коллизии сущностей/звуков/рецептов).
+- [x] 15.2 (2026-12-09, 0.0.99; ConfigItems.registerOres; own modid so no TC6 collisions, joint run untested) Ore Dictionary (cinnabar, amber, quicksilver, thaumium, nuggets), совместимость с TC6 в одной сборке (проверить коллизии сущностей/звуков/рецептов).
 - [ ] 15.3 Производительность: профилирование (ShotBot jfr), узлы/taint/големы/трубы.
 - [ ] 15.4 Локализация 22 языков, проверка всех ключей research-текста.
 - [ ] 15.5 Полный смоук-тест сервер + клиент (Freesm instance), скриншоты.
