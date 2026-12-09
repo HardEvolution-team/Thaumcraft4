@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.109
+- Audit: TESR/entity renderer coverage (14.1/14.2), lang keys check (15.4)
+
 ## 0.0.108
 - FIX: lumberjack golem crashed the server (fake player has no connection in ToolUtils.harvest)
 - test: /tc4research fake arcane golem <gather|harvest|lumber|butcher|fill> [check] (11.5)

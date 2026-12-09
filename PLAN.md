@@ -164,8 +164,8 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 14 — клиент-рендер (собрать хвосты)
 
-- [ ] 14.1 52 TESR тайлов — пройтись списком, отметить каждый.
-- [ ] 14.2 42 entity-рендера — пройтись списком.
+- [x] 14.1 (2026-12-09, 0.0.109; static audit: tiles without TESR are pure block-model tiles; in-game look unseen) 52 TESR тайлов — пройтись списком, отметить каждый.
+- [x] 14.2 (2026-12-09, 0.0.109; static audit: all entities have renderers (EntityPermanentItem via superclass)) 42 entity-рендера — пройтись списком.
 - [x] 14.3 (2026-12-09, 0.0.104 CLOSED: all original FX/HUD ported; infusion has no beam in TC4; client unseen) (2026-12-09, 0.0.102; infusion sparkles + crucible bubbles + drop + smokeSpiral done; swarm/sploosh were in MobFX; beams done (excavation focus, bore: TC4Beam, client unseen); still missing: infusion beam, smoke spiral/droplets/swarm (crucible uses vanilla bubbles)) (2026-12-09, 0.0.100; runic shield bubble FX done (MsgShieldFx, unseen); 0.0.97 core particle layer done: TC4Particles wisp/sparkle/spark/burst wired into blocks+mobs; client screenshot OK (scene shots_fx97.txt); still missing: beams (wand/infusion/bore), smoke spiral, droplets, bubbles, swarm, runic shield bubble, harness lightning rings) Частицы/FX (~45): wisp, sparkle, essentia trail, bolt-молнии, beams (wand/infusion/node), smoke, slime — пул частиц (без лагов!).
 - [x] 14.4 (2026-12-09, 0.0.104 CLOSED: all original FX/HUD ported; infusion has no beam in TC4; client unseen) (2026-12-09, 0.0.103; golem marker overlay done (MarkerOverlay, client unseen); 0.0.100 wand vis HUD done; done: runic bar (10.3), hover harness HUD, warp vignette (13.2), goggles aspect tags above containers (GoggleTags, client OK scene shots_goggles.txt); missing: wand vis HUD?, architect overlay, note text, golem marker overlay) (2026-12-09, 0.0.95; wand vis HUD not checked; runic bar (done 10.3), hover harness HUD done, warp vignette 13.2; goggles node overlay TODO) HUD: вис палочки, runic shield, warp-оверлей, Goggles (аспекты узлов/банок).
 - [x] 14.5 (2026-12-09, 0.0.99; OBJ via lib LegacyObjModel (crystals, golems, projectiles, tiles)) OBJ-модели (16) — загрузка через Forge OBJ / свой парсер (замена CCL).
@@ -176,7 +176,7 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 - [ ] 15.1 JEI полностью (аспекты как ингредиенты?), HWYLA/TOP аспекты/узлы.
 - [x] 15.2 (2026-12-09, 0.0.99; ConfigItems.registerOres; own modid so no TC6 collisions, joint run untested) Ore Dictionary (cinnabar, amber, quicksilver, thaumium, nuggets), совместимость с TC6 в одной сборке (проверить коллизии сущностей/звуков/рецептов).
 - [ ] 15.3 Производительность: профилирование (ShotBot jfr), узлы/taint/големы/трубы.
-- [ ] 15.4 Локализация 22 языков, проверка всех ключей research-текста.
+- [x] 15.4 (2026-12-09, 0.0.109; 183 research ids + 6 categories have names in original en_US; partial langs fall back to en_US) Локализация 22 языков, проверка всех ключей research-текста.
 - [ ] 15.5 Полный смоук-тест сервер + клиент (Freesm instance), скриншоты.
 - [ ] 15.6 Логотип (brick+chud), описание CF (ссылки, Discord, original-download инфо), GitHub, CF загрузка (allowDistribution, комментарии вкл.).
 
