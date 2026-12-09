@@ -49,6 +49,10 @@ public class ItemFocusExcavation extends ItemFocusBasic {
     public static FocusUpgradeType dowsing = new FocusUpgradeType(20, new ResourceLocation("thaumcraft4", "textures/foci/dowsing.png"),
             "focus.upgrade.dowsing.name", "focus.upgrade.dowsing.text", new AspectList().add(Aspect.MINE, 1));
 
+    /** client beam hook (14.3) */
+    public interface BeamFx { void beam(EntityPlayer p, double x, double y, double z, int impact); }
+    public static BeamFx beamFx = (p, x, y, z, i) -> { };
+
     public ItemFocusExcavation() { setCreativeTab(TC4Tab.TAB); }
 
     @SideOnly(Side.CLIENT)
@@ -93,7 +97,12 @@ public class ItemFocusExcavation extends ItemFocusBasic {
             p.stopActiveHand();
             return;
         }
-        if (p.world.isRemote) return; // all logic server-side (the original client counter only drove crack FX)
+        if (p.world.isRemote) {
+            RayTraceResult cm = trace(p, 10.0);
+            net.minecraft.util.math.Vec3d end = cm != null ? cm.hitVec : p.getPositionEyes(1.0F).add(p.getLookVec().scale(10.0));
+            beamFx.beam(p, end.x, end.y, end.z, cm != null && cm.typeOfHit == RayTraceResult.Type.BLOCK ? 3 : 0);
+            return;
+        } // all logic server-side (the original client counter only drove crack FX)
         String pp = key(p);
         RayTraceResult mop = trace(p, 10.0);
         if (mop == null || mop.typeOfHit != RayTraceResult.Type.BLOCK || !p.world.isBlockModifiable(p, mop.getBlockPos())) {

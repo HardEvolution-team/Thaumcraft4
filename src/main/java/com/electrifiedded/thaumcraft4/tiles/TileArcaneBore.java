@@ -71,6 +71,10 @@ public class TileArcaneBore extends TileThaumcraft implements IInventory, IWanda
     public int topRotation = 0;
     long soundDelay = 0L;
     int beamlength = 0;
+    /** client beam hook (14.3): (bore, target x/y/z, impact) */
+    public interface BeamFx { void beams(TileArcaneBore bore, double bx, double by, double bz, int impact); }
+    public static BeamFx beamFx = (b, x, y, z, i) -> { };
+    public Object beam1, beam2;
     TileArcaneBoreBase base = null;
     private final NonNullList<ItemStack> contents = NonNullList.withSize(2, ItemStack.EMPTY);
     public int rotX, rotZ, tarX, tarZ, speedX, speedZ;
@@ -324,6 +328,10 @@ public class TileArcaneBore extends TileThaumcraft implements IInventory, IWanda
         RayTraceResult mop = world.rayTraceBlocks(from, to, false, true, false);
         if (mop != null && paused < maxPause && !world.isAirBlock(mop.getBlockPos())) boreDigFx(mop.getBlockPos(), world.getBlockState(mop.getBlockPos()), 1);
         topRotation += beamlength / 6;
+        if (beamlength > 0 && paused < maxPause) {
+            double bx = mop != null ? mop.hitVec.x : to.x, by = mop != null ? mop.hitVec.y : to.y, bz = mop != null ? mop.hitVec.z : to.z;
+            beamFx.beams(this, bx, by, bz, mop != null && !world.isAirBlock(mop.getBlockPos()) ? 3 : 0);
+        }
         if (world.isAirBlock(new BlockPos(digX, digY, digZ)) && digState.getBlock() != Blocks.AIR) {
             SoundType sn = digState.getBlock().getSoundType(digState, world, new BlockPos(digX, digY, digZ), null);
             world.playSound(digX + 0.5F, digY + 0.5F, digZ + 0.5F, sn.getBreakSound(), SoundCategory.BLOCKS, (sn.getVolume() + 1.0F) / 2.0F, sn.getPitch() * 0.8F, false);

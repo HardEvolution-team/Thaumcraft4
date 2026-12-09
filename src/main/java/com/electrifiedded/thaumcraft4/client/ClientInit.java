@@ -21,6 +21,19 @@ public final class ClientInit {
             com.electrifiedded.thaumcraft4.client.fx.TC4Fx.blockBit(w, from.getX() + w.rand.nextFloat(), from.getY() + w.rand.nextFloat(),
                     from.getZ() + w.rand.nextFloat(), node.getX() + 0.5, node.getY() + 0.5, node.getZ() + 0.5, state, from);
         };
+        com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusExcavation.beamFx = new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusExcavation.BeamFx() {
+            final java.util.HashMap<String, com.electrifiedded.thaumcraft4.client.fx.TC4Beam> beams = new java.util.HashMap<>();
+            @Override public void beam(net.minecraft.entity.player.EntityPlayer p, double x, double y, double z, int impact) {
+                beams.put(p.getName(), com.electrifiedded.thaumcraft4.client.fx.TC4Beam.wand(p.world, p, x, y, z, 2, 65382, false, impact > 0 ? 2.0F : 0.0F, beams.get(p.getName()), impact));
+            }
+        };
+        com.electrifiedded.thaumcraft4.tiles.TileArcaneBore.beamFx = (b, x, y, z, impact) -> {
+            net.minecraft.util.math.BlockPos bp = b.getPos();
+            b.beam1 = com.electrifiedded.thaumcraft4.client.fx.TC4Beam.bore(b.getWorld(), bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5, x, y, z, 1, 65382, true, impact > 0 ? 2.0F : 0.0F,
+                    (com.electrifiedded.thaumcraft4.client.fx.TC4Beam) b.beam1, impact);
+            b.beam2 = com.electrifiedded.thaumcraft4.client.fx.TC4Beam.bore(b.getWorld(), bp.getX() + 0.5, bp.getY() + 0.5, bp.getZ() + 0.5, x, y, z, 2, 16746581, false, impact > 0 ? 2.0F : 0.0F,
+                    (com.electrifiedded.thaumcraft4.client.fx.TC4Beam) b.beam2, impact);
+        };
         com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.openRecipe = com.electrifiedded.thaumcraft4.client.gui.GuiResearchRecipe::open;
         // full 1.7 item renderers before bakeAll (they get the builtin model)
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.101
+- Wand excavation beam + Arcane Bore beams (TC4Beam, textured scrolling quads, client hooks)
+
 ## 0.0.100
 - 14.4: wand vis HUD (6 primal bars while a wand is held; client/lib/WandHud)
 - 14.3: runic shield bubble FX (MsgShieldFx, spark sphere around the shielded entity)
