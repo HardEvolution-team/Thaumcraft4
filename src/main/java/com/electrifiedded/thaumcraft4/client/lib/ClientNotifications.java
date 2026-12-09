@@ -25,6 +25,7 @@ public final class ClientNotifications {
     public static void install() {
         MinecraftForge.EVENT_BUS.register(NotifyHud.INSTANCE);
         MinecraftForge.EVENT_BUS.register(RunicHud.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(GoggleTags.INSTANCE);
         ScanManager.notifier = PlayerNotifications::addNotification;
         MsgKnowledgeUpdate.LISTENERS.add(ClientNotifications::onUpdate);
     }

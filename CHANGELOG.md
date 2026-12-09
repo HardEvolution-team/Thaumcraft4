@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.98
+- 14.4: Goggles of Revealing show the aspects of the looked-at container (jar, crucible, alembic, pedestal...) as floating tags (client/lib/GoggleTags)
+
 ## 0.0.97
 - 14.3: particle FX layer on the TC4 particle sheets (client/fx/TC4Particles): FXWisp (types 0-7, to point / entity), FXSparkle, FXSpark (particles2.png), FXBurst (nodes.png); wired into nodes/nitor/glimmering wisps/field sparks, crystals, silverwood leaves, shimmerleaf/vishroom, magical log/node burst, block sparkle packet, mob wisps/bursts
 
