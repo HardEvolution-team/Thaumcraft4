@@ -21,6 +21,7 @@ dependencies {
     }
     modImplementation files("${rootDir}/../ArchaicLib/build/libs/archaiclib-${archaiclib_version}-dev.jar")
     modCompileOnly "curse.maven:baubles-227083:2518667"
+    modCompileOnly "curse.maven:hwyla-253449:2568751"
     modRuntimeOnly "curse.maven:baubles-227083:2518667"
     // HEI dev jar crashes runClient (JeiTextureMap IllegalAccessError: AT not applied in dev) -> compile only until stage 7
     modCompileOnly 'mezz:jei:4.35.0:dev'

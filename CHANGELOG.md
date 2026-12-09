@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.111
+- Fix arcane door blockstate missing powered property (model load errors)
+
+## 0.0.110
+- HWYLA plugin: container/node aspects with Goggles of Revealing (15.1)
+
 ## 0.0.109
 - Audit: TESR/entity renderer coverage (14.1/14.2), lang keys check (15.4)
 

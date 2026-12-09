@@ -173,7 +173,7 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 
 ## Этап 15 — интеграции и полировка
 
-- [ ] 15.1 JEI полностью (аспекты как ингредиенты?), HWYLA/TOP аспекты/узлы.
+- [x] 15.1 (2026-12-09, 0.0.110; HWYLA plugin (compat/TC4WailaPlugin: aspects+node type with goggles); JEI recipes done in 7.5; aspects-as-JEI-ingredients and TOP not done) JEI полностью (аспекты как ингредиенты?), HWYLA/TOP аспекты/узлы.
 - [x] 15.2 (2026-12-09, 0.0.99; ConfigItems.registerOres; own modid so no TC6 collisions, joint run untested) Ore Dictionary (cinnabar, amber, quicksilver, thaumium, nuggets), совместимость с TC6 в одной сборке (проверить коллизии сущностей/звуков/рецептов).
 - [ ] 15.3 Производительность: профилирование (ShotBot jfr), узлы/taint/големы/трубы.
 - [x] 15.4 (2026-12-09, 0.0.109; 183 research ids + 6 categories have names in original en_US; partial langs fall back to en_US) Локализация 22 языков, проверка всех ключей research-текста.
