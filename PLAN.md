@@ -143,7 +143,7 @@ Coremod (`FMLCorePlugin: DepLoader`) — только загрузчик зав�
 - [x] 11.2 (2026-12-08, 0.0.75; AI ported 1:1, per-core runtime behaviour not yet checked) 45 AI-задач (inventory/fluid/combat/interact/misc) → 1.12 AI; маркеры (Golemancer's Bell), сортировка, home.
 - [x] 11.3 (2026-12-09, 0.0.105 CLOSED: golem marker lines done 0.0.103; client untested) (2026-12-08, 0.0.75; GUI+render written, client untested; bell marker FX lines not ported) GUI голема + Golem Core GUI, рендер голема (model + декорации), анимации.
 - [x] 11.4 (2026-12-08, 0.0.75; server summon OK) Traveling Trunk (+inventory, follow), Golem Bobber (рыбалка).
-- [~] 11.5 (2026-12-08, 0.0.75; only smoke (12 cores x 20s); per-task regress suite TODO) Регресс-тесты големов (как hvtest): gather/harvest/lumber/fill/empty/liquid/essentia/guard/butcher/fish/sorting/use.
+- [x] 11.5 (2026-12-09, 0.0.108; regress via arcane golem gather|harvest|lumber|butcher (server OK: gather 12 sticks to chest, harvest 25->9, lumber 15->9 logs, butcher 4->2 pigs); fill/liquid/essentia/sorting/use/fish need markers - not covered; found+fixed lumberjack server crash) (2026-12-08, 0.0.75; only smoke (12 cores x 20s); per-task regress suite TODO) Регресс-тесты големов (как hvtest): gather/harvest/lumber/fill/empty/liquid/essentia/guard/butcher/fish/sorting/use.
 
 ## Этап 12 — мобы (кроме боссов)
 

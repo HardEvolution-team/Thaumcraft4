@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.108
+- FIX: lumberjack golem crashed the server (fake player has no connection in ToolUtils.harvest)
+- test: /tc4research fake arcane golem <gather|harvest|lumber|butcher|fill> [check] (11.5)
+
 ## 0.0.107
 - JEI: vis / essentia / instability cost shown under Arcane, Crucible and Infusion recipes (7.5); ArchaicLib 1.62.0
 

@@ -28,6 +28,8 @@ public final class ToolUtils {
         if (!(player instanceof EntityPlayerMP) || harvesting) return false;
         harvesting = true;
         try {
+            // fake players (golems) have no connection: ForgeHooks.onBlockBreakEvent would NPE on it
+            if (((EntityPlayerMP) player).connection == null) return world.destroyBlock(pos, true);
             return ((EntityPlayerMP) player).interactionManager.tryHarvestBlock(pos);
         } finally {
             harvesting = false;

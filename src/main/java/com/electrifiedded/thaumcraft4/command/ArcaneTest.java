@@ -382,6 +382,7 @@ final class ArcaneTest {
         if (a[2].equals("focuskey")) return focuskey(p);
         if (a[2].equals("banner")) return banner(p);
         if (a[2].equals("bore")) return bore(p);
+        if (a[2].equals("golem")) return golem(p, a);
         if (a[2].equals("plate")) return plate(p, a);
         if (a[2].equals("lamps")) return lamps(p, a);
         if (a[2].equals("focal")) return focal(p, a);
@@ -716,6 +717,77 @@ final class ArcaneTest {
         for (BlockPos q : BlockPos.getAllInBoxMutable(c.add(-15, -15, -15), c.add(15, 15, 15)))
             if (w.getBlockState(q).getBlock() == ConfigBlocks.blockAiry && LegacyMetaBlock.meta(w, q) == 3) n++;
         return n;
+    }
+
+    private static final java.util.Map<String, BlockPos> GOLEM_ORIGIN = new java.util.HashMap<>();
+
+    /** 11.5: golem regression. `arcane golem <gather|harvest|lumber|butcher|fill>` builds the scene and spawns the golem; `... check` (after ~20 s) reports the result */
+    static String golem(EntityPlayer p, String[] a) {
+        if (a.length < 4) return "golem: gather|harvest|lumber|butcher|fill [check]";
+        String mode = a[3];
+        boolean check = a.length > 4 && a[4].equals("check");
+        World w = p.world;
+        if (!check) GOLEM_ORIGIN.put(mode, p.getPosition().add(20, 0, 20 + "gather harvest lumber butcher fill".indexOf(mode) * 2));
+        BlockPos o = GOLEM_ORIGIN.get(mode);
+        if (o == null) return "golem: run setup first";
+        BlockPos chest = o.add(2, 0, 0);
+        if (!check) {
+            for (int x = -3; x <= 14; x++) for (int z = -6; z <= 6; z++) for (int y = -1; y <= 6; y++)
+                w.setBlockState(o.add(x, y, z), y == -1 ? net.minecraft.init.Blocks.GRASS.getDefaultState() : net.minecraft.init.Blocks.AIR.getDefaultState(), 2);
+            for (net.minecraft.entity.Entity e : w.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new net.minecraft.util.math.AxisAlignedBB(o.add(-4, -2, -7), o.add(15, 7, 7)))) e.setDead();
+            byte core;
+            switch (mode) {
+                case "gather": core = 2; break;
+                case "harvest": core = 3; break;
+                case "lumber": core = 7; break;
+                case "butcher": core = 9; break;
+                case "fill": core = 0; break;
+                default: return "golem: unknown mode " + mode;
+            }
+            w.setBlockState(chest, net.minecraft.init.Blocks.CHEST.getDefaultState(), 3);
+            if (mode.equals("fill")) {
+                net.minecraft.tileentity.TileEntity te = w.getTileEntity(chest);
+                if (te instanceof net.minecraft.inventory.IInventory inv) inv.setInventorySlotContents(0, new ItemStack(net.minecraft.init.Items.COAL, 10));
+            }
+            BlockPos home = o.add(3, 0, 0);
+            if (mode.equals("gather")) for (int i = 0; i < 3; i++) w.spawnEntity(new net.minecraft.entity.item.EntityItem(w, o.getX() + 7.5, o.getY() + 1, o.getZ() + 0.5 + i, new ItemStack(net.minecraft.init.Items.STICK, 4)));
+            if (mode.equals("harvest")) {
+                for (int x = 5; x <= 9; x++) for (int z = -2; z <= 2; z++) {
+                    w.setBlockState(o.add(x, -1, z), net.minecraft.init.Blocks.FARMLAND.getDefaultState(), 2);
+                    w.setBlockState(o.add(x, 0, z), net.minecraft.init.Blocks.WHEAT.getDefaultState().withProperty(net.minecraft.block.BlockCrops.AGE, 7), 2);
+                }
+            }
+            if (mode.equals("lumber")) {
+                for (int x = 6; x <= 10; x += 2) for (int y = 0; y < 5; y++) w.setBlockState(o.add(x, y, 0), net.minecraft.init.Blocks.LOG.getDefaultState(), 2);
+            }
+            if (mode.equals("butcher")) for (int i = 0; i < 4; i++) {
+                net.minecraft.entity.passive.EntityPig pig = new net.minecraft.entity.passive.EntityPig(w);
+                pig.setPosition(o.getX() + 7.5 + i, o.getY(), o.getZ() + 0.5);
+                w.spawnEntity(pig);
+            }
+            com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase g = new com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase(w, com.electrifiedded.thaumcraft4.entities.golems.EnumGolemType.IRON, false);
+            g.setCore(core);
+            g.setPosition(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+            g.setHomePosAndDistance(home, 32);
+            g.setup(net.minecraft.util.EnumFacing.EAST.ordinal());
+            w.spawnEntity(g);
+            return "golem " + mode + ": spawned core " + core + " at " + home;
+        }
+        // check
+        int items = 0, chestStacks = 0;
+        net.minecraft.tileentity.TileEntity te = w.getTileEntity(chest);
+        if (te instanceof net.minecraft.inventory.IInventory inv)
+            for (int i = 0; i < inv.getSizeInventory(); i++) if (!inv.getStackInSlot(i).isEmpty()) { chestStacks++; items += inv.getStackInSlot(i).getCount(); }
+        int wheat = 0, logs = 0, pigs = 0, drops = 0;
+        for (BlockPos q : BlockPos.getAllInBox(o.add(-3, -1, -6), o.add(14, 6, 6))) {
+            net.minecraft.block.Block b = w.getBlockState(q).getBlock();
+            if (b == net.minecraft.init.Blocks.WHEAT && w.getBlockState(q).getValue(net.minecraft.block.BlockCrops.AGE) >= 7) wheat++;
+            if (b == net.minecraft.init.Blocks.LOG) logs++;
+        }
+        for (net.minecraft.entity.passive.EntityPig e : w.getEntitiesWithinAABB(net.minecraft.entity.passive.EntityPig.class, new net.minecraft.util.math.AxisAlignedBB(o.add(-4, -2, -7), o.add(15, 7, 7)))) if (!e.isDead) pigs++;
+        for (net.minecraft.entity.item.EntityItem e : w.getEntitiesWithinAABB(net.minecraft.entity.item.EntityItem.class, new net.minecraft.util.math.AxisAlignedBB(o.add(-4, -2, -7), o.add(15, 7, 7)))) drops += e.getItem().getCount();
+        int golems = w.getEntitiesWithinAABB(com.electrifiedded.thaumcraft4.entities.golems.EntityGolemBase.class, new net.minecraft.util.math.AxisAlignedBB(o.add(-4, -2, -7), o.add(15, 7, 7))).size();
+        return "golem " + mode + " check: golems=" + golems + " chestStacks=" + chestStacks + " chestItems=" + items + " ripeWheat=" + wheat + " logs=" + logs + " pigs=" + pigs + " looseItems=" + drops;
     }
 
     /** 9.2: linked item mirror pair (A -> B, item thrown into A comes out of B) + linked essentia mirror pair with a fire-filled jar in front of B; `mirrors check` */
