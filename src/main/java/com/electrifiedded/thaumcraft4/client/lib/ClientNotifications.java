@@ -28,6 +28,7 @@ public final class ClientNotifications {
         MinecraftForge.EVENT_BUS.register(WandHud.INSTANCE);
         MinecraftForge.EVENT_BUS.register(GoggleTags.INSTANCE);
         MinecraftForge.EVENT_BUS.register(ArchitectOverlay.INSTANCE);
+        MinecraftForge.EVENT_BUS.register(MarkerOverlay.INSTANCE);
         ScanManager.notifier = PlayerNotifications::addNotification;
         MsgKnowledgeUpdate.LISTENERS.add(ClientNotifications::onUpdate);
     }

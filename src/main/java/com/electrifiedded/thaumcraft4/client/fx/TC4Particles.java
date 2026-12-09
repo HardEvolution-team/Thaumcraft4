@@ -193,4 +193,129 @@ public final class TC4Particles {
         p.max = 31;
         TC4Fx.add(p);
     }
+
+    private static void tile(BufferBuilder bb, TC4Fx.P p, int idx, float size, float pt, float rx, float rz, float ryz, float rxy, float rxz, double ix, double iy, double iz, float alpha) {
+        float u0 = idx % 16 / 16.0F, v0 = idx / 16 / 16.0F;
+        p.sprite(bb, u0, v0, u0 + 0.0624375F, v0 + 0.0624375F, size, pt, rx, rz, ryz, rxy, rxz, ix, iy, iz, alpha);
+    }
+
+    /** FXBoreSparkle: infusion/bore mote that homes on (tx,ty,tz) and dies on reaching its block. */
+    public static void boreSparkle(World w, double x, double y, double z, double tx, double ty, double tz, float r, float g, float b) {
+        if (TC4Fx.count(1) == 0) return;
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        int base = Math.max(1, (int) (Math.sqrt(dx * dx + dy * dy + dz * dz) * 3.0F));
+        final float scale = w.rand.nextFloat() * 0.5F + 0.5F;
+        TC4Fx.P p = new TC4Fx.P(w, x, y, z) {
+            float sc = scale;
+            @Override public void tick() {
+                px = x; py = y; pz = z;
+                if (age++ >= max || (MathHelper.floor(x) == MathHelper.floor(this.tx) && MathHelper.floor(y) == MathHelper.floor(this.ty) && MathHelper.floor(z) == MathHelper.floor(this.tz))) { dead = true; return; }
+                x += mx; y += my; z += mz;
+                mx *= 0.985; my *= 0.985; mz *= 0.985;
+                double ddx = this.tx - x, ddy = this.ty - y, ddz = this.tz - z, d = Math.sqrt(ddx * ddx + ddy * ddy + ddz * ddz), sp = 0.3;
+                if (d < 4.0) { sc *= 0.9F; sp = 0.6; }
+                if (d < 1.0E-4) return;
+                mx = MathHelper.clamp(mx + ddx / d * sp, -0.35, 0.35); my = MathHelper.clamp(my + ddy / d * sp, -0.35, 0.35); mz = MathHelper.clamp(mz + ddz / d * sp, -0.35, 0.35);
+            }
+            @Override public void quad(BufferBuilder bb, float pt, float rx, float rz, float ryz, float rxy, float rxz, double ix, double iy, double iz) {
+                float bob = MathHelper.sin(age / 3.0F) * 0.5F + 1.0F;
+                tile(bb, this, 64 + age % 4, 0.1F * sc * bob, pt, rx, rz, ryz, rxy, rxz, ix, iy, iz, 0.75F);
+            }
+        };
+        p.r = r; p.g = g; p.b = b;
+        p.tx = tx; p.ty = ty; p.tz = tz;
+        p.max = base / 2 + w.rand.nextInt(base);
+        p.mx = w.rand.nextGaussian() * 0.01; p.my = w.rand.nextGaussian() * 0.01; p.mz = w.rand.nextGaussian() * 0.01;
+        TC4Fx.add(p);
+    }
+
+    /** infusion: purple (pedestal item sparkle) / green (player) streams to the matrix, drawInfusionParticles3/4 */
+    public static void infusionSparkle(World w, double x, double y, double z, BlockPos matrix, boolean player) {
+        java.util.Random r = w.rand;
+        if (player) boreSparkle(w, x, y, z, matrix.getX() + 0.5, matrix.getY() - 0.5, matrix.getZ() + 0.5, 0.2F, 0.6F + r.nextFloat() * 0.3F, 0.3F);
+        else boreSparkle(w, x, y, z, matrix.getX() + 0.5, matrix.getY() - 0.5, matrix.getZ() + 0.5, 0.4F + r.nextFloat() * 0.2F, 0.2F, 0.6F + r.nextFloat() * 0.3F);
+    }
+
+    /** FXBubble: crucible bubble. type = original age arg (3 boil, 1 single, -4 froth); speed = rise acceleration */
+    public static void bubble(World w, double x, double y, double z, int age, float r, float g, float b, double speed) {
+        if (TC4Fx.count(1) == 0) return;
+        java.util.Random rd = w.rand;
+        final float size = 0.1F * (rd.nextFloat() * 0.3F + 0.2F) * 2.0F;
+        final double[] acc = {speed};
+        TC4Fx.P p = new TC4Fx.P(w, x, y, z) {
+            int tile = 16;
+            @Override public void tick() {
+                px = x; py = y; pz = z;
+                my += acc[0];
+                if (acc[0] > 0) { mx += (rand.nextFloat() - rand.nextFloat()) * 0.01F; mz += (rand.nextFloat() - rand.nextFloat()) * 0.01F; }
+                x += mx; y += my; z += mz;
+                mx *= 0.85; my *= 0.85; mz *= 0.85;
+                if (--max <= 0) dead = true; else if (max <= 2) tile++;
+            }
+            @Override public void quad(BufferBuilder bb, float pt, float rx, float rz, float ryz, float rxy, float rxz, double ix, double iy, double iz) {
+                tile(bb, this, tile, size, pt, rx, rz, ryz, rxy, rxz, ix, iy, iz, 1.0F);
+            }
+        };
+        p.r = r; p.g = g; p.b = b;
+        p.mx = (rd.nextDouble() * 2 - 1) * 0.02; p.my = rd.nextDouble() * 0.02; p.mz = (rd.nextDouble() * 2 - 1) * 0.02;
+        p.max = (int) (age + 2 + 8.0 / (rd.nextDouble() * 0.8 + 0.2));
+        if (age < 0) { acc[0] = -0.001; p.max = 4 + rd.nextInt(3); }
+        TC4Fx.add(p);
+    }
+
+    /** FXSmokeSpiral: smoke orbiting a centre while it rises/falls (flux/taint cleanup, vents) */
+    public static void smokeSpiral(World w, double x, double y, double z, float radius, int start, int miny, int color) {
+        if (TC4Fx.count(1) == 0) return;
+        final float rad = radius;
+        TC4Fx.P p = new TC4Fx.P(w, x, y, z) {
+            @Override public void tick() { if (age++ >= max) dead = true; }
+            @Override public void quad(BufferBuilder bb, float pt, float rx, float rz, float ryz, float rxy, float rxz, double ix, double iy, double iz) {
+                float life = (age + pt) / max, alpha = (float) (max - age) / max;
+                float r1 = start + 720.0F * life, r2 = 90.0F - 180.0F * life;
+                float mX = -MathHelper.sin(r1 / 180.0F * (float) Math.PI) * MathHelper.cos(r2 / 180.0F * (float) Math.PI) * rad;
+                float mZ = MathHelper.cos(r1 / 180.0F * (float) Math.PI) * MathHelper.cos(r2 / 180.0F * (float) Math.PI) * rad;
+                float mY = -MathHelper.sin(r2 / 180.0F * (float) Math.PI) * rad;
+                double sx = x, sy = x * 0 + y, sz = z;
+                px = x; py = y; pz = z;
+                float cx = (float) (sx + mX - ix), cy = (float) (Math.max(sy + mY, miny + 0.1F) - iy), cz = (float) (sz + mZ - iz);
+                int idx = (int) (1.0F + (float) age / max * 4.0F);
+                float u0 = idx % 16 / 16.0F, v0 = idx / 16 / 16.0F, u1 = u0 + 0.0624375F, v1 = v0 + 0.0624375F, s = 0.15F;
+                float a = 0.66F * alpha;
+                bb.pos(cx - rx * s - rxy * s, cy - rz * s, cz - ryz * s - rxz * s).tex(u1, v1).color(r, g, b, a).endVertex();
+                bb.pos(cx - rx * s + rxy * s, cy + rz * s, cz - ryz * s + rxz * s).tex(u1, v0).color(r, g, b, a).endVertex();
+                bb.pos(cx + rx * s + rxy * s, cy + rz * s, cz + ryz * s + rxz * s).tex(u0, v0).color(r, g, b, a).endVertex();
+                bb.pos(cx + rx * s - rxy * s, cy - rz * s, cz + ryz * s - rxz * s).tex(u0, v1).color(r, g, b, a).endVertex();
+            }
+        };
+        p.r = (color >> 16 & 255) / 255.0F; p.g = (color >> 8 & 255) / 255.0F; p.b = (color & 255) / 255.0F;
+        p.max = 20 + w.rand.nextInt(10);
+        TC4Fx.add(p);
+    }
+
+    /** FXDrop: a coloured drop that hangs, falls and splashes (particles.png 113/112/114) */
+    public static void drop(World w, double x, double y, double z, float r, float g, float b) {
+        if (TC4Fx.count(1) == 0) return;
+        TC4Fx.P p = new TC4Fx.P(w, x, y, z) {
+            int bob = 40; boolean ground;
+            @Override public void tick() {
+                px = x; py = y; pz = z;
+                my -= 0.06;
+                if (bob-- > 0) { mx *= 0.02; my *= 0.02; mz *= 0.02; }
+                if (age++ >= max) { dead = true; return; }
+                net.minecraft.util.math.BlockPos bp = new net.minecraft.util.math.BlockPos(x, y + my, z);
+                net.minecraft.block.state.IBlockState st = world.getBlockState(bp);
+                ground = false;
+                if (st.getMaterial().isSolid() || st.getMaterial().isLiquid()) {
+                    if (st.getMaterial().isLiquid() || y + my < bp.getY() + 1) { if (st.getMaterial().isLiquid()) { dead = true; return; } ground = true; my = 0; mx *= 0.7; mz *= 0.7; }
+                } else { x += mx; y += my; z += mz; }
+                mx *= 0.98; my *= 0.98; mz *= 0.98;
+            }
+            @Override public void quad(BufferBuilder bb, float pt, float rx, float rz, float ryz, float rxy, float rxz, double ix, double iy, double iz) {
+                tile(bb, this, ground ? 114 : bob > 0 ? 113 : 112, 0.1F, pt, rx, rz, ryz, rxy, rxz, ix, iy, iz, 1.0F);
+            }
+        };
+        p.r = r; p.g = g; p.b = b;
+        p.max = (int) (64.0 / (Math.random() * 0.8 + 0.2));
+        TC4Fx.add(p);
+    }
 }

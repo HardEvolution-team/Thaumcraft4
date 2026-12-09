@@ -157,13 +157,20 @@ public class TileCrucible extends TileThaumcraft implements IWandable, IAspectCo
         if (world.isRemote && prevheat < 151 && heat >= 151) heat++;
     }
 
+    private float[] bubbleColor() {
+        if (aspects.size() == 0) return new float[]{1, 1, 1};
+        int col = aspects.getAspects()[world.rand.nextInt(aspects.size())].getColor();
+        return new float[]{(col >> 16 & 255) / 255.0F, (col >> 8 & 255) / 255.0F, (col & 255) / 255.0F};
+    }
+
     private void drawEffects() {
         if (heat > 150) {
-            world.spawnParticle(EnumParticleTypes.WATER_BUBBLE, xCoord + 0.2F + world.rand.nextFloat() * 0.6F, yCoord + getFluidHeight(),
-                    zCoord + 0.2F + world.rand.nextFloat() * 0.6F, 0, 0.02, 0);
+            float[] c = bubbleColor();
+            com.electrifiedded.thaumcraft4.client.fx.TC4Particles.bubble(world, xCoord + 0.2F + world.rand.nextFloat() * 0.6F, yCoord + 0.1F + getFluidHeight(),
+                    zCoord + 0.2F + world.rand.nextFloat() * 0.6F, 3, c[0], c[1], c[2], 0.003 * Math.max(1, (heat - 150) / 50.0));
             if (tagAmount() > 100)
                 for (int a = 0; a < 2; a++)
-                    world.spawnParticle(EnumParticleTypes.WATER_DROP, xCoord + world.rand.nextFloat(), yCoord + 1, zCoord + world.rand.nextFloat(), 0, -0.1, 0);
+                    { float[] dc = bubbleColor(); com.electrifiedded.thaumcraft4.client.fx.TC4Particles.drop(world, xCoord + world.rand.nextFloat(), yCoord + 1, zCoord + world.rand.nextFloat(), dc[0], dc[1], dc[2]); }
         }
         if (world.rand.nextInt(6) == 0 && aspects.size() > 0) {
             int color = aspects.getAspects()[world.rand.nextInt(aspects.size())].getColor();
@@ -303,9 +310,11 @@ public class TileCrucible extends TileThaumcraft implements IWandable, IAspectCo
         }
         TC4Sounds.local(world, xCoord + 0.5, yCoord + 0.5, zCoord + 0.5, "bubble", 0.2F, 1.0F + world.rand.nextFloat() * 0.4F);
         if (world.isRemote) {
-            for (int q = 0; q < 10 + j * 2; q++)
-                world.spawnParticle(EnumParticleTypes.WATER_BUBBLE, xCoord + 0.2 + world.rand.nextFloat() * 0.6, yCoord + getFluidHeight(),
-                        zCoord + 0.2 + world.rand.nextFloat() * 0.6, 0, 0.05, 0);
+            for (int q = 0; q < 10 + j * 2; q++) {
+                float[] c = bubbleColor();
+                com.electrifiedded.thaumcraft4.client.fx.TC4Particles.bubble(world, xCoord + 0.2 + world.rand.nextFloat() * 0.6, yCoord + 0.1 + getFluidHeight(),
+                        zCoord + 0.2 + world.rand.nextFloat() * 0.6, 1, c[0], c[1], c[2], 0.003 * Math.max(1, j));
+            }
         }
         return true;
     }

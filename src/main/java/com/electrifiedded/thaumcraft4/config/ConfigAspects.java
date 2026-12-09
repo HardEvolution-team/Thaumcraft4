@@ -620,9 +620,9 @@ public class ConfigAspects {
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemNuggetChicken, 1, 32767), new AspectList().add(Aspect.HUNGER, 1));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemNuggetPork, 1, 32767), new AspectList().add(Aspect.HUNGER, 1));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemNuggetFish, 1, 32767), new AspectList().add(Aspect.HUNGER, 1));
-//[stage3]       ThaumcraftApi.registerComplexObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemTripleMeatTreat, 1, 32767), new AspectList().add(Aspect.HEAL, 1).remove(Aspect.HUNGER, 1)
-//[stage3]       );
+       ThaumcraftApi.registerComplexObjectTag(
+          new ItemStack(ConfigItems.itemTripleMeatTreat, 1, 32767), new AspectList().add(Aspect.HEAL, 1).remove(Aspect.HUNGER, 1)
+       );
       ThaumcraftApi.registerObjectTag(
          new ItemStack(ConfigItems.itemShard, 1, 0), new AspectList().add(Aspect.MAGIC, 1).add(Aspect.AIR, 2).add(Aspect.CRYSTAL, 1)
       );
@@ -661,38 +661,38 @@ public class ConfigAspects {
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemEssence, 1, 1), new AspectList());
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemWispEssence, 1, 0), new AspectList().add(Aspect.AURA, 2));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemCrystalEssence, 1, 0), new AspectList());
-//[stage3]       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigItems.itemPrimalArrow), new AspectList().add(Aspect.WEAPON, 1));
-//[stage3]       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigItems.itemGoggles, 1, 32767), new AspectList().add(Aspect.SENSES, 4));
+       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigItems.itemPrimalArrow), new AspectList().add(Aspect.WEAPON, 1));
+       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigItems.itemGoggles, 1, 32767), new AspectList().add(Aspect.SENSES, 4));
       ThaumcraftApi.registerComplexObjectTag(new ItemStack(ConfigBlocks.blockWoodenDevice, 1, 1), new AspectList().add(Aspect.SENSES, 4));
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemBaubleBlanks, 1, 3), new AspectList().add(Aspect.MAGIC, 5));
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemFocusPech),
-//[stage3]          new AspectList().add(Aspect.MAGIC, 5).add(Aspect.POISON, 5).add(Aspect.ENTROPY, 5).add(Aspect.ELDRITCH, 5).add(Aspect.WEAPON, 5)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemChestCultistPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 1));
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemChestCultistRobe, 1, 32767), new AspectList().add(Aspect.METAL, 3).add(Aspect.CLOTH, 2).add(Aspect.ELDRITCH, 1)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemChestCultistLeaderPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 2)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemLegsCultistPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 1));
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemLegsCultistLeaderPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 2)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemLegsCultistRobe, 1, 32767), new AspectList().add(Aspect.METAL, 3).add(Aspect.CLOTH, 2).add(Aspect.ELDRITCH, 1)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemHelmetCultistPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 1)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemHelmetCultistLeaderPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 2)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigItems.itemHelmetCultistRobe, 1, 32767), new AspectList().add(Aspect.METAL, 3).add(Aspect.CLOTH, 2).add(Aspect.ELDRITCH, 1)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemBootsCultist, 1, 32767), new AspectList().add(Aspect.METAL, 4).add(Aspect.ELDRITCH, 1));
+       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemBaubleBlanks, 1, 3), new AspectList().add(Aspect.MAGIC, 5));
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemFocusPech),
+          new AspectList().add(Aspect.MAGIC, 5).add(Aspect.POISON, 5).add(Aspect.ENTROPY, 5).add(Aspect.ELDRITCH, 5).add(Aspect.WEAPON, 5)
+       );
+       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemChestCultistPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 1));
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemChestCultistRobe, 1, 32767), new AspectList().add(Aspect.METAL, 3).add(Aspect.CLOTH, 2).add(Aspect.ELDRITCH, 1)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemChestCultistLeaderPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 2)
+       );
+       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemLegsCultistPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 1));
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemLegsCultistLeaderPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 2)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemLegsCultistRobe, 1, 32767), new AspectList().add(Aspect.METAL, 3).add(Aspect.CLOTH, 2).add(Aspect.ELDRITCH, 1)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemHelmetCultistPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 1)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemHelmetCultistLeaderPlate, 1, 32767), new AspectList().add(Aspect.METAL, 5).add(Aspect.ELDRITCH, 2)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigItems.itemHelmetCultistRobe, 1, 32767), new AspectList().add(Aspect.METAL, 3).add(Aspect.CLOTH, 2).add(Aspect.ELDRITCH, 1)
+       );
+       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigItems.itemBootsCultist, 1, 32767), new AspectList().add(Aspect.METAL, 4).add(Aspect.ELDRITCH, 1));
       ThaumcraftApi.registerObjectTag(
          new ItemStack(ConfigBlocks.blockWoodenDevice, 1, 8), new AspectList().add(Aspect.ELDRITCH, 1).add(Aspect.TREE, 2).add(Aspect.CLOTH, 3)
       );
@@ -711,22 +711,22 @@ public class ConfigAspects {
          new ItemStack(ConfigItems.itemEldritchObject, 1, 3),
          new AspectList().add(Aspect.AIR, 16).add(Aspect.EARTH, 16).add(Aspect.FIRE, 16).add(Aspect.WATER, 16).add(Aspect.ORDER, 16).add(Aspect.ENTROPY, 16)
       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockEldritch, 1, 32767), new AspectList().add(Aspect.VOID, 8).add(Aspect.ELDRITCH, 8).add(Aspect.SENSES, 4)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockEldritchPortal), new AspectList().add(Aspect.VOID, 8).add(Aspect.ELDRITCH, 8).add(Aspect.TRAVEL, 8)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockEldritch, 1, 3), new AspectList().add(Aspect.VOID, 4).add(Aspect.ELDRITCH, 4));
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockEldritch, 1, 4), new AspectList().add(Aspect.LIGHT, 1).add(Aspect.EARTH, 1).add(Aspect.ELDRITCH, 1)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockEldritch, 1, 5), new AspectList().add(Aspect.MIND, 2).add(Aspect.EARTH, 1).add(Aspect.ELDRITCH, 1)
-//[stage3]       );
-//[stage3]       ThaumcraftApi.registerObjectTag(
-//[stage3]          new ItemStack(ConfigBlocks.blockEldritch, 1, 6), new AspectList().add(Aspect.METAL, 2).add(Aspect.MECHANISM, 2).add(Aspect.ELDRITCH, 1)
-//[stage3]       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigBlocks.blockEldritch, 1, 32767), new AspectList().add(Aspect.VOID, 8).add(Aspect.ELDRITCH, 8).add(Aspect.SENSES, 4)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigBlocks.blockEldritchPortal), new AspectList().add(Aspect.VOID, 8).add(Aspect.ELDRITCH, 8).add(Aspect.TRAVEL, 8)
+       );
+       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockEldritch, 1, 3), new AspectList().add(Aspect.VOID, 4).add(Aspect.ELDRITCH, 4));
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigBlocks.blockEldritch, 1, 4), new AspectList().add(Aspect.LIGHT, 1).add(Aspect.EARTH, 1).add(Aspect.ELDRITCH, 1)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigBlocks.blockEldritch, 1, 5), new AspectList().add(Aspect.MIND, 2).add(Aspect.EARTH, 1).add(Aspect.ELDRITCH, 1)
+       );
+       ThaumcraftApi.registerObjectTag(
+          new ItemStack(ConfigBlocks.blockEldritch, 1, 6), new AspectList().add(Aspect.METAL, 2).add(Aspect.MECHANISM, 2).add(Aspect.ELDRITCH, 1)
+       );
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockCosmeticSolid, 1, 11), new AspectList().add(Aspect.EARTH, 1).add(Aspect.ELDRITCH, 1));
       ThaumcraftApi.registerObjectTag(new ItemStack(ConfigBlocks.blockCosmeticSolid, 1, 12), new AspectList().add(Aspect.EARTH, 1).add(Aspect.ELDRITCH, 1));
    }

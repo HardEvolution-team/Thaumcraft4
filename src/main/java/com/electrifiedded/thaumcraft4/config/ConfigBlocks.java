@@ -53,7 +53,7 @@ public class ConfigBlocks {
     public static Block blockJar;
     public static Block blockTube;
     public static Block blockEssentiaReservoir;
-    public static Block blockChestHungry;
+    public static Block blockChestHungry, blockLifter;
 
     public static void init() {
         blockCustomOre = new BlockCustomOre().setTranslationKey("blockCustomOre");
@@ -200,6 +200,9 @@ public class ConfigBlocks {
         blockEssentiaReservoir = new BlockEssentiaReservoir().setTranslationKey("blockEssentiaReservoir");
         LegacyGameRegistry.registerBlock(blockEssentiaReservoir, com.electrifiedded.thaumcraft4.blocks.BlockEssentiaReservoirItem.class, "blockEssentiaReservoir");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileEssentiaReservoir.class, new ResourceLocation(Reference.MOD_ID, "TileEssentiaReservoir"));
+        blockLifter = new com.electrifiedded.thaumcraft4.blocks.BlockLifter().setTranslationKey("blockLifter");
+        LegacyGameRegistry.registerBlock(blockLifter, "blockLifter");
+        GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileLifter.class, new ResourceLocation(Reference.MOD_ID, "TileLifter"));
         blockChestHungry = new com.electrifiedded.thaumcraft4.blocks.BlockChestHungry().setTranslationKey("blockChestHungry");
         LegacyGameRegistry.registerBlock(blockChestHungry, "blockChestHungry");
         GameRegistry.registerTileEntity(com.electrifiedded.thaumcraft4.tiles.TileChestHungry.class, new ResourceLocation(Reference.MOD_ID, "TileChestHungry"));

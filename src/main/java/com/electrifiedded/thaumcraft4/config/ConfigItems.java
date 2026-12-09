@@ -45,7 +45,7 @@ public class ConfigItems {
     public static Item itemWispEssence;
     public static Item itemEssence;
     public static Item itemZombieBrain;
-    public static Item itemBathSalts, itemSanitySoap, itemTripleMeatTreat;
+    public static Item itemKey, itemResonator, itemSanityChecker, itemCompassStone, itemPrimalArrow, itemBucketDeath, itemBathSalts, itemSanitySoap, itemTripleMeatTreat;
     public static Item itemGolemPlacer, itemGolemBell, itemGolemDecoration, itemGolemCore, itemGolemUpgrade, itemTrunkSpawner;
     public static Item itemBottleTaint;
     public static Item itemEldritchObject;
@@ -96,6 +96,12 @@ public class ConfigItems {
         itemGolemBell = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemBell().setTranslationKey("GolemBell"), "GolemBell");
         itemGolemDecoration = reg(new com.electrifiedded.thaumcraft4.entities.golems.ItemGolemDecoration().setTranslationKey("ItemGolemDecoration"), "ItemGolemDecoration");
         itemBottleTaint = reg(new com.electrifiedded.thaumcraft4.items.ItemBottleTaint().setTranslationKey("ItemBottleTaint"), "ItemBottleTaint");
+        itemKey = reg(new com.electrifiedded.thaumcraft4.items.ItemKey().setTranslationKey("ArcaneDoorKey"), "ArcaneDoorKey");
+        itemResonator = reg(new com.electrifiedded.thaumcraft4.items.ItemResonator().setTranslationKey("ItemResonator"), "ItemResonator");
+        itemSanityChecker = reg(new com.electrifiedded.thaumcraft4.items.ItemSanityChecker().setTranslationKey("ItemSanityChecker"), "ItemSanityChecker");
+        itemCompassStone = reg(new com.electrifiedded.thaumcraft4.items.ItemCompassStone().setTranslationKey("ItemCompassStone"), "ItemCompassStone");
+        itemPrimalArrow = reg(new com.electrifiedded.thaumcraft4.items.ItemPrimalArrow().setTranslationKey("ItemPrimalArrow"), "PrimalArrow");
+        itemBucketDeath = reg(new com.electrifiedded.thaumcraft4.items.ItemBucketDeath().setTranslationKey("ItemBucketDeath"), "ItemBucketDeath");
         initWands();
         itemFocusFire = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusFire().setTranslationKey("FocusFire"), "FocusFire");
         itemFocusFrost = reg(new com.electrifiedded.thaumcraft4.items.wands.foci.ItemFocusFrost().setTranslationKey("FocusFrost"), "FocusFrost");

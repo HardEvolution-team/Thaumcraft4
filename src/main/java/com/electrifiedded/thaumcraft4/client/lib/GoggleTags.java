@@ -49,12 +49,38 @@ public final class GoggleTags {
         if (t == null || t.typeOfHit != RayTraceResult.Type.BLOCK) return;
         BlockPos pos = t.getBlockPos();
         TileEntity te = mc.world.getTileEntity(pos);
+        if (te instanceof net.minecraft.tileentity.TileEntityNote n) {
+            drawText(pos.getX(), pos.getY() + 1, pos.getZ(), e.getPartialTicks(), "Note: " + n.note, player);
+            return;
+        }
         if (!(te instanceof IAspectContainer c) || c.getAspects() == null || c.getAspects().size() == 0) return;
         boolean above = mc.world.isAirBlock(pos.up());
         float shift = te instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal ? 0.6F : 0.0F;
         if (tagscale < 0.3F) tagscale += 0.031F - tagscale / 10.0F;
         EnumFacing dir = above ? EnumFacing.UP : t.sideHit;
         draw(pos.getX(), pos.getY() + (above ? 0.4F : 0.0F) + shift, pos.getZ(), c.getAspects(), dir, e.getPartialTicks(), player);
+    }
+
+    /** TC4 drawTextInAir: shadowed label billboarded above the block */
+    private void drawText(double x, double y, double z, float pt, String text, EntityPlayer player) {
+        Minecraft mc = Minecraft.getMinecraft();
+        double ipx = player.prevPosX + (player.posX - player.prevPosX) * pt, ipy = player.prevPosY + (player.posY - player.prevPosY) * pt,
+                ipz = player.prevPosZ + (player.posZ - player.prevPosZ) * pt;
+        GlStateManager.pushMatrix();
+        GlStateManager.disableDepth();
+        GlStateManager.disableLighting();
+        GlStateManager.translate(-ipx + x + 0.5, -ipy + y + 0.5, -ipz + z + 0.5);
+        GlStateManager.rotate((float) (Math.atan2(ipx - (x + 0.5), ipz - (z + 0.5)) * 180.0 / Math.PI) + 180.0F, 0, 1, 0);
+        GlStateManager.rotate(180.0F, 0, 0, 1);
+        GlStateManager.scale(0.02F, 0.02F, 0.02F);
+        int sw = mc.fontRenderer.getStringWidth(text);
+        GlStateManager.enableBlend();
+        mc.fontRenderer.drawString(text, 1 - sw / 2, 1, 1118481);
+        GlStateManager.translate(0.0, 0.0, -0.1);
+        mc.fontRenderer.drawString(text, -sw / 2, 0, 16777215);
+        GlStateManager.disableBlend();
+        GlStateManager.enableDepth();
+        GlStateManager.popMatrix();
     }
 
     private void draw(double x, double y, double z, AspectList tags, EnumFacing dir, float pt, EntityPlayer player) {

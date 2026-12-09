@@ -587,7 +587,7 @@ public class TileInfusionMatrix extends TileThaumcraft implements IWandable, IAs
     /** enchant-table style stream: the particle flies from the source to the matrix */
     @SideOnly(Side.CLIENT)
     private void stream(double sx, double sy, double sz, double tx, double ty, double tz) {
-        world.spawnParticle(EnumParticleTypes.ENCHANTMENT_TABLE, tx, ty + 0.4, tz, sx - tx, sy - ty - 0.4, sz - tz);
+        com.electrifiedded.thaumcraft4.client.fx.TC4Particles.infusionSparkle(world, sx, sy, sz, pos, false);
     }
 
     // IAspectContainer: only a view of the essentia the recipe still needs

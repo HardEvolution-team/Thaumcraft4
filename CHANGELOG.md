@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.0.106
+- Fix dedicated-server crash from 0.0.105 (ItemCompassStone: @SideOnly field initialised in constructor)
+
+## 0.0.105
+- Six TC4 objects that were silently missing (their recipes/research icons were skipped): Arcane Door Keys (iron/gold), Resonator, Sanity Checker, Sinister Stone, Primal Arrows (6 metas), Bucket of Liquid Death; Arcane Levitator (block + TileLifter, plain cube model)
+- Item aspects of ~50 TC4 objects (armour, goggles, foci, baubles, arrows...) that were left commented out in ConfigAspects are now registered
+
+## 0.0.104
+- 14.4: goggles show the note of a note block (Note: n) above it
+
+## 0.0.103
+- 14.4: golem marker overlay (client/lib/MarkerOverlay): marked block faces, air-block cube, golem home, golem->marker lines while holding a golem bell
+
+## 0.0.102
+- 14.3: infusion matrix sparkles (FXBoreSparkle), crucible bubbles/drops (FXBubble/FXDrop on the TC4 particle sheet), smoke spiral particle
+
 ## 0.0.101
 - Wand excavation beam + Arcane Bore beams (TC4Beam, textured scrolling quads, client hooks)
 
