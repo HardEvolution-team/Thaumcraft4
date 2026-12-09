@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.99
+- 14.4: architect overlay (blocks affected by Trade/Warding focus with architect upgrade, elemental shovel glow as translucent pulsing faces; client/lib/ArchitectOverlay)
+
 ## 0.0.98
 - 14.4: Goggles of Revealing show the aspects of the looked-at container (jar, crucible, alembic, pedestal...) as floating tags (client/lib/GoggleTags)
 
