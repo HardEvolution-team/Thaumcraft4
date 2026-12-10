@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.3
+- Requires ArchaicLib 1.63.1+. Also contains 1.0.1-1.0.2: tools/swords held like tools, original wand vis dial, off-hand Thaumometer fix, correct metal-device item models, Outer Lands arrival beside the portal and FPS fixes.
 - Fix: aura nodes now render after translucent blocks (taint fibres no longer show through nodes)
 - Fix: goggle aspect tags no longer turn grey (lightmap reset)
 - Fix: Arcane Alembic item no longer sits too low in the inventory
