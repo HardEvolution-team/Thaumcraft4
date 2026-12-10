@@ -58,7 +58,15 @@ public final class GoggleTags {
         float shift = te instanceof com.electrifiedded.thaumcraft4.tiles.TileWandPedestal ? 0.6F : 0.0F;
         if (tagscale < 0.3F) tagscale += 0.031F - tagscale / 10.0F;
         EnumFacing dir = above ? EnumFacing.UP : t.sideHit;
+        // full-bright and a clean colour/blend state: the last TESR/translucent draw leaves its lightmap behind (grey tags)
+        float lx = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessX, ly = net.minecraft.client.renderer.OpenGlHelper.lastBrightnessY;
+        net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
+        GlStateManager.disableLighting();
+        GlStateManager.enableTexture2D();
+        GlStateManager.alphaFunc(org.lwjgl.opengl.GL11.GL_GREATER, 0.003921569F);
         draw(pos.getX(), pos.getY() + (above ? 0.4F : 0.0F) + shift, pos.getZ(), c.getAspects(), dir, e.getPartialTicks(), player);
+        GlStateManager.alphaFunc(org.lwjgl.opengl.GL11.GL_GREATER, 0.1F);
+        net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, lx, ly);
     }
 
     /** TC4 drawTextInAir: shadowed label billboarded above the block */

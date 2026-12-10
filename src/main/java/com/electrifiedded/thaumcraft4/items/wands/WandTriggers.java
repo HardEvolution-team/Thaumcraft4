@@ -305,15 +305,40 @@ public class WandTriggers implements IWandTriggerManager {
     public static boolean createArcaneFurnace(ItemStack stack, EntityPlayer player, World world, int x, int y, int z) {
         if (block("blockArcaneFurnace") == null) return false;
         ItemWandCasting wand = (ItemWandCasting) stack.getItem();
+        AspectList cost = new AspectList().add(Aspect.FIRE, 50).add(Aspect.EARTH, 50);
+        boolean fitFound = false;
         for (int xx = x - 2; xx <= x; xx++)
             for (int yy = y - 2; yy <= y; yy++)
                 for (int zz = z - 2; zz <= z; zz++)
-                    if (fitArcaneFurnace(world, xx, yy, zz)
-                            && wand.consumeAllVisCrafting(stack, player, new AspectList().add(Aspect.FIRE, 50).add(Aspect.EARTH, 50), true)) {
-                        if (world.isRemote) return false;
-                        replaceArcaneFurnace(world, xx, yy, zz);
-                        return true;
+                    if (fitArcaneFurnace(world, xx, yy, zz)) {
+                        fitFound = true;
+                        if (wand.consumeAllVisCrafting(stack, player, cost, true)) {
+                            if (world.isRemote) return false;
+                            replaceArcaneFurnace(world, xx, yy, zz);
+                            return true;
+                        }
                     }
+        // port addition: TC4 failed silently; tell the player why (server side only, once per click)
+        if (!world.isRemote) {
+            if (fitFound) {
+                int f = (int) (50 * wand.getConsumptionModifier(stack, player, Aspect.FIRE, true));
+                int t = (int) (50 * wand.getConsumptionModifier(stack, player, Aspect.EARTH, true));
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentString("§5Infernal Furnace: not enough vis — need "
+                        + f + " Ignis + " + t + " Terra in the wand (have " + wand.getVis(stack, Aspect.FIRE) / 100 + " / " + wand.getVis(stack, Aspect.EARTH) / 100
+                        + ", capacity " + wand.getMaxVis(stack) / 100 + ")"), true);
+            } else if (lavaNear(world, x, y, z)) {
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentString("§5Infernal Furnace: structure not recognised — 3x3x3: nether brick corners,"
+                        + " obsidian edges/faces, lava source in the centre, EMPTY top centre, exactly one iron bars in a middle-layer side"), true);
+            }
+        }
+        return false;
+    }
+
+    private static boolean lavaNear(World w, int x, int y, int z) {
+        for (BlockPos p : BlockPos.getAllInBox(new BlockPos(x - 2, y - 2, z - 2), new BlockPos(x + 2, y + 2, z + 2))) {
+            Block b = w.getBlockState(p).getBlock();
+            if (b == Blocks.LAVA || b == Blocks.FLOWING_LAVA) return true;
+        }
         return false;
     }
 

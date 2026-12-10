@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+- Fix: aura nodes now render after translucent blocks (taint fibres no longer show through nodes)
+- Fix: goggle aspect tags no longer turn grey (lightmap reset)
+- Fix: Arcane Alembic item no longer sits too low in the inventory
+- Fix: Traveling Trunk item was invisible (item renderer was not ported)
+- Infernal Furnace: wand click now explains why it failed (not enough vis / structure not recognised)
+
 ## 1.0.2
 - Requires ArchaicLib 1.63.1+ (tools/swords really held like tools in third person now - the 1.0.1 fix did not reach meta-baked item models)
 - Aura nodes: the strips spin flat towards the camera (they tilted into a squashed ellipse when not looked at dead centre); the lightmap is restored after a node is drawn

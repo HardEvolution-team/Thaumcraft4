@@ -24,7 +24,7 @@ public class BlockMetalDeviceItemRenderer implements IItemRenderer {
         if (type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON) GlStateManager.translate(0.5F, 0.5F, 0.5F);
         switch (md) {
             case 1 -> {
-                GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+                GlStateManager.translate(-0.5F, 0.0F, -0.5F); // TC4: (-0.5, 0, -0.5); the TESR already drops the model 0.4 when tile has no world
                 TileEntityRendererDispatcher.instance.render(new com.electrifiedded.thaumcraft4.tiles.TileAlembic(), 0.0, 0.0, 0.0, 0.0F);
             }
             case 2 -> {

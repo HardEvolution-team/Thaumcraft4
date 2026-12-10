@@ -57,6 +57,9 @@ public final class ClientInit {
         model(ConfigItems.itemJarNode, 0, ConfigItems.itemJarNode.getRegistryName(), "inventory");
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockAiry), new com.electrifiedded.thaumcraft4.client.tile.ItemNodeRenderer());
+        com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
+                ConfigItems.itemTrunkSpawner, new com.electrifiedded.thaumcraft4.client.item.ItemTrunkSpawnerRenderer());
+        model(ConfigItems.itemTrunkSpawner, 0, ConfigItems.itemTrunkSpawner.getRegistryName(), "inventory");
         LegacyItemIcons.bakeAll(Reference.MOD_ID);
         // Sinister Stone meta 1 (active icon) is only a research icon, not a creative sub item: bakeAll skipped it (null texture in the Thaumonomicon)
         ArchaicItem.registerMetaTexture(ConfigItems.itemCompassStone, 1, Reference.MOD_ID + ":sinister_stone_active");

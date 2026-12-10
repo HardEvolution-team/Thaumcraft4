@@ -41,6 +41,13 @@ import java.util.List;
  * taint fibres (4.6), zap / hungry FX (14.3); wand tapping lives in the wand (stage 6) via {@link #tap}.
  */
 public class TileNode extends TileThaumcraft implements INode, com.electrifiedded.thaumcraft4.api.wands.IWandable {
+    /**
+     * Draw the node after the translucent block layer: it writes no depth, so translucent blocks behind it
+     * (taint fibres) used to be painted over it.
+     */
+    @Override
+    public boolean shouldRenderInPass(int pass) { return pass == 1; }
+
     // ---- hooks for later stages ----
     /** Unstable node spits an aspect orb (EntityAspectOrb). */
     public static OrbSpawner orbSpawner = (w, x, y, z, a) -> { };
