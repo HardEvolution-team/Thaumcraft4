@@ -5,10 +5,14 @@ import com.electrifiedded.archaiclib.v1710.api.client.IItemRenderer;
 import com.electrifiedded.thaumcraft4.config.ConfigBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.item.ItemStack;
 
-/** TC4 BlockMetalDeviceRenderer.renderInventoryBlock: crucible (baked block model), relay / pedestal (TESR model). */
+/**
+ * TC4 BlockMetalDeviceRenderer.renderInventoryBlock: crucible / lamps / alchemical construct (baked block model),
+ * alembic, relay and pedestal (their TESR model). Each meta draws its own shape (before 1.0.2 every meta but the
+ * crucible drew the vis relay).
+ */
 public class BlockMetalDeviceItemRenderer implements IItemRenderer {
     @Override public boolean handleRenderType(ItemStack item, ItemRenderType type) { return true; }
     @Override public boolean shouldUseRenderHelper(ItemRenderType type, ItemStack item, ItemRendererHelper helper) { return true; }
@@ -18,14 +22,27 @@ public class BlockMetalDeviceItemRenderer implements IItemRenderer {
         int md = item.getMetadata();
         GlStateManager.pushMatrix();
         if (type == ItemRenderType.EQUIPPED || type == ItemRenderType.EQUIPPED_FIRST_PERSON) GlStateManager.translate(0.5F, 0.5F, 0.5F);
-        if (md == 0) {
-            GlStateManager.rotate(90.0F, 0, 1, 0);
-            GlStateManager.translate(-0.5F, -0.5F, -0.5F);
-            Minecraft.getMinecraft().getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
-            BlockMetalDeviceItemRenderer.renderBakedBlock(LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, 0));
-        } else {
-            GlStateManager.translate(-0.5F, -0.5F, -0.5F);
-            TileVisRelayRenderer.renderRelay(1, -1, false, 0, md == 2, 0, 0, 0);
+        switch (md) {
+            case 1 -> {
+                GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+                TileEntityRendererDispatcher.instance.render(new com.electrifiedded.thaumcraft4.tiles.TileAlembic(), 0.0, 0.0, 0.0, 0.0F);
+            }
+            case 2 -> {
+                GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+                TileVisRelayRenderer.renderRelay(1, -1, false, 0, true, 0, 0, 0);
+            }
+            case 14 -> {
+                // TC4: glScaled(1.5) + translate(-0.5, -0.25, -0.5)
+                GlStateManager.scale(1.5, 1.5, 1.5);
+                GlStateManager.translate(-0.5F, -0.25F,-0.5F);
+                TileVisRelayRenderer.renderRelay(1, -1, false, 0, false, 0, 0, 0);
+            }
+            default -> {
+                if (md == 0) GlStateManager.rotate(90.0F, 0, 1, 0);
+                GlStateManager.translate(-0.5F, -0.5F, -0.5F);
+                Minecraft.getMinecraft().getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
+                renderBakedBlock(LegacyMetaBlock.state(ConfigBlocks.blockMetalDevice, md));
+            }
         }
         GlStateManager.enableRescaleNormal();
         GlStateManager.popMatrix();

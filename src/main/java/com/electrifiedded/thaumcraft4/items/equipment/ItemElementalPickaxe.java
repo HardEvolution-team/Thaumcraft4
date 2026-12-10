@@ -29,6 +29,9 @@ import java.util.*;
 
 /** TC4 ItemElementalPickaxe (Pickaxe of the Core): sets targets on fire; right click = ore scan. */
 public class ItemElementalPickaxe extends ItemPickaxe implements IRepairable {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public ItemElementalPickaxe(ToolMaterial m) { super(m); setCreativeTab(TC4Tab.TAB); }
     public IIcon icon;
 

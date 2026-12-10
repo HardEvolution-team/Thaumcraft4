@@ -29,6 +29,9 @@ import java.util.*;
 
 /** TC4 ItemElementalSword (Sword of the Zephyr): sweeping hits, hold right click to rise on an updraft. */
 public class ItemElementalSword extends ItemSword implements IRepairable {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public ItemElementalSword(ToolMaterial m) { super(m); setCreativeTab(TC4Tab.TAB); }
     public IIcon icon;
 

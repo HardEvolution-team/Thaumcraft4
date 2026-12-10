@@ -58,6 +58,8 @@ public final class ClientInit {
         com.electrifiedded.archaiclib.v1710.api.client.ArchaicMinecraftForgeClient.registerItemRenderer(
                 net.minecraft.item.Item.getItemFromBlock(ConfigBlocks.blockAiry), new com.electrifiedded.thaumcraft4.client.tile.ItemNodeRenderer());
         LegacyItemIcons.bakeAll(Reference.MOD_ID);
+        // Sinister Stone meta 1 (active icon) is only a research icon, not a creative sub item: bakeAll skipped it (null texture in the Thaumonomicon)
+        ArchaicItem.registerMetaTexture(ConfigItems.itemCompassStone, 1, Reference.MOD_ID + ":sinister_stone_active");
         for (int m = 3; m <= 8; m++) // primal rings are crafted only (no creative entry)
             ArchaicItem.registerMetaTextureLayers(ConfigItems.itemBaubleBlanks, m, Reference.MOD_ID + ":bauble_ring_iron");
         // research notes have no creative tab: bake the metas that occur (unknown 24/42, discovery 64)

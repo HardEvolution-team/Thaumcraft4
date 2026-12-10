@@ -97,6 +97,7 @@ public class CommandGen extends CommandBase {
             net.minecraft.entity.player.EntityPlayerMP pl = getPlayer(server, sender, args[1]);
             server.addScheduledTask(() -> {
                 int dim = pl.dimension == com.electrifiedded.thaumcraft4.config.TC4Config.dimensionOuterId ? 0 : com.electrifiedded.thaumcraft4.config.TC4Config.dimensionOuterId;
+                pl.timeUntilPortal = 100; // like TileEldritchPortal, else the portal beside the arrival point sends the player straight back
                 pl.changeDimension(dim, new com.electrifiedded.thaumcraft4.world.dim.TeleporterThaumcraft(server.getWorld(dim)));
                 reply(sender, "[tc4gen] enter dim=" + pl.dimension + " at " + pl.getPosition() + " below=" + pl.world.getBlockState(pl.getPosition().down()).getBlock().getRegistryName());
             });

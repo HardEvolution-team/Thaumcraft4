@@ -69,6 +69,7 @@ public class GuiResearchBrowser extends GuiScreen {
     private final LinkedList<ResearchItem> research = new LinkedList<>();
     public static final ArrayList<String> highlightedItem = new ArrayList<>();
     private static String selectedCategory = null;
+    public static void setCategory(String cat) { selectedCategory = cat; }
     private ResearchItem currentHighlight = null;
     long popuptime = 0L;
     String popupmessage = "";
@@ -457,7 +458,6 @@ public class GuiResearchBrowser extends GuiScreen {
     }
 
     /** test/automation: select a category by key before opening */
-    public static void selectCategory(String cat) { selectedCategory = cat; }
 
     private static boolean canUnlockResearch(ResearchItem res, PlayerKnowledge k) {
         for (String[] arr : new String[][]{res.parents, res.parentsHidden})

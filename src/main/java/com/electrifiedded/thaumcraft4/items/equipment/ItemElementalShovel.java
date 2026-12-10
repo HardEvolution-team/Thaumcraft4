@@ -29,6 +29,9 @@ import java.util.*;
 
 /** TC4 ItemElementalShovel (Shovel of the Earthmover): 3x3 digging, right click places a 3x3 of the clicked block. */
 public class ItemElementalShovel extends ItemSpade implements IRepairable, com.electrifiedded.thaumcraft4.api.IArchitect {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     private static final Set<Block> EFFECTIVE = new HashSet<>(Arrays.asList(Blocks.GRASS, Blocks.DIRT, Blocks.SAND, Blocks.GRAVEL,
             Blocks.SNOW_LAYER, Blocks.SNOW, Blocks.CLAY, Blocks.FARMLAND, Blocks.SOUL_SAND, Blocks.MYCELIUM));
     int side = 0;

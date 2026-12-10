@@ -29,6 +29,9 @@ import java.util.*;
 
 /** TC4 ItemElementalAxe (Axe of the Stream): fells trees from the top, right click pulls items in. */
 public class ItemElementalAxe extends ItemAxe implements IRepairable {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public ItemElementalAxe(ToolMaterial m) { super(m, 3.0F, -3.0F); setCreativeTab(TC4Tab.TAB); }
     public IIcon icon;
 

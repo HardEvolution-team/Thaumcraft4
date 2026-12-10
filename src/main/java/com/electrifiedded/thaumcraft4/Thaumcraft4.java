@@ -19,7 +19,7 @@ import org.apache.logging.log4j.Logger;
  * its "thaumcraft" domain remapped to "thaumcraft4" (and hidden, so it never clashes with TC6).
  */
 @Mod(modid = Reference.MOD_ID, name = Reference.MOD_NAME, version = Reference.VERSION,
-        dependencies = "required-after:archaiclib@[1.62.0,);required-after:baubles;after:jei")
+        dependencies = "required-after:archaiclib@[1.63.0,);required-after:baubles;after:jei")
 public class Thaumcraft4 {
     public static final String ORIGINAL_MOD_ID = "thaumcraft";
     public static final String ORIGINAL_NAME = "Thaumcraft-1.7.10-4.2.3.5.jar - Thaumcraft 4.2.3.5 for 1.7.10 (by Azanor)";

@@ -154,6 +154,7 @@ public class TileNodeRenderer extends TileEntitySpecialRenderer<TileEntity> {
         int frame = (int) Math.floorMod(nt / 40000000L + seed, (long) FRAMES);
         GlStateManager.pushMatrix();
         GlStateManager.disableLighting();
+        savedX = OpenGlHelper.lastBrightnessX; savedY = OpenGlHelper.lastBrightnessY;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.003921569F);
         GlStateManager.depthMask(false);
@@ -210,7 +211,10 @@ public class TileNodeRenderer extends TileEntitySpecialRenderer<TileEntity> {
         }
     }
 
+    private static float savedX, savedY;
+
     private static void restore(boolean depthIgnore) {
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, savedX, savedY);
         if (depthIgnore) GlStateManager.enableDepth();
         GlStateManager.enableCull();
         GlStateManager.blendFunc(770, 771);
@@ -238,8 +242,10 @@ public class TileNodeRenderer extends TileEntitySpecialRenderer<TileEntity> {
         Vec3d v3 = new Vec3d(arX * scale + arYZ * scale, arXZ * scale, arZ * scale + arXY * scale);
         Vec3d v4 = new Vec3d(arX * scale - arYZ * scale, -arXZ * scale, arZ * scale - arXY * scale);
         if (angle != 0.0F) {
-            Vec3d q = new Vec3d(-px, -py, -pz);
-            if (q.lengthSquared() > 1.0E-8) {
+            // spin in the billboard plane (around its normal). TC4 spun around the feet->node line, which is off the view
+            // axis for anything not dead centre and tilted the strip into a flat ellipse ("a 2D texture turning oddly")
+            Vec3d q = v1.subtract(v3).crossProduct(v2.subtract(v4));
+            if (q.lengthSquared() > 1.0E-12) {
                 q = q.normalize();
                 v1 = rotate(v1, q, angle);
                 v2 = rotate(v2, q, angle);

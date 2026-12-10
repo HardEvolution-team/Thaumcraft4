@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.2
+- Requires ArchaicLib 1.63.1+ (tools/swords really held like tools in third person now - the 1.0.1 fix did not reach meta-baked item models)
+- Aura nodes: the strips spin flat towards the camera (they tilted into a squashed ellipse when not looked at dead centre); the lightmap is restored after a node is drawn
+- Metal device items: alembic, lamps, alchemical construct and pedestal no longer show the vis relay model; relay item scaled like TC4
+- Outer Lands: arriving puts you beside the portal inside the maze (the portal search ran before the maze chunks were populated, so you landed on top of or under the structure)
+- Outer Lands FPS: void blocks no longer draw the tunnel effect on faces between two void blocks (TC4 treated them as opaque)
+
+## 1.0.1
+- Requires ArchaicLib 1.63.0+
+- Thaumometer in the off hand: text is no longer mirrored and the extra third arm is gone
+- Wand vis dial is now the original TC4 dial (tubes on an arc, focus icon, cooldown, sneak shows amounts) instead of a custom bar list
+- Swords, axes, pickaxes, shovels, hoes, the bone bow and the Primal Crusher are held like tools again (Sword of the Zephyr was held like a flat item)
+- Outer Lands: exposed void faces draw the full 16-layer tunnel only within 10 blocks (was 22) - big FPS gain
+
 ## 1.0.0
 - First public release of the 1.12.2 (Cleanroom) port of Thaumcraft 4.2.3.5 by Azanor. Requires ArchaicLib 1.62.0+ and Baubles; the original 1.7.10 jar is downloaded automatically by ArchaicLib (textures, sounds, models) - nothing of the original is bundled.
 - Whole mod ported from the original: aspects and research, Thaumonomicon, research table, wands/staffs/sceptres with all foci, nodes and vis, crucible, arcane workbench, infusion, essentia tubes and devices, golems, taint, eldritch Outer Lands with bosses, mobs, armor, tools, baubles and warding.

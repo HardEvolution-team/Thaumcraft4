@@ -20,6 +20,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 /** TC4 ItemThaumiumAxe. */
 public class ItemThaumiumAxe extends net.minecraft.item.ItemAxe implements IRepairable {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public IIcon icon;
 
     public ItemThaumiumAxe(ToolMaterial m) {

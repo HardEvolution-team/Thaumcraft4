@@ -4,7 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "target": "@env(DEFAULT)",
   "mixins": [],
-  "client": [],
+  "client": ["ItemRendererThaumometerMixin"],
   "server": [],
   "setSourceFile": true,
   "minVersion": "0.8.7"

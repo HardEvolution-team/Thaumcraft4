@@ -177,7 +177,7 @@ final class WandTest {
         return false;
     }
 
-    private static ItemStack make(String cap, String rod, boolean sceptre) {
+    static ItemStack make(String cap, String rod, boolean sceptre) {
         ItemWandCasting w = (ItemWandCasting) ConfigItems.itemWandCasting;
         ItemStack s = new ItemStack(w);
         w.setCap(s, WandCap.caps.get(cap));

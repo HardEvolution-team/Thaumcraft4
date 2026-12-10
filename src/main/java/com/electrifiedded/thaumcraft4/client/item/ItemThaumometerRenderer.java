@@ -33,6 +33,12 @@ public class ItemThaumometerRenderer implements IItemRenderer {
     private static final ResourceLocation TEX = new ResourceLocation("thaumcraft4", "textures/models/scanner.png");
     private static final ResourceLocation SCREEN = new ResourceLocation("thaumcraft4", "textures/models/scanscreen.png");
 
+    /** Draws both arms itself: ArchaicLib gives the off hand the same unmirrored transform as the main hand. */
+    @Override
+    public boolean ignoresHandSide() {
+        return true;
+    }
+
     @Override
     public boolean handleRenderType(ItemStack item, ItemRenderType type) {
         return true;

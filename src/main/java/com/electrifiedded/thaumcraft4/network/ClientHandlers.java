@@ -12,6 +12,26 @@ final class ClientHandlers {
 
     static void openBook(String key, int page) {
         net.minecraft.client.Minecraft.getMinecraft().addScheduledTask(() -> {
+            if (key.equals("#ICONS")) { // test aid: log every research icon whose item model is the missing model
+                var mc = net.minecraft.client.Minecraft.getMinecraft();
+                var missing = mc.getRenderItem().getItemModelMesher().getModelManager().getMissingModel();
+                for (var cat : com.electrifiedded.thaumcraft4.api.research.ResearchCategories.researchCategories.values())
+                    for (var ri : cat.research.values()) {
+                        if (ri.icon_item == null || ri.icon_item.isEmpty()) continue;
+                        var st = com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.cycleIcon(ri.icon_item);
+                        var model = mc.getRenderItem().getItemModelWithOverrides(st, null, null);
+                        if (model == missing)
+                            com.electrifiedded.thaumcraft4.Thaumcraft4.LOG.warn("[tc4icons] missing model: {} -> {} meta {}", ri.key, st.getItem().getRegistryName(), st.getMetadata());
+                    }
+                com.electrifiedded.thaumcraft4.Thaumcraft4.LOG.info("[tc4icons] done");
+                return;
+            }
+            if (key.startsWith("#")) { // test aid: open the Thaumonomicon map on a category ("#CAT"), page = map column
+                com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.setCategory(key.substring(1));
+                com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser.lastX = page;
+                net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(new com.electrifiedded.thaumcraft4.client.gui.GuiResearchBrowser());
+                return;
+            }
             com.electrifiedded.thaumcraft4.api.research.ResearchItem ri = com.electrifiedded.thaumcraft4.api.research.ResearchCategories.getResearch(key);
             if (ri == null) return;
             com.electrifiedded.thaumcraft4.client.gui.GuiResearchRecipe.history.clear();

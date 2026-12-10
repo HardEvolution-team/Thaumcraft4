@@ -20,6 +20,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 /** TC4 ItemVoidAxe. */
 public class ItemVoidAxe extends net.minecraft.item.ItemAxe implements IRepairable, IWarpingGear {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public IIcon icon;
 
     public ItemVoidAxe(ToolMaterial m) {

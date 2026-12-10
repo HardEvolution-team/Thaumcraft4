@@ -29,6 +29,9 @@ import java.util.*;
 
 /** TC4 ItemElementalHoe (Hoe of Growth): tills 3x3, bonemeal, grows greatwood/silverwood saplings. */
 public class ItemElementalHoe extends ItemHoe implements IRepairable {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public ItemElementalHoe(ToolMaterial m) { super(m); setCreativeTab(TC4Tab.TAB); }
     public IIcon icon;
 

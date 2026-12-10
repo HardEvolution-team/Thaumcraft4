@@ -32,6 +32,9 @@ import net.minecraft.block.material.Material;
 
 /** TC4 ItemPrimalCrusher: pickaxe + shovel, 3x3 mining, self repair, 2 warp. */
 public class ItemPrimalCrusher extends ItemTool implements IRepairable, IWarpingGear {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public static final ToolMaterial material = net.minecraftforge.common.util.EnumHelper.addToolMaterial("PRIMALVOID", 5, 500, 8.0F, 4.0F, 20);
     private static Set<Block> effective;
     public IIcon icon;

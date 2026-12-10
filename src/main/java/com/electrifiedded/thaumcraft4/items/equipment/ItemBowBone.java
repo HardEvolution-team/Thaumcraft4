@@ -33,6 +33,9 @@ import net.minecraft.init.SoundEvents;
 
 /** TC4 ItemBowBone: fully drawn in 10 ticks (auto-release after 18), +0.5 arrow damage. */
 public class ItemBowBone extends ItemBow implements IRepairable {
+    /** 1.7 tools were held like tools (1.12 only picks item/handheld for isFull3D). */
+    @Override public boolean isFull3D() { return true; }
+
     public static final String[] bowPullIconNameArray = {"pulling_0", "pulling_1", "pulling_2"};
     @SideOnly(Side.CLIENT) private IIcon itemIcon;
     @SideOnly(Side.CLIENT) private IIcon[] iconArray;

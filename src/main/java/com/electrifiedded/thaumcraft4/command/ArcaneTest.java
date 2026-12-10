@@ -518,7 +518,7 @@ final class ArcaneTest {
         String mode = a.length > 3 ? a[3] : "build";
         net.minecraft.block.Block ob = net.minecraft.init.Blocks.OBSIDIAN, nb = net.minecraft.init.Blocks.NETHER_BRICK;
         BlockPos centre = o.add(1, 1, 1);
-        if (mode.equals("build")) {
+        if (mode.equals("build") || mode.equals("raw")) {
             for (int x = -2; x <= 4; x++) for (int y = -1; y <= 4; y++) for (int z = -2; z <= 4; z++) w.setBlockToAir(o.add(x, y, z));
             for (int x = -2; x <= 4; x++) for (int z = -2; z <= 4; z++) w.setBlockState(o.add(x, -1, z), net.minecraft.init.Blocks.STONE.getDefaultState(), 3);
             for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
@@ -529,6 +529,19 @@ final class ArcaneTest {
                 if (b != net.minecraft.init.Blocks.AIR) w.setBlockState(o.add(x, 2 - y, z), b.getDefaultState(), 3);
             }
             boolean fit = com.electrifiedded.thaumcraft4.items.wands.WandTriggers.fitArcaneFurnace(w, o.getX(), o.getY(), o.getZ());
+            if (mode.equals("raw")) {
+                // real player path: right click a side obsidian with a wand (vis per aspect from arg 5, default 100)
+                int vis = a.length > 5 ? Integer.parseInt(a[5]) : 100;
+                com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting wi = (com.electrifiedded.thaumcraft4.items.wands.ItemWandCasting) com.electrifiedded.thaumcraft4.config.ConfigItems.itemWandCasting;
+                ItemStack wand = WandTest.make("thaumium", "silverwood", false);
+                for (com.electrifiedded.thaumcraft4.api.aspects.Aspect asp : com.electrifiedded.thaumcraft4.api.aspects.Aspect.getPrimalAspects()) wi.storeVis(wand, asp, vis * 100);
+                p.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND, wand);
+                com.electrifiedded.thaumcraft4.research.Knowledge.completeResearch(p, "INFERNALFURNACE");
+                BlockPos click = o.add(1, 2, 0);
+                net.minecraft.util.EnumActionResult res = wi.onItemUseFirst(p, w, click, net.minecraft.util.EnumFacing.NORTH, 0.5F, 0.5F, 0.5F, net.minecraft.util.EnumHand.MAIN_HAND);
+                return "infernal raw fit=" + fit + " click " + click + " -> " + res + " centre=" + w.getBlockState(centre).getBlock().getRegistryName()
+                        + " wandFire=" + wi.getVis(wand, com.electrifiedded.thaumcraft4.api.aspects.Aspect.FIRE);
+            }
             if (fit) com.electrifiedded.thaumcraft4.items.wands.WandTriggers.replaceArcaneFurnace(w, o.getX(), o.getY(), o.getZ());
             return "infernal built at " + o + " fit=" + fit + " centre=" + w.getBlockState(centre).getBlock().getRegistryName() + "/" + LegacyMetaBlock.meta(w, centre);
         }
