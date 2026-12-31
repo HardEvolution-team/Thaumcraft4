@@ -122,7 +122,7 @@ public class ConfigBlocks {
         LegacyGameRegistry.registerBlock(blockArcaneDoor, (net.minecraft.item.Item) null, "blockArcaneDoor");
         for (Class<? extends net.minecraft.tileentity.TileEntity> c : java.util.List.<Class<? extends net.minecraft.tileentity.TileEntity>>of(
                 com.electrifiedded.thaumcraft4.tiles.TileWardingStone.class, com.electrifiedded.thaumcraft4.tiles.TileWardingStoneFence.class,
-                com.electrifiedded.thaumcraft4.tiles.TileEtherealBloom.class))
+                com.electrifiedded.thaumcraft4.tiles.TileEtherealBloom.class, com.electrifiedded.thaumcraft4.tiles.TileNitor.class))
             GameRegistry.registerTileEntity(c, new ResourceLocation(Reference.MOD_ID, c.getSimpleName()));
 
         blockCrystal = new BlockCrystal().setTranslationKey("blockCrystal");

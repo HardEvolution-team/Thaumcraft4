@@ -38,11 +38,13 @@ public final class TC4Particles {
         };
     }
 
+    /** 1.7 EntityFX: every particle starts at a random scale of 1-2, multiplied by the requested size */
+    private static float baseScale(World w) { return (w.rand.nextFloat() * 0.5F + 0.5F) * 2.0F; }
+
     /** FXWisp: a soft glow mote that fades in and out (or shrinks); optionally drifting to (tx,ty,tz) over its life or homing on an entity. */
     public static void wisp(World w, double x, double y, double z, float size, float r, float g, float b, double tx, double ty, double tz, boolean hasTarget,
                             Entity target, int blend, boolean shrink, float gravity) {
-        if (TC4Fx.count(1) == 0) return;
-        final float base = 0.5F * size;
+        final float base = 0.5F * size * baseScale(w);
         TC4Fx.P p = new TC4Fx.P(w, x, y, z) {
             @Override public void tick() {
                 if (age++ >= max) { dead = true; return; }
@@ -100,20 +102,21 @@ public final class TC4Particles {
 
     /** FXSparkle: a 4-frame twinkle (particles.png row 2). type = colour 0-7, mult = ticks per frame. */
     public static void sparkle(World w, double x, double y, double z, double tx, double ty, double tz, boolean hasTarget, float size, int type, int mult, float gravity) {
-        if (TC4Fx.count(1) == 0) return;
         float[] c = typeColor(w, type, true);
         final int multiplier = mult;
+        final float base = 0.1F * size * baseScale(w);
         TC4Fx.P p = new TC4Fx.P(w, x, y, z) {
             @Override public void tick() {
                 if (age++ >= max) { dead = true; return; }
                 my -= 0.04 * gravity;
                 x += mx; y += my; z += mz;
+                mx *= 0.908; my *= 0.908; mz *= 0.908;
             }
             @Override public int layer() { return type == 5 ? 1 : 0; }
             @Override public void quad(BufferBuilder bb, float pt, float rx, float rz, float ryz, float rxy, float rxz, double ix, double iy, double iz) {
                 int part = 16 + age / multiplier;
                 float u0 = part % 4 / 16.0F, v0 = 0.25F;
-                float s = 0.1F * size * (float) (max - age + 1) / max;
+                float s = base * (float) (max - age + 1) / max;
                 sprite(bb, u0, v0, u0 + 0.0624375F, v0 + 0.0624375F, s, pt, rx, rz, ryz, rxy, rxz, ix, iy, iz, 1.0F);
             }
         };
@@ -126,6 +129,7 @@ public final class TC4Particles {
 
     /** proxy.sparkle(x, y, z, size, color(0-7), gravity) */
     public static void sparkle(World w, double x, double y, double z, float size, int type, float gravity) {
+        if (TC4Fx.count(1) == 0) return;
         sparkle(w, x, y, z, 0, 0, 0, false, size, type, 2, gravity);
     }
 
@@ -177,9 +181,9 @@ public final class TC4Particles {
                 float u0 = age % 32 / 32.0F, u1 = u0 + 0.03125F, v0 = 0.96875F, v1 = 1.0F;
                 float fx = (float) (x - ix), fy = (float) (y - iy), fz = (float) (z - iz);
                 float s = scale;
-                float rx = net.minecraft.client.renderer.ActiveRenderInfo.getRotationX(), rz = net.minecraft.client.renderer.ActiveRenderInfo.getRotationZ(),
-                        ryz = net.minecraft.client.renderer.ActiveRenderInfo.getRotationYZ(), rxy = net.minecraft.client.renderer.ActiveRenderInfo.getRotationXY(),
-                        rxz = net.minecraft.client.renderer.ActiveRenderInfo.getRotationXZ();
+                float rx = net.minecraft.client.renderer.ActiveRenderInfo.getRotationX(), rz = net.minecraft.client.renderer.ActiveRenderInfo.getRotationXZ(),
+                        ryz = net.minecraft.client.renderer.ActiveRenderInfo.getRotationZ(), rxy = net.minecraft.client.renderer.ActiveRenderInfo.getRotationYZ(),
+                        rxz = net.minecraft.client.renderer.ActiveRenderInfo.getRotationXY(); // same mapping as TC4Fx.render
                 BufferBuilder bb = Tessellator.getInstance().getBuffer();
                 bb.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
                 bb.pos(fx - rx * s - rxy * s, fy - rz * s, fz - ryz * s - rxz * s).tex(u1, v1).color(1, 1, 1, 0.75F).endVertex();
