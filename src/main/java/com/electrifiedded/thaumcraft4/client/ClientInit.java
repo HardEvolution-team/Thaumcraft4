@@ -186,6 +186,8 @@ public final class ClientInit {
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileNode.class, new com.electrifiedded.thaumcraft4.client.tile.TileNodeRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized.class, new com.electrifiedded.thaumcraft4.client.tile.TileNodeEnergizedRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileManaPod.class, new com.electrifiedded.thaumcraft4.client.tile.TileManaPodRenderer());
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.electrifiedded.thaumcraft4.tiles.TileCrystal.class, new com.electrifiedded.thaumcraft4.client.tile.TileCrystalRenderer());

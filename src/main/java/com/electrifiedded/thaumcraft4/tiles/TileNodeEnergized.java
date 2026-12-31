@@ -21,6 +21,10 @@ public class TileNodeEnergized extends TileVisNode implements IAspectContainer {
     private NodeModifier nodeModifier = null;
     String id = "blank";
 
+    /** drawn after translucent blocks, like {@link TileNode#shouldRenderInPass} */
+    @Override
+    public boolean shouldRenderInPass(int pass) { return pass == 1; }
+
     @Override
     public void updateEntity() {
         super.updateEntity();

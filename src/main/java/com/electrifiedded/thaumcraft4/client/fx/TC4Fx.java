@@ -170,8 +170,9 @@ public final class TC4Fx {
             float pt = e.getPartialTicks();
             double ix = view.lastTickPosX + (view.posX - view.lastTickPosX) * pt, iy = view.lastTickPosY + (view.posY - view.lastTickPosY) * pt,
                     iz = view.lastTickPosZ + (view.posZ - view.lastTickPosZ) * pt;
-            float rx = ActiveRenderInfo.getRotationX(), rz = ActiveRenderInfo.getRotationZ(), ryz = ActiveRenderInfo.getRotationYZ(),
-                    rxy = ActiveRenderInfo.getRotationXY(), rxz = ActiveRenderInfo.getRotationXZ();
+            // names are those of Particle.renderParticle's parameters, which vanilla fills from differently named getters
+            float rx = ActiveRenderInfo.getRotationX(), rz = ActiveRenderInfo.getRotationXZ(), ryz = ActiveRenderInfo.getRotationZ(),
+                    rxy = ActiveRenderInfo.getRotationYZ(), rxz = ActiveRenderInfo.getRotationXY();
             GlStateManager.pushMatrix();
             GlStateManager.disableLighting();
             GlStateManager.disableCull();

@@ -46,9 +46,9 @@ import java.util.function.Supplier;
  * 10 energy field (hurts, fades), 11 eldritch field (weakness, slows), 12 barrier (unbreakable).
  */
 public class BlockAiry extends LegacyBlock {
-    /** 0 TileNode, 5 TileNodeEnergized; TC4's 1 TileNitor (FX only) and 4 TileWardingStoneFence are not ported. */
+    /** 0 TileNode, 1 TileNitor (FX only), 4 TileWardingStoneFence, 5 TileNodeEnergized */
     static TileEntity tile(int md) {
-        return md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized()
+        return md == 0 ? new com.electrifiedded.thaumcraft4.tiles.TileNode() : md == 1 ? new com.electrifiedded.thaumcraft4.tiles.TileNitor() : md == 5 ? new com.electrifiedded.thaumcraft4.tiles.TileNodeEnergized()
                 : md == 4 ? new com.electrifiedded.thaumcraft4.tiles.TileWardingStoneFence() : null;
     }
     /** TC4: warding stone 1-2 blocks under a fence block; the fence is open (passable) while that stone is powered. */
@@ -254,7 +254,7 @@ public class BlockAiry extends LegacyBlock {
     @Override
     public boolean hasTileEntity(IBlockState state) {
         int md = meta(state);
-        return md == 0 || md == 5;
+        return md == 0 || md == 1 || md == 5;
     }
 
     @Override
@@ -314,6 +314,7 @@ public class BlockAiry extends LegacyBlock {
     public void randomDisplayTick(World w, int i, int j, int k, Random r) {
         int md = meta(w, new BlockPos(i, j, k));
         if (md == 1) {
+            w.getTileEntity(new BlockPos(i, j, k)); // Nitor placed before TileNitor existed has no tile saved: this creates it
             com.electrifiedded.thaumcraft4.client.fx.TC4Particles.sparkle(w, i + 0.5F, j + 0.5F, k + 0.5F, i + 0.5F + (r.nextFloat() - r.nextFloat()) / 3.0F, j + 0.5F + (r.nextFloat() - r.nextFloat()) / 3.0F,
                     k + 0.5F + (r.nextFloat() - r.nextFloat()) / 3.0F, true, 1.0F, 6, 3, 0.05F);
         } else if (md == 2 && r.nextInt(500) == 0) {
